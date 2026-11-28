@@ -43,8 +43,8 @@ const initialState = {
   anoNascimento: null,
   alturaCm: null,
   pesoKg: null,
-  lembreteAtivo: false,
-  lembreteHora: 20,
+  lembreteAtivo: true, // "Sim" ja vem marcado: e a opcao que queremos que a usuaria escolha
+  lembreteHora: 9,
   hidratado: false,
 };
 

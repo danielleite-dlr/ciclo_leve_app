@@ -30,7 +30,8 @@ export default function RootLayout() {
             <Slot />
           </AssinaturaProvider>
         </AppLock>
-        <StatusBar style="auto" />
+        {/* O app so tem tema claro: texto escuro na barra de status mesmo com o celular no modo escuro. */}
+        <StatusBar style="dark" />
       </View>
     </SafeAreaProvider>
   );

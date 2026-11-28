@@ -1,6 +1,11 @@
 import axios from 'axios';
 import Constants from 'expo-constants';
-import { getToken } from './storage';
+import { Alert } from 'react-native';
+import { router } from 'expo-router';
+import { getToken, removeToken } from './storage';
+import { sairCompras } from './compras';
+import { limparLembrete } from './lembrete';
+import { limparBloqueio } from './bloqueio';
 
 // Base URL por ambiente:
 // 1) app.json -> extra.apiUrl (mais "à prova de build")
@@ -27,5 +32,40 @@ api.interceptors.request.use(async (config) => {
   }
   return config;
 });
+
+// Sessao expirada/invalida (token de 7 dias, sem refresh): em vez de cada tela mostrar
+// "Token inválido" com dados vazios, encerra a sessao e manda para o login uma vez so.
+// Rotas /auth/* ficam de fora: la o 401 significa senha errada e a propria tela trata.
+let encerrandoSessao = false;
+
+api.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    const status = error?.response?.status;
+    const url: string = error?.config?.url || '';
+    const enviouToken = !!error?.config?.headers?.Authorization;
+
+    if (status === 401 && enviouToken && !url.includes('/auth/')) {
+      if (!encerrandoSessao) {
+        encerrandoSessao = true;
+        try {
+          await removeToken();
+          await Promise.allSettled([sairCompras(), limparLembrete(), limparBloqueio()]);
+        } finally {
+          router.replace('/(auth)/login');
+          Alert.alert('Sessão expirada', 'Por segurança, entre novamente na sua conta.');
+          setTimeout(() => {
+            encerrandoSessao = false;
+          }, 3000);
+        }
+      }
+      // Nunca resolve: a tela que fez a chamada sera desmontada pelo redirect,
+      // e assim ela nao mostra o proprio alerta de erro por cima.
+      return new Promise(() => {});
+    }
+
+    return Promise.reject(error);
+  }
+);
 
 export default api;

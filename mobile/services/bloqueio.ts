@@ -1,5 +1,6 @@
 import * as LocalAuthentication from 'expo-local-authentication';
 import * as SecureStore from 'expo-secure-store';
+import { Platform } from 'react-native';
 
 // Bloqueio do app com biometria (Face ID/Touch ID/digital) ou o codigo do aparelho.
 // A preferencia fica so no aparelho.
@@ -14,11 +15,14 @@ export async function bloqueioAtivo(): Promise<boolean> {
   }
 }
 
-/** Nome amigavel do metodo disponivel (para os textos da tela). */
+/** Nome amigavel do metodo disponivel (para os textos da tela).
+ *  "Face ID"/"Touch ID" sao nomes da Apple: no Android usamos os nomes genericos. */
 export async function nomeDoMetodo(): Promise<string> {
   const tipos: LocalAuthentication.AuthenticationType[] = await LocalAuthentication.supportedAuthenticationTypesAsync().catch(() => []);
-  if (tipos.includes(LocalAuthentication.AuthenticationType.FACIAL_RECOGNITION)) return 'Face ID';
-  if (tipos.includes(LocalAuthentication.AuthenticationType.FINGERPRINT)) return 'digital';
+  const ios = Platform.OS === 'ios';
+  if (tipos.includes(LocalAuthentication.AuthenticationType.FACIAL_RECOGNITION)) return ios ? 'Face ID' : 'reconhecimento facial';
+  if (tipos.includes(LocalAuthentication.AuthenticationType.FINGERPRINT)) return ios ? 'Touch ID' : 'digital';
+  if (tipos.includes(LocalAuthentication.AuthenticationType.IRIS)) return 'íris';
   return 'código do aparelho';
 }
 

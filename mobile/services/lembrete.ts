@@ -7,7 +7,7 @@ const KEY = 'cicloleve_lembrete';
 const NOTIF_ID = 'lembrete-diario';
 
 export type LembretePref = { ativo: boolean; hora: number; minuto: number };
-export const LEMBRETE_PADRAO: LembretePref = { ativo: false, hora: 20, minuto: 0 };
+export const LEMBRETE_PADRAO: LembretePref = { ativo: false, hora: 9, minuto: 0 };
 
 // Mostra a notificacao mesmo com o app aberto
 Notifications.setNotificationHandler({
@@ -42,7 +42,7 @@ export async function salvarLembrete(pref: LembretePref): Promise<boolean> {
     await Notifications.scheduleNotificationAsync({
       identifier: NOTIF_ID,
       content: {
-        title: 'Como você está hoje?',
+        title: 'Como você está se sentindo hoje?',
         body: 'Leva menos de 1 minuto registrar seus sintomas.',
         data: { rota: '/(app)/registro' },
       },

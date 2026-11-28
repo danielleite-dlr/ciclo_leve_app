@@ -4,7 +4,6 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -19,6 +18,7 @@ import { Colors } from '@/constants/Colors';
 import { parseDateOnly } from '@/services/cycle';
 import { useDiaAtual } from '@/hooks/useDiaAtual';
 import { SINTOMAS, SintomaKey } from '@/constants/sintomas';
+import { Roda, faixa } from '@/components/onboarding/ui';
 
 type SymptomKey = SintomaKey;
 
@@ -33,13 +33,18 @@ const COR_NIVEL = [
   { bg: Colors.primary.DEFAULT, fg: Colors.onPrimary },
 ];
 
-function safeNumber(s: string): number | undefined {
-  const t = (s || '').replace(',', '.').trim();
-  if (!t) return undefined;
-  const n = Number(t);
-  if (Number.isNaN(n)) return undefined;
-  return n;
+// Peso por roda (mesmo seletor do cadastro): quilos inteiros + casa decimal.
+// Quilos = 0 significa "Não informar" (o peso do dia e opcional).
+const PESO_MIN = 35;
+const PESO_MAX = 180;
+
+function opcoesQuilos(atual: number) {
+  const de = atual > 0 ? Math.min(PESO_MIN, atual) : PESO_MIN;
+  const ate = Math.max(PESO_MAX, atual);
+  return [{ label: 'Não informar', value: 0 }, ...faixa(de, ate, ' kg')];
 }
+
+const OPCOES_DECIMAL = faixa(0, 9).map((o) => ({ ...o, label: `,${o.value}` }));
 
 function SymptomSlider({
   title,
@@ -111,7 +116,8 @@ export default function Registro() {
     qualidadeSono: 0,
   });
 
-  const [peso, setPeso] = useState('');
+  const [pesoQuilos, setPesoQuilos] = useState(0);
+  const [pesoDecimal, setPesoDecimal] = useState(0);
 
   // A tela fica montada entre visitas (aba oculta): recarrega ao ganhar foco.
   // Se ja existe registro de hoje, preenche com ele (editar em vez de comecar do zero).
@@ -131,7 +137,15 @@ export default function Registro() {
           humorIrritacao: Number(hoje?.humorIrritacao ?? 0),
           qualidadeSono: Number(hoje?.qualidadeSono ?? 0),
         });
-        setPeso(hoje?.pesoKg != null ? String(Number(hoje.pesoKg)) : '');
+        const pesoHoje = hoje?.pesoKg != null ? Number(hoje.pesoKg) : NaN;
+        if (Number.isFinite(pesoHoje) && pesoHoje > 0) {
+          const decimos = Math.round(pesoHoje * 10);
+          setPesoQuilos(Math.floor(decimos / 10));
+          setPesoDecimal(decimos % 10);
+        } else {
+          setPesoQuilos(0);
+          setPesoDecimal(0);
+        }
         if (!res.data?.ciclo) {
           Alert.alert(
             'Complete seu onboarding',
@@ -149,7 +163,7 @@ export default function Registro() {
   const handleSave = async () => {
     setLoading(true);
     try {
-      const pesoKg = safeNumber(peso);
+      const pesoKg = pesoQuilos > 0 ? pesoQuilos + pesoDecimal / 10 : undefined;
 
       await api.post('/registros', {
         inchaco: values.inchaco,
@@ -226,16 +240,15 @@ export default function Registro() {
               <MaterialIcons name="monitor-weight" size={18} color={PRIMARY} />{' '}
               Peso do dia <Text style={styles.weightOptional}>(Opcional)</Text>
             </Text>
-            <View style={styles.weightInputWrap}>
-              <TextInput
-                value={peso}
-                onChangeText={setPeso}
-                placeholder="00.0"
-                placeholderTextColor="#D1D5DB"
-                keyboardType="numeric"
-                style={styles.weightInput}
-              />
-              <Text style={styles.weightUnit}>kg</Text>
+            <View style={styles.weightRodas}>
+              <View style={[styles.weightCartao, { flex: 2 }]}>
+                <Roda valor={pesoQuilos} opcoes={opcoesQuilos(pesoQuilos)} onChange={setPesoQuilos} />
+              </View>
+              {pesoQuilos > 0 ? (
+                <View style={[styles.weightCartao, { flex: 1 }]}>
+                  <Roda valor={pesoDecimal} opcoes={OPCOES_DECIMAL} onChange={setPesoDecimal} />
+                </View>
+              ) : null}
             </View>
           </View>
         </View>
@@ -391,23 +404,14 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#9CA3AF',
   },
-  weightInputWrap: {
-    position: 'relative',
+  weightRodas: {
+    flexDirection: 'row',
+    gap: 10,
   },
-  weightInput: {
+  weightCartao: {
     backgroundColor: '#FFFFFF',
     borderRadius: 18,
-    padding: 16,
-    fontSize: 18,
-    fontWeight: '700',
-    color: Colors.text,
-  },
-  weightUnit: {
-    position: 'absolute',
-    right: 16,
-    top: 18,
-    color: '#9CA3AF',
-    fontWeight: '700',
+    overflow: 'hidden',
   },
   footer: {
     position: 'absolute',

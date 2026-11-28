@@ -87,8 +87,21 @@ export default function Planos() {
     setEnviando(true);
     try {
       if (modo === 'loja') {
-        const pacote = pacoteDe(escolhido);
-        if (!pacote) throw new Error('Plano indisponível na loja. Tente de novo em instantes.');
+        let pacote = pacoteDe(escolhido);
+        if (!pacote) {
+          // A loja nao respondeu ao abrir a tela (sem conta Google, Play Store desatualizada, sem internet):
+          // tenta de novo agora e, se continuar sem resposta, explica o que fazer.
+          const novos = await carregarPacotes().catch(() => [] as PacoteLoja[]);
+          setPacotes(novos);
+          pacote = novos.find((p) => p.plano === escolhido);
+        }
+        if (!pacote) {
+          Alert.alert(
+            'Não conseguimos falar com o Google Play',
+            'Confira se você está conectada à internet, se entrou na sua conta Google na Play Store e se a Play Store está atualizada. Depois, toque em Assinar de novo.'
+          );
+          return;
+        }
         if ((await comprar(pacote.pacote)) === 'cancelado') return;
         const data = await sincronizar();
         if (data?.premium) avisarAtivado(data);
@@ -208,7 +221,8 @@ export default function Planos() {
   const comTeste = !!plano && diasTeste(plano) > 0;
   const precoTexto = plano ? `${preco(plano)} por ${plano.periodo === 'ano' ? 'ano' : 'mês'}` : '';
   const carregandoLoja = modo === 'loja' && pacotes === null;
-  const podeAssinar = modo !== 'indisponivel' && !carregandoLoja && (modo !== 'loja' || !!pacoteDe(escolhido));
+  // Mesmo se a loja nao respondeu, o botao fica ativo: ao tocar, tenta de novo e explica o que fazer.
+  const podeAssinar = modo !== 'indisponivel' && !carregandoLoja;
 
   return (
     <View style={styles.tela}>

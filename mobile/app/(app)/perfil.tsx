@@ -16,6 +16,7 @@ import { bloqueioAtivo, definirBloqueio, limparBloqueio, nomeDoMetodo } from '@/
 import { ativarSaude, desativarSaude, saudeAtiva } from '@/services/saude';
 import api from '@/services/api';
 import { useAssinatura } from '@/contexts/AssinaturaContext';
+import { ConsentimentoSheet } from '@/components/FertilidadeSheets';
 
 type PerfilPayload = {
   user: {
@@ -70,8 +71,9 @@ export default function Perfil() {
   const [perfil, setPerfil] = useState<PerfilPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [lembrete, setLembrete] = useState<LembretePref | null>(null);
-  const [bloqueio, setBloqueio] = useState<{ ativo: boolean; metodo: string }>({ ativo: false, metodo: 'Face ID' });
+  const [bloqueio, setBloqueio] = useState<{ ativo: boolean; metodo: string }>({ ativo: false, metodo: 'biometria' });
   const [saude, setSaude] = useState(false);
+  const [pedirConsentimento, setPedirConsentimento] = useState(false);
 
   // Recarrega ao voltar para a aba (ex.: depois de editar objetivos ou dados do ciclo)
   useFocusEffect(
@@ -157,10 +159,20 @@ export default function Perfil() {
   // LGPD: revogar o consentimento apaga todos os registros de relacao e testes.
   const gerenciarDadosIntimos = () => {
     if (!perfil?.user?.consentimentoSaudeSexual) {
-      Alert.alert(
-        'Privacidade dos dados íntimos',
-        'Você ainda não autorizou o registro de relações e testes. A autorização é pedida no primeiro registro.'
-      );
+      // Relacao e testes sao do Premium: sem o modulo, autorizar nao serviria para nada ainda.
+      if (!assinatura.temModulo('FERTILIDADE')) {
+        Alert.alert(
+          'Registro de relações e testes',
+          'Com o Premium você registra relações e testes de ovulação e gravidez, e o app usa isso para deixar as previsões mais precisas. Antes do primeiro registro pedimos sua autorização para guardar esses dados.',
+          [
+            { text: 'Agora não', style: 'cancel' },
+            { text: 'Conhecer o Premium', onPress: () => assinatura.abrirPlanos('FERTILIDADE') },
+          ]
+        );
+        return;
+      }
+      // Mostra a explicacao completa e ja deixa autorizar aqui mesmo.
+      setPedirConsentimento(true);
       return;
     }
     Alert.alert(
@@ -311,7 +323,7 @@ export default function Perfil() {
           <SettingItem
             icon={Lock}
             label="Privacidade dos dados íntimos"
-            subtitle={perfil?.user?.consentimentoSaudeSexual ? 'Autorizado · toque para apagar' : 'Relações e testes'}
+            subtitle={perfil?.user?.consentimentoSaudeSexual ? 'Autorizado · toque para apagar' : 'Não autorizado · toque para ver'}
             onPress={gerenciarDadosIntimos}
           />
           <SettingItem icon={ScrollText} label="Termos de Uso" subtitle="Regras de uso do app" onPress={() => abrirLink(LINKS.termos)} />
@@ -335,6 +347,16 @@ export default function Perfil() {
 
         <Text style={styles.version}>CicloLeve · versão {Constants.expoConfig?.version ?? '—'}</Text>
       </ScrollView>
+
+      <ConsentimentoSheet
+        visible={pedirConsentimento}
+        onClose={() => setPedirConsentimento(false)}
+        onAccepted={() => {
+          setPedirConsentimento(false);
+          setPerfil((p) => (p ? { ...p, user: { ...p.user, consentimentoSaudeSexual: true } } : p));
+          Alert.alert('Pronto, autorizado', 'Agora você pode registrar relações e testes pelo botão + na tela inicial.');
+        }}
+      />
     </View>
   );
 }

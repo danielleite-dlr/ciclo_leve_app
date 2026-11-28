@@ -1,5 +1,5 @@
-import { ReactNode } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ReactNode, useEffect, useRef } from 'react';
+import { ActivityIndicator, Animated, Platform, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -131,7 +131,7 @@ export function Opcao({
   );
 }
 
-/** Seletor de rolagem (roda do iOS). */
+/** Seletor de rolagem (roda do iOS; no Android, campo que abre a lista nativa). */
 export function Roda({
   valor,
   opcoes,
@@ -143,7 +143,7 @@ export function Roda({
   onChange: (v: number) => void;
   largura?: number;
 }) {
-  return (
+  const picker = (
     <Picker
       selectedValue={valor}
       onValueChange={(v) => onChange(Number(v))}
@@ -151,9 +151,103 @@ export function Roda({
       itemStyle={styles.rodaItem}
     >
       {opcoes.map((o) => (
-        <Picker.Item key={o.value} label={o.label} value={o.value} color={Colors.text} />
+        // No Android a lista e um dialogo nativo: fundo branco explicito para nao herdar o tema escuro do celular.
+        <Picker.Item
+          key={o.value}
+          label={o.label}
+          value={o.value}
+          color={Colors.text}
+          style={{ backgroundColor: '#FFFFFF', color: Colors.text }}
+        />
       ))}
     </Picker>
+  );
+
+  if (Platform.OS !== 'android') return picker;
+
+  // O Picker do Android abre uma lista em dialogo. Para ficar igual ao iOS, usamos uma roda propria.
+  return <RodaAndroid valor={valor} opcoes={opcoes} onChange={onChange} largura={largura} />;
+}
+
+const ITEM = 44; // altura de cada linha da roda
+const VISIVEIS = 5; // linhas visiveis (a do meio e a selecionada)
+const MEIO = Math.floor(VISIVEIS / 2);
+
+/** Roda no estilo iOS para Android: rola, encaixa em cada valor e esmaece as linhas longe do centro. */
+function RodaAndroid({
+  valor,
+  opcoes,
+  onChange,
+  largura,
+}: {
+  valor: number;
+  opcoes: { label: string; value: number }[];
+  onChange: (v: number) => void;
+  largura?: number;
+}) {
+  const ref = useRef<ScrollView>(null);
+  const indice = Math.max(0, opcoes.findIndex((o) => o.value === valor));
+  // Comeca ja na posicao do valor: no Android o scroll inicial nao dispara onScroll.
+  const y = useRef(new Animated.Value(indice * ITEM)).current;
+  const atual = useRef(indice);
+
+  // Valor mudou por fora (ex.: carregou o registro do dia): leva a roda ate ele.
+  useEffect(() => {
+    if (indice !== atual.current) {
+      atual.current = indice;
+      ref.current?.scrollTo({ y: indice * ITEM, animated: false });
+      y.setValue(indice * ITEM);
+    }
+  }, [indice, y]);
+
+  const parou = (offsetY: number) => {
+    const i = Math.min(opcoes.length - 1, Math.max(0, Math.round(offsetY / ITEM)));
+    if (i !== atual.current) {
+      atual.current = i;
+      onChange(opcoes[i].value);
+    }
+  };
+
+  const escolher = (i: number) => {
+    ref.current?.scrollTo({ y: i * ITEM, animated: true });
+    parou(i * ITEM);
+  };
+
+  return (
+    <View style={[styles.roda, { width: largura ?? '100%' }]}>
+      <View pointerEvents="none" style={styles.rodaFaixa} />
+      <Animated.ScrollView
+        ref={ref}
+        nestedScrollEnabled
+        showsVerticalScrollIndicator={false}
+        snapToInterval={ITEM}
+        decelerationRate="fast"
+        contentContainerStyle={{ paddingVertical: ITEM * MEIO }}
+        onLayout={() => ref.current?.scrollTo({ y: atual.current * ITEM, animated: false })}
+        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y } } }], { useNativeDriver: true })}
+        scrollEventThrottle={16}
+        onMomentumScrollEnd={(e) => parou(e.nativeEvent.contentOffset.y)}
+        onScrollEndDrag={(e) => {
+          // Soltou sem embalo: nao vem onMomentumScrollEnd.
+          if (Math.abs(e.nativeEvent.velocity?.y ?? 0) < 0.05) parou(e.nativeEvent.contentOffset.y);
+        }}
+      >
+        {opcoes.map((o, i) => {
+          const faixaY = [(i - 2) * ITEM, (i - 1) * ITEM, i * ITEM, (i + 1) * ITEM, (i + 2) * ITEM];
+          const opacity = y.interpolate({ inputRange: faixaY, outputRange: [0.2, 0.45, 1, 0.45, 0.2], extrapolate: 'clamp' });
+          const scale = y.interpolate({ inputRange: faixaY, outputRange: [0.8, 0.9, 1, 0.9, 0.8], extrapolate: 'clamp' });
+          return (
+            <Pressable key={o.value} onPress={() => escolher(i)}>
+              <Animated.View style={[styles.rodaLinha, { opacity, transform: [{ scale }] }]}>
+                <Text style={styles.rodaTexto} numberOfLines={1}>
+                  {o.label}
+                </Text>
+              </Animated.View>
+            </Pressable>
+          );
+        })}
+      </Animated.ScrollView>
+    </View>
   );
 }
 
@@ -187,4 +281,16 @@ const styles = StyleSheet.create({
   opcaoTituloAtivo: { color: Colors.onPrimary },
   opcaoExplicacao: { color: Colors.onPrimary, fontSize: 14, lineHeight: 20, marginTop: 10, opacity: 0.95 },
   rodaItem: { fontSize: 22, color: Colors.text, height: 200 },
+  roda: { height: ITEM * VISIVEIS, justifyContent: 'center' },
+  rodaFaixa: {
+    position: 'absolute',
+    left: 8,
+    right: 8,
+    top: ITEM * MEIO,
+    height: ITEM,
+    borderRadius: 12,
+    backgroundColor: 'rgba(17, 24, 19, 0.06)',
+  },
+  rodaLinha: { height: ITEM, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
+  rodaTexto: { fontSize: 22, color: Colors.text },
 });

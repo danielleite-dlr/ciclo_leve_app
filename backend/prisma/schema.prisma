@@ -268,3 +268,16 @@ model RegistroFertilidade {
   @@unique([userId, data])
   @@index([userId, data(sort: Desc)])
 }
+
+// Pessoas que se inscreveram pela LP (site/testadoras.html) para o teste fechado da Google Play.
+// O e-mail precisa ser o da conta Google usada na Play Store do celular.
+model Testadora {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email     String   @unique @db.VarChar(255)
+  nome      String?  @db.VarChar(120)
+  origem    String?  @db.VarChar(60) // ?origem= do link (whatsapp, instagram...)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp
+
+  @@map("testadoras")
+}

@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
+import { prisma } from '../config/database';
 import { calcularMetricas, credenciaisValidas, painelLigado, Metricas } from '../services/painel.service';
 
 // Painel de uso: GET /api/v1/admin (abre no navegador, pede usuario e senha).
@@ -20,6 +21,25 @@ router.get('/', limite, async (req, res) => {
   res.set({ 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
   if (req.query.formato === 'json') return res.json(m);
   res.type('html').send(pagina(m));
+});
+
+// Lista de testadoras: GET /admin/testadoras (um e-mail por linha, para colar no Play Console)
+// ou ?formato=csv (arquivo com nome, origem e data).
+router.get('/testadoras', limite, async (req, res) => {
+  if (!painelLigado()) return res.status(404).json({ error: 'Não encontrado' });
+  if (!credenciaisValidas(req.headers.authorization)) {
+    res.set('WWW-Authenticate', 'Basic realm="Painel CicloLeve", charset="UTF-8"');
+    return res.status(401).send('Acesso restrito');
+  }
+  const lista = await prisma.testadora.findMany({ orderBy: { createdAt: 'asc' } });
+  res.set({ 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
+  if (req.query.formato === 'csv') {
+    const campo = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const linhas = lista.map((t) => [t.email, t.nome, t.origem, t.createdAt.toISOString()].map(campo).join(','));
+    res.attachment('testadoras.csv').type('text/csv; charset=utf-8');
+    return res.send(['email,nome,origem,inscrita_em', ...linhas].join('\n'));
+  }
+  res.type('text/plain; charset=utf-8').send(lista.map((t) => t.email).join('\n'));
 });
 
 const num = (n: number) => n.toLocaleString('pt-BR');

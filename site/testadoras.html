@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Seja testadora do CicloLeve</title>
+  <meta name="description" content="Ajude o CicloLeve a chegar na Google Play: teste o app por 14 dias no seu Android.">
+  <meta property="og:title" content="Seja testadora do CicloLeve">
+  <meta property="og:description" content="Precisamos de você por 14 dias para o app chegar na Google Play.">
+  <meta property="og:image" content="img/tela-home.jpg">
+  <link rel="icon" href="img/simbolo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="estilo.css">
+  <style>
+    .lp { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 48px; align-items: start; padding-top: 48px; padding-bottom: 56px; }
+    .lp h1 { font-size: clamp(32px, 5vw, 48px); }
+    .passos { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 14px; }
+    .passos li { display: grid; grid-template-columns: 40px 1fr; gap: 14px; align-items: start; }
+    .passos .n { width: 40px; height: 40px; border-radius: 50%; background: var(--rosa-claro); color: var(--rosa-escuro); font-weight: 900; display: grid; place-items: center; }
+    .passos strong { display: block; font-size: 17px; }
+    .passos span { color: var(--texto-suave); font-size: 15px; }
+
+    .cartao { background: #fff; border: 1px solid var(--borda); border-radius: 24px; padding: 28px; box-shadow: var(--sombra); position: sticky; top: 96px; }
+    .cartao h2 { margin: 0 0 4px; font-size: 22px; font-weight: 900; }
+    .cartao > p { color: var(--texto-suave); margin: 0 0 18px; font-size: 15px; }
+    label { display: block; font-weight: 800; font-size: 14px; margin: 14px 0 6px; }
+    label small { font-weight: 600; color: var(--texto-suave); }
+    input[type=text], input[type=email] {
+      width: 100%; font: inherit; font-size: 16px; padding: 12px 14px; border-radius: 14px;
+      border: 1.5px solid var(--borda); background: var(--cinza-fundo); color: var(--texto);
+    }
+    input:focus { outline: none; border-color: var(--rosa); background: #fff; }
+    .dica { font-size: 13px; color: var(--texto-suave); margin-top: 6px; }
+    .aceite { display: flex; gap: 10px; align-items: flex-start; font-weight: 600; font-size: 14px; color: var(--texto-suave); margin-top: 16px; }
+    .aceite input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--rosa); flex: none; }
+    .cartao .botao { width: 100%; margin-top: 18px; border: 0; cursor: pointer; font-family: inherit; font-size: 16px; padding: 14px; }
+    .cartao .botao:disabled { opacity: 0.6; cursor: wait; }
+    .isca { position: absolute; left: -9999px; }
+    .msg { margin-top: 12px; font-size: 14px; font-weight: 700; }
+    .msg.erro { color: #b42318; }
+    .feito { text-align: center; padding: 12px 0; }
+    .feito .icone { width: 64px; height: 64px; border-radius: 50%; background: var(--verde-claro); color: var(--verde-escuro); display: grid; place-items: center; font-size: 30px; margin: 0 auto 12px; }
+    .feito p { color: var(--texto-suave); }
+
+    .duvidas { padding: 8px 0 72px; }
+    [hidden] { display: none !important; }
+    @media (max-width: 900px) {
+      .lp { grid-template-columns: 1fr; gap: 32px; padding-top: 28px; }
+      .cartao { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topo">
+    <div class="conteiner">
+      <a href="./"><img src="img/logo.svg" alt="CicloLeve" width="88" height="40"></a>
+    </div>
+  </header>
+
+  <main>
+    <section class="abertura" style="padding:0">
+      <div class="conteiner lp">
+        <div>
+          <span class="selo"><span class="ponto"></span>Testadoras para a Google Play</span>
+          <h1>Me ajuda a colocar o <em>CicloLeve</em> na Google Play?</h1>
+          <p class="chamada">Para liberar o app na loja, o Google exige que pelo menos 12 pessoas testem por 14 dias seguidos. Você usa de graça e ainda ajuda um app feito com carinho a chegar em mais mulheres.</p>
+
+          <ol class="passos">
+            <li><span class="n">1</span><div><strong>Deixe seu e-mail do Google</strong><span>O mesmo da Play Store do seu celular Android.</span></div></li>
+            <li><span class="n">2</span><div><strong>Receba o convite</strong><span>Em até 2 dias você recebe um link para entrar no teste.</span></div></li>
+            <li><span class="n">3</span><div><strong>Instale pela Play Store</strong><span>Toque em "Participar do teste" e depois em Instalar.</span></div></li>
+            <li><span class="n">4</span><div><strong>Fique por 14 dias</strong><span>Não precisa usar todo dia, só não saia do teste e não desinstale. Se puder, conte o que achou.</span></div></li>
+          </ol>
+          <span class="nota-mao">Leva 2 minutos e faz muita diferença!</span>
+        </div>
+
+        <div class="cartao">
+          <form id="form" novalidate>
+            <h2>Quero ajudar</h2>
+            <p>Precisa ser um celular <strong>Android</strong>.</p>
+
+            <label for="nome">Seu nome <small>(opcional)</small></label>
+            <input id="nome" name="nome" type="text" autocomplete="given-name" maxlength="120">
+
+            <label for="email">E-mail da sua conta Google</label>
+            <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="255" placeholder="voce@gmail.com">
+            <div class="dica">Para conferir: abra a Play Store, toque na sua foto no canto superior direito e veja o e-mail.</div>
+
+            <input class="isca" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+            <label class="aceite"><input type="checkbox" id="aceite" required>
+              <span>Concordo em receber o convite do teste por e-mail e que o CicloLeve guarde este e-mail só para o teste, conforme a <a href="privacidade.html" target="_blank">Política de Privacidade</a>.</span>
+            </label>
+
+            <button class="botao" type="submit" id="enviar">Quero ser testadora</button>
+            <div class="msg" id="msg" role="status" aria-live="polite"></div>
+          </form>
+
+          <div class="feito" id="feito" hidden>
+            <div class="icone">✓</div>
+            <h2 id="feito-titulo">Obrigada, você está na lista!</h2>
+            <p>Fique de olho no seu e-mail (e na caixa de spam): o convite chega em até 2 dias.</p>
+            <a class="link-seta" href="./">Conhecer o CicloLeve</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="duvidas">
+      <div class="conteiner">
+        <h2 class="titulo-secao">Dúvidas</h2>
+        <div class="perguntas">
+          <details><summary>Por que o Google pede isso?</summary><p>Contas novas de desenvolvedor precisam provar que o app foi testado por pessoas reais antes de ir para a loja: no mínimo 12 testadoras, por 14 dias seguidos.</p></details>
+          <details><summary>O que é "não sair do teste"?</summary><p>Depois que você entra, aparece na Play Store um botão "Sair do programa". É só não tocar nele e não desinstalar o app durante os 14 dias. Se alguém sai, a contagem pode recomeçar do zero.</p></details>
+          <details><summary>Preciso usar o app todo dia?</summary><p>Não. Abrir de vez em quando já ajuda. E se você mandar um comentário sobre o que gostou ou o que pode melhorar, ajuda mais ainda.</p></details>
+          <details><summary>Paga alguma coisa?</summary><p>Não. O teste é grátis e você não precisa cadastrar cartão.</p></details>
+          <details><summary>Tenho iPhone, posso ajudar?</summary><p>Este teste é só para Android. Mas você pode mandar o link desta página para uma amiga que tenha Android.</p></details>
+          <details><summary>O que acontece com meu e-mail?</summary><p>Ele serve só para enviar o convite do teste. Não mandamos propaganda nem passamos para ninguém. Quer tirar seu e-mail da lista? Escreva para <a href="mailto:drodrigues021@gmail.com?subject=Remover%20da%20lista%20de%20testadoras">o suporte</a>.</p></details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <div class="conteiner">
+      <div class="colunas">
+        <div><a href="./">Início</a></div>
+        <div><a href="privacidade.html">Política de Privacidade</a></div>
+        <div><a href="termos.html">Termos de Uso</a></div>
+      </div>
+      <div class="legal">© 2026 CicloLeve · CNPJ 44.137.840/0001-76</div>
+    </div>
+  </footer>
+
+  <script>
+    var API = 'https://apicicloleve.atimoscrm.com.br/api/v1';
+    var form = document.getElementById('form');
+    var msg = document.getElementById('msg');
+    var botao = document.getElementById('enviar');
+    // ?origem=whatsapp no link ajuda a saber de onde vieram as inscricoes
+    var origem = new URLSearchParams(location.search).get('origem') || '';
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      msg.className = 'msg'; msg.textContent = '';
+      var email = form.email.value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return erro('Digite um e-mail válido.');
+      if (!form.aceite.checked) return erro('Marque o aceite para continuar.');
+
+      botao.disabled = true; botao.textContent = 'Enviando...';
+      fetch(API + '/testadoras', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email, nome: form.nome.value.trim(), origem: origem.slice(0, 60), aceite: true, site: form.site.value })
+      })
+        .then(function (r) {
+          if (r.status === 429) throw new Error('Muitas tentativas. Tente de novo daqui a pouco.');
+          return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || 'Não deu certo.'); return d; });
+        })
+        .then(function (d) {
+          if (d.jaInscrita) document.getElementById('feito-titulo').textContent = 'Você já estava na lista!';
+          form.hidden = true;
+          document.getElementById('feito').hidden = false;
+        })
+        .catch(function (err) {
+          erro(err.message && err.message !== 'Failed to fetch' ? err.message : 'Sem conexão. Tente de novo.');
+        })
+        .finally(function () { botao.disabled = false; botao.textContent = 'Quero ser testadora'; });
+    });
+
+    function erro(t) { msg.className = 'msg erro'; msg.textContent = t; }
+  </script>
+</body>
+</html>

@@ -9,6 +9,7 @@ import { assinaturaRoutes } from './assinatura.routes';
 import { webhookRoutes } from './webhook.routes';
 import { adminRoutes } from './admin.routes';
 import { appRoutes } from './app.routes';
+import { testadorasRoutes } from './testadoras.routes';
 
 const router = Router();
 
@@ -23,6 +24,7 @@ router.use('/assinatura', assinaturaRoutes);
 router.use('/webhooks', webhookRoutes);
 router.use('/admin', adminRoutes);
 router.use('/app', appRoutes);
+router.use('/testadoras', testadorasRoutes);
 
 
 export { router as routes };

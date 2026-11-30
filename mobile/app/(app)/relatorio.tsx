@@ -3,6 +3,7 @@ import { ActivityIndicator, Alert, ScrollView, StyleSheet, Switch, Text, Touchab
 import { useFocusEffect } from 'expo-router';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
+import { semBloqueio } from '@/services/bloqueio';
 import { MaterialIcons } from '@expo/vector-icons';
 import api from '@/services/api';
 import { Colors } from '@/constants/Colors';
@@ -36,9 +37,9 @@ export default function Relatorio() {
       const html = await gerarHtmlRelatorio({ meses, incluirIntimos: podeIntimos && incluirIntimos });
       const { uri } = await Print.printToFileAsync({ html });
       if (await Sharing.isAvailableAsync()) {
-        await Sharing.shareAsync(uri, { mimeType: 'application/pdf', dialogTitle: 'Relatório do ciclo', UTI: 'com.adobe.pdf' });
+        await semBloqueio(() => Sharing.shareAsync(uri, { mimeType: 'application/pdf', dialogTitle: 'Relatório do ciclo', UTI: 'com.adobe.pdf' }));
       } else {
-        await Print.printAsync({ uri });
+        await semBloqueio(() => Print.printAsync({ uri }));
       }
     } catch {
       Alert.alert('Erro', 'Não foi possível gerar o relatório agora.');

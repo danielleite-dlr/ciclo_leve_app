@@ -2,13 +2,17 @@ import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { Colors } from '@/constants/Colors';
-import { autenticar, bloqueioAtivo } from '@/services/bloqueio';
+import { autenticar, bloqueioAtivo, emFluxoExterno, TOLERANCIA_MS } from '@/services/bloqueio';
 
-// Tela de bloqueio: cobre o app ao abrir e ao voltar do segundo plano, se o bloqueio estiver ativo.
+// Tela de bloqueio (se ativa): pede a biometria ao abrir o app e ao voltar depois de mais de
+// TOLERANCIA_MS fora dele. Voltar da compra ou do compartilhar nunca pede.
+// Enquanto o app esta fora, uma capa com o logo esconde os dados na lista de apps abertos.
 export function AppLock({ children }: { children: ReactNode }) {
   const [travado, setTravadoState] = useState(false);
   const [verificado, setVerificado] = useState(false);
+  const [coberto, setCoberto] = useState(false);
   const autenticando = useRef(false);
+  const saiuEm = useRef<number | null>(null);
   const travadoRef = useRef(false);
   const setTravado = (v: boolean) => {
     travadoRef.current = v;
@@ -34,12 +38,23 @@ export function AppLock({ children }: { children: ReactNode }) {
     });
   }, [desbloquear]);
 
-  // Ao ir para o segundo plano trava; ao voltar pede a biometria.
-  // ('inactive' fica de fora: o proprio prompt do Face ID deixa o app inativo.)
+  // Ao sair: anota a hora e cobre a tela. Ao voltar: so pede a biometria se ficou fora alem da tolerancia.
+  // ('inactive' fica de fora: o proprio prompt do Face ID deixa o app inativo. E sair durante a
+  // autenticacao, como na tela do codigo do aparelho no Android, nao conta como sair do app.)
   useEffect(() => {
     const sub = AppState.addEventListener('change', async (estado) => {
-      if (estado === 'background' && (await bloqueioAtivo())) setTravado(true);
-      if (estado === 'active' && travadoRef.current) desbloquear();
+      if (estado === 'background') {
+        if (autenticando.current || emFluxoExterno() || !(await bloqueioAtivo())) return;
+        saiuEm.current = Date.now();
+        setCoberto(true);
+      }
+      if (estado === 'active') {
+        const fora = saiuEm.current === null ? 0 : Date.now() - saiuEm.current;
+        saiuEm.current = null;
+        if (fora > TOLERANCIA_MS && !emFluxoExterno()) setTravado(true);
+        setCoberto(false);
+        if (travadoRef.current) desbloquear();
+      }
     });
     return () => sub.remove();
   }, [desbloquear]);
@@ -61,6 +76,12 @@ export function AppLock({ children }: { children: ReactNode }) {
               </TouchableOpacity>
             </>
           ) : null}
+        </View>
+      ) : coberto ? (
+        <View style={styles.overlay}>
+          <View style={styles.icon}>
+            <MaterialIcons name="lock" size={36} color={Colors.primary.DEFAULT} />
+          </View>
         </View>
       ) : null}
     </View>

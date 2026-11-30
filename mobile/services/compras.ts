@@ -1,5 +1,6 @@
 import { Platform } from 'react-native';
 import Constants, { ExecutionEnvironment } from 'expo-constants';
+import { semBloqueio } from './bloqueio';
 import type { CustomerInfo, PurchasesPackage } from 'react-native-purchases';
 
 // Compra das assinaturas pela loja, via RevenueCat. Por enquanto so Android (Google Play).
@@ -80,9 +81,10 @@ export async function carregarPacotes(): Promise<PacoteLoja[]> {
 
 /** Abre a compra do Google Play. 'cancelado' quando a usuaria fecha a janela da loja. */
 export async function comprar(pacote: PurchasesPackage): Promise<'ok' | 'cancelado'> {
-  if (!sdk) throw new Error('Compras indisponíveis');
+  const loja = sdk;
+  if (!loja) throw new Error('Compras indisponíveis');
   try {
-    await sdk.purchasePackage(pacote);
+    await semBloqueio(() => loja.purchasePackage(pacote));
     return 'ok';
   } catch (e: any) {
     if (e?.userCancelled) return 'cancelado';
@@ -92,8 +94,9 @@ export async function comprar(pacote: PurchasesPackage): Promise<'ok' | 'cancela
 
 /** Recupera uma assinatura feita antes (outro aparelho, reinstalacao). true se ha assinatura ativa. */
 export async function restaurar(): Promise<boolean> {
-  if (!sdk) return false;
-  const info = await sdk.restorePurchases();
+  const loja = sdk;
+  if (!loja) return false;
+  const info = await semBloqueio(() => loja.restorePurchases());
   return !!info.entitlements.active[ENTITLEMENT];
 }
 

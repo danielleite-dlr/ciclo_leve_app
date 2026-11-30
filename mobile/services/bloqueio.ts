@@ -7,6 +7,25 @@ import { Platform } from 'react-native';
 
 const KEY = 'cicloleve_bloqueio';
 
+/** Tempo fora do app sem pedir a biometria de novo (como nos apps de banco). */
+export const TOLERANCIA_MS = 10 * 60 * 1000;
+
+// Fluxos do proprio app que abrem uma tela do sistema por cima (compra do Google Play,
+// compartilhar o relatorio): voltar deles nunca pede a biometria, mesmo que demore.
+let fluxosExternos = 0;
+export const emFluxoExterno = () => fluxosExternos > 0;
+
+/** Roda `fn` sem que a saida para a tela do sistema trave o app. */
+export async function semBloqueio<T>(fn: () => Promise<T>): Promise<T> {
+  fluxosExternos++;
+  try {
+    return await fn();
+  } finally {
+    // o 'active' da volta pode chegar logo depois da promessa resolver
+    setTimeout(() => { fluxosExternos--; }, 1000);
+  }
+}
+
 export async function bloqueioAtivo(): Promise<boolean> {
   try {
     return (await SecureStore.getItemAsync(KEY)) === '1';

@@ -19,6 +19,7 @@ import { ptBR } from 'date-fns/locale';
 import api from '@/services/api';
 import { Colors } from '@/constants/Colors';
 import { FertilityHero, getFertilityGoal } from '@/components/FertilityHero';
+import { Padroes, fimDaJanela, janelaPassou, textoJanela } from '@/components/PadroesCiclo';
 import { QuickActions } from '@/components/QuickActions';
 import { useQuickLog } from '@/contexts/QuickLogContext';
 import { useAssinatura } from '@/contexts/AssinaturaContext';
@@ -61,6 +62,7 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [perfil, setPerfil] = useState<PerfilResponse | null>(null);
+  const [janela, setJanela] = useState<Padroes['variabilidade']['proximaMenstruacao'] | null>(null);
   // Atalhos de registro (status do dia e janelas) vem do provedor compartilhado com o botao "+"
   const quickLog = useQuickLog();
   const assinatura = useAssinatura();
@@ -101,8 +103,13 @@ export default function Home() {
 
   const fetchPerfil = useCallback(async () => {
     try {
-      const res = await api.get('/perfil', { params: { hoje: format(new Date(), 'yyyy-MM-dd') } });
+      const [res, padroes] = await Promise.all([
+        api.get('/perfil', { params: { hoje: format(new Date(), 'yyyy-MM-dd') } }),
+        // Janela da proxima menstruacao: extra, se falhar a Home segue sem ela
+        api.get<Padroes>('/menstruacao/padroes').catch(() => null),
+      ]);
       setPerfil(res.data);
+      setJanela(padroes?.data?.variabilidade?.proximaMenstruacao ?? null);
 
       if (!res.data?.ciclo) {
         router.replace('/(onboarding)/passos');
@@ -343,6 +350,30 @@ export default function Home() {
             {headlineTitle}
           </Text>
           <Text style={styles.h1Desc}>{headlineDesc}</Text>
+
+          {/* Proxima menstruacao: janela pela variacao real dos ciclos (some durante a menstruacao) */}
+          {janela && !quickLog.menstruacaoEmAndamento && perfil?.faseAtual?.fase !== 'MENSTRUAL' ? (
+            <TouchableOpacity
+              style={styles.janelaRow}
+              onPress={() => router.push('/(app)/insights')}
+              activeOpacity={0.8}
+            >
+              <MaterialIcons name="event" size={18} color={Colors.primary.dark} />
+              <Text style={styles.janelaText}>
+                {janelaPassou(janela) ? (
+                  <>
+                    Já passou da janela prevista (até {fimDaJanela(janela)}). Se a menstruação veio, registre o início.
+                  </>
+                ) : (
+                  <>
+                    <Text style={styles.janelaLabel}>Próxima menstruação: </Text>
+                    {textoJanela(janela).replace(/^Entre/, 'entre')}
+                  </>
+                )}
+              </Text>
+              <MaterialIcons name="chevron-right" size={20} color={Colors.primary.dark} />
+            </TouchableOpacity>
+          ) : null}
         </View>
 
         {relatoHoje && !podeAdaptar ? (
@@ -518,6 +549,18 @@ const styles = StyleSheet.create({
     fontWeight: '900',
     color: Colors.accent.dark,
   },
+  janelaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginTop: 14,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    borderRadius: 16,
+    backgroundColor: Colors.primary.light,
+  },
+  janelaText: { flex: 1, fontSize: 14, lineHeight: 20, fontWeight: '700', color: Colors.primary.dark },
+  janelaLabel: { fontWeight: '900' },
   dayTag: {
     fontSize: 12,
     fontWeight: '900',

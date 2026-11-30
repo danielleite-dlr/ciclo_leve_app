@@ -29,6 +29,7 @@ import {
   hasFertileWindow,
   HistoricoMenstrual,
 } from '@/services/cycle';
+import { Padroes, textoJanela } from '@/components/PadroesCiclo';
 
 // Paleta do calendario: menstruacao = rose (cor principal), fertil = verde-agua (cor de apoio).
 const C = {
@@ -54,6 +55,7 @@ export default function Calendario() {
   useDiaAtual();
   const [ciclo, setCiclo] = useState<Ciclo | null>(null);
   const [historico, setHistorico] = useState<HistoricoMenstrual[]>([]);
+  const [variabilidade, setVariabilidade] = useState<Padroes['variabilidade'] | null>(null);
   const [loading, setLoading] = useState(true);
 
   useFocusEffect(
@@ -61,13 +63,15 @@ export default function Calendario() {
       let active = true;
       (async () => {
         try {
-          const [res, menstruacao] = await Promise.all([
+          const [res, menstruacao, padroes] = await Promise.all([
             api.get('/perfil'),
             api.get('/menstruacao').catch(() => null),
+            api.get<Padroes>('/menstruacao/padroes').catch(() => null),
           ]);
           if (active) {
             setCiclo(res.data?.ciclo ?? null);
             setHistorico(menstruacao?.data?.historico ?? []);
+            setVariabilidade(padroes?.data?.variabilidade ?? null);
           }
         } catch {
           if (active) setCiclo(null);
@@ -93,6 +97,17 @@ export default function Calendario() {
     [ciclo, hist, showFertile]
   );
   const typeOf = useCallback((date: Date) => dayOf(date).type, [dayOf]);
+
+  // Janela provavel da proxima menstruacao (prevista +/- variacao real dos ciclos)
+  const janela = variabilidade?.proximaMenstruacao ?? null;
+  const naJanela = useCallback(
+    (date: Date) => {
+      if (!janela) return false;
+      const d = format(date, 'yyyy-MM-dd');
+      return d >= janela.janelaInicio && d <= janela.janelaFim;
+    },
+    [janela]
+  );
 
   const monthStart = startOfMonth(currentDate);
   const days = useMemo(
@@ -148,6 +163,9 @@ export default function Calendario() {
                 </Text>
                 {summary?.nextPeriod && !summary.inPeriod ? (
                   <Text style={styles.summaryHint}>{fmt(summary.nextPeriod)}</Text>
+                ) : null}
+                {janela && !summary?.inPeriod ? (
+                  <Text style={styles.summaryHint}>{textoJanela(janela)}</Text>
                 ) : null}
               </View>
 
@@ -225,6 +243,7 @@ export default function Calendario() {
                           {format(date, 'd')}
                         </Text>
                       </View>
+                      {naJanela(date) ? <View style={styles.janelaDot} /> : null}
                     </View>
                   );
                 })}
@@ -234,6 +253,7 @@ export default function Calendario() {
             <View style={styles.legend}>
               <LegendItem color={C.period} label="Menstruação registrada" />
               <LegendItem dashed label="Menstruação prevista" />
+              {janela ? <LegendItem janela label="Janela provável da menstruação" /> : null}
               {showFertile ? (
                 <>
                   <LegendItem color={C.fertileSoft} textColor={C.fertileText} label="Período fértil" />
@@ -248,6 +268,9 @@ export default function Calendario() {
                 ? 'Previsões calculadas com as menstruações que você registrou. Quanto mais você registra, mais precisas elas ficam.'
                 : 'Com anticoncepcional ou na menopausa não há período fértil previsível. Mostramos apenas a previsão de sangramento.'}
               {isIrregular ? ' Como seu ciclo é irregular, as datas podem variar.' : ''}
+              {!isIrregular && variabilidade?.classificacao === 'VARIAVEL'
+                ? ` Seu ciclo tem variado entre ${variabilidade.menorCiclo} e ${variabilidade.maiorCiclo} dias, por isso a janela é maior.`
+                : ''}
               {' Não use como método contraceptivo.'}
             </Text>
           </>
@@ -263,22 +286,25 @@ function LegendItem({
   label,
   ring,
   dashed,
+  janela,
 }: {
   color?: string;
   textColor?: string;
   label: string;
   ring?: boolean;
   dashed?: boolean;
+  janela?: boolean;
 }) {
   return (
     <View style={styles.legendRow}>
       <View
         style={[
           styles.legendDot,
-          ring ? styles.legendRing : dashed ? styles.predictedBubble : { backgroundColor: color },
+          ring ? styles.legendRing : dashed ? styles.predictedBubble : janela ? null : { backgroundColor: color },
         ]}
       >
         {textColor ? <Text style={{ color: textColor, fontSize: 9, fontWeight: '900' }}>12</Text> : null}
+        {janela ? <View style={[styles.janelaDot, styles.janelaDotLegend]} /> : null}
       </View>
       <Text style={styles.legendText}>{label}</Text>
     </View>
@@ -324,6 +350,16 @@ const styles = StyleSheet.create({
     borderColor: Colors.primary.DEFAULT,
     backgroundColor: Colors.surface,
   },
+  // Ponto sob o numero: dia dentro da janela provavel da proxima menstruacao
+  janelaDot: {
+    position: 'absolute',
+    bottom: 0,
+    width: 5,
+    height: 5,
+    borderRadius: 3,
+    backgroundColor: Colors.primary.DEFAULT,
+  },
+  janelaDotLegend: { position: 'relative', bottom: 0, width: 7, height: 7, borderRadius: 4 },
   todayRing: { borderWidth: 2, borderColor: C.text },
   dayText: { color: C.text, fontWeight: '700' },
   dayTextOnColor: { color: '#FFFFFF', fontWeight: '900' },

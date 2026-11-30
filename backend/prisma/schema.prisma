@@ -275,6 +275,7 @@ model Testadora {
   id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   email     String   @unique @db.VarChar(255)
   nome      String?  @db.VarChar(120)
+  whatsapp  String?  @db.VarChar(20) // so digitos, com DDI 55 (ex.: 5511999998888)
   origem    String?  @db.VarChar(60) // ?origem= do link (whatsapp, instagram...)
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamp

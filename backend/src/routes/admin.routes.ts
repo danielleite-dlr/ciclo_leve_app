@@ -24,7 +24,7 @@ router.get('/', limite, async (req, res) => {
 });
 
 // Lista de testadoras: GET /admin/testadoras (um e-mail por linha, para colar no Play Console)
-// ou ?formato=csv (arquivo com nome, origem e data).
+// ou ?formato=csv (arquivo com nome, WhatsApp, origem e data).
 router.get('/testadoras', limite, async (req, res) => {
   if (!painelLigado()) return res.status(404).json({ error: 'Não encontrado' });
   if (!credenciaisValidas(req.headers.authorization)) {
@@ -35,9 +35,9 @@ router.get('/testadoras', limite, async (req, res) => {
   res.set({ 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
   if (req.query.formato === 'csv') {
     const campo = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const linhas = lista.map((t) => [t.email, t.nome, t.origem, t.createdAt.toISOString()].map(campo).join(','));
+    const linhas = lista.map((t) => [t.email, t.nome, t.whatsapp, t.origem, t.createdAt.toISOString()].map(campo).join(','));
     res.attachment('testadoras.csv').type('text/csv; charset=utf-8');
-    return res.send(['email,nome,origem,inscrita_em', ...linhas].join('\n'));
+    return res.send(['email,nome,whatsapp,origem,inscrita_em', ...linhas].join('\n'));
   }
   res.type('text/plain; charset=utf-8').send(lista.map((t) => t.email).join('\n'));
 });

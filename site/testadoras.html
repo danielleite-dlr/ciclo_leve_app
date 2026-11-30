@@ -88,10 +88,14 @@
             <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="255" placeholder="voce@gmail.com">
             <div class="dica">Para conferir: abra a Play Store, toque na sua foto no canto superior direito e veja o e-mail.</div>
 
+            <label for="whatsapp">WhatsApp com DDD</label>
+            <input id="whatsapp" name="whatsapp" type="tel" autocomplete="tel-national" inputmode="numeric" required maxlength="16" placeholder="(11) 99999-8888">
+            <div class="dica">Para avisar quando o convite chegar e tirar dúvidas no teste.</div>
+
             <input class="isca" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
 
             <label class="aceite"><input type="checkbox" id="aceite" required>
-              <span>Concordo em receber o convite do teste por e-mail e que o CicloLeve guarde este e-mail só para o teste, conforme a <a href="privacidade.html" target="_blank">Política de Privacidade</a>.</span>
+              <span>Concordo em receber o convite do teste por e-mail e WhatsApp e que o CicloLeve guarde estes dados só para o teste, conforme a <a href="privacidade.html" target="_blank">Política de Privacidade</a>.</span>
             </label>
 
             <button class="botao" type="submit" id="enviar">Quero ser testadora</button>
@@ -117,7 +121,7 @@
           <details><summary>Preciso usar o app todo dia?</summary><p>Não. Abrir de vez em quando já ajuda. E se você mandar um comentário sobre o que gostou ou o que pode melhorar, ajuda mais ainda.</p></details>
           <details><summary>Paga alguma coisa?</summary><p>Não. O teste é grátis e você não precisa cadastrar cartão.</p></details>
           <details><summary>Tenho iPhone, posso ajudar?</summary><p>Este teste é só para Android. Mas você pode mandar o link desta página para uma amiga que tenha Android.</p></details>
-          <details><summary>O que acontece com meu e-mail?</summary><p>Ele serve só para enviar o convite do teste. Não mandamos propaganda nem passamos para ninguém. Quer tirar seu e-mail da lista? Escreva para <a href="mailto:drodrigues021@gmail.com?subject=Remover%20da%20lista%20de%20testadoras">o suporte</a>.</p></details>
+          <details><summary>O que acontece com meu e-mail e WhatsApp?</summary><p>Eles servem só para enviar o convite e falar com você sobre o teste. Não mandamos propaganda nem passamos para ninguém. Quer sair da lista? Escreva para <a href="mailto:drodrigues021@gmail.com?subject=Remover%20da%20lista%20de%20testadoras">o suporte</a>.</p></details>
         </div>
       </div>
     </section>
@@ -147,17 +151,21 @@
       msg.className = 'msg'; msg.textContent = '';
       var email = form.email.value.trim();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return erro('Digite um e-mail válido.');
+      var whats = form.whatsapp.value.replace(/\D/g, '');
+      if (whats.length < 10 || whats.length > 11) return erro('Digite o WhatsApp com DDD, por exemplo (11) 99999-8888.');
       if (!form.aceite.checked) return erro('Marque o aceite para continuar.');
 
       botao.disabled = true; botao.textContent = 'Enviando...';
       fetch(API + '/testadoras', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email, nome: form.nome.value.trim(), origem: origem.slice(0, 60), aceite: true, site: form.site.value })
+        body: JSON.stringify({ email: email, whatsapp: whats, nome: form.nome.value.trim(), origem: origem.slice(0, 60), aceite: true, site: form.site.value })
       })
         .then(function (r) {
           if (r.status === 429) throw new Error('Muitas tentativas. Tente de novo daqui a pouco.');
-          return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || 'Não deu certo.'); return d; });
+          return r.json()
+            .catch(function () { throw new Error('Não conseguimos enviar agora. Tente de novo mais tarde.'); })
+            .then(function (d) { if (!r.ok) throw new Error(d.error || 'Não deu certo.'); return d; });
         })
         .then(function (d) {
           if (d.jaInscrita) document.getElementById('feito-titulo').textContent = 'Você já estava na lista!';
@@ -168,6 +176,13 @@
           erro(err.message && err.message !== 'Failed to fetch' ? err.message : 'Sem conexão. Tente de novo.');
         })
         .finally(function () { botao.disabled = false; botao.textContent = 'Quero ser testadora'; });
+    });
+
+    // Mascara (11) 99999-8888 enquanto digita
+    form.whatsapp.addEventListener('input', function () {
+      var d = this.value.replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '').slice(0, 11);
+      var m = d.length > 10 ? d.match(/^(\d{2})(\d{5})(\d{0,4})$/) : d.match(/^(\d{0,2})(\d{0,4})(\d{0,4})$/);
+      this.value = !d ? '' : d.length <= 2 ? '(' + d : '(' + m[1] + ') ' + m[2] + (m[3] ? '-' + m[3] : '');
     });
 
     function erro(t) { msg.className = 'msg erro'; msg.textContent = t; }

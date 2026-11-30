@@ -1,5 +1,5 @@
 import { prisma } from '../config/database';
-import { CicloService } from './ciclo.service';
+import { faseNaData, listarInicios } from './padroes.service';
 
 interface CriarRegistroDTO {
   dataRegistro?: string | Date;
@@ -13,8 +13,6 @@ interface CriarRegistroDTO {
   humorTags?: string[];
 }
 
-const cicloService = new CicloService();
-
 export class RegistroService {
   async criarOuAtualizar(userId: string, dados: CriarRegistroDTO) {
     const dataRegistro = dados.dataRegistro ? new Date(dados.dataRegistro) : new Date();
@@ -22,9 +20,12 @@ export class RegistroService {
     // Normalize date to start of day to avoid time issues
     dataRegistro.setHours(0, 0, 0, 0);
 
-    // Get current cycle profile to calculate phase
+    // Fase da data do registro (e nao de hoje), pela menstruacao real registrada
     const perfil = await prisma.perfilCiclo.findUnique({ where: { userId } });
-    const faseAtual = cicloService.calcularFaseAtual(perfil);
+    const historico = perfil
+      ? await prisma.historicoMenstrual.findMany({ where: { userId }, orderBy: { dataInicio: 'asc' } })
+      : [];
+    const faseAtual = perfil ? faseNaData(dataRegistro, perfil, listarInicios(perfil, historico)) : null;
 
     // Upsert logic
     const registro = await prisma.registroDiario.upsert({

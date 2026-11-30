@@ -10,6 +10,7 @@ import { parseDateOnly } from '@/services/cycle';
 import { Colors } from '@/constants/Colors';
 import { nivelTexto } from '@/constants/sintomas';
 import { gerarDica, textoRegistro } from '@/services/dicaDoDia';
+import { CardSintomasPorFase, CardVariabilidade, Padroes } from '@/components/PadroesCiclo';
 
 type Registro = {
   id: string;
@@ -50,16 +51,20 @@ export default function InsightsScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [registros, setRegistros] = useState<Registro[]>([]);
+  const [padroes, setPadroes] = useState<Padroes | null>(null);
 
   const fetchInsights = useCallback(async () => {
-    try {
-      const res = await api.get('/registros');
+    const [resRegistros, resPadroes] = await Promise.allSettled([api.get('/registros'), api.get('/menstruacao/padroes')]);
+    if (resRegistros.status === 'fulfilled') {
+      const data = resRegistros.value.data;
       // Backend: { data: RegistroDiario[], pagination } (aceita array puro por compatibilidade)
-      const lista: Registro[] = Array.isArray(res.data) ? res.data : res.data?.data || [];
+      const lista: Registro[] = Array.isArray(data) ? data : data?.data || [];
       setRegistros([...lista].sort((a, b) => b.dataRegistro.localeCompare(a.dataRegistro)));
-    } catch {
+    } else {
       setRegistros([]);
     }
+    // Padroes sao um extra: se falhar (ou perfil sem ciclo), a tela segue sem esses cards
+    setPadroes(resPadroes.status === 'fulfilled' ? resPadroes.value.data : null);
 
   }, []);
 
@@ -214,8 +219,12 @@ export default function InsightsScreen() {
                 );
               })}
             </View>
+
+            {padroes ? <CardSintomasPorFase s={padroes.sintomasPorFase} /> : null}
           </>
         )}
+
+        {padroes ? <CardVariabilidade v={padroes.variabilidade} /> : null}
       </ScrollView>
     </View>
   );

@@ -10,6 +10,27 @@ interface AtualizarCicloDTO {
   objetivos?: string[];
 }
 
+export type Fase = 'MENSTRUAL' | 'FOLICULAR' | 'OVULATORIA' | 'LUTEA';
+
+export const NOME_FASE: Record<Fase, string> = {
+  MENSTRUAL: 'Menstruação',
+  FOLICULAR: 'Fase Folicular',
+  OVULATORIA: 'Fase Ovulatória',
+  LUTEA: 'Fase Lútea',
+};
+
+// Fase de um dia do ciclo (1-based). Ovulacao ~14 dias antes da proxima menstruacao; fase
+// ovulatoria = janela fertil (5 dias antes ate 1 dia depois). Manter alinhado com mobile/services/cycle.ts.
+export function faseDoDia(diaCiclo: number, duracaoCiclo: number, duracaoSangramento: number) {
+  const diaOvulacao = duracaoCiclo - 14;
+  let fase: Fase;
+  if (diaCiclo <= duracaoSangramento) fase = 'MENSTRUAL';
+  else if (diaCiclo < diaOvulacao - 5) fase = 'FOLICULAR';
+  else if (diaCiclo <= diaOvulacao + 1) fase = 'OVULATORIA';
+  else fase = 'LUTEA';
+  return { fase, nomeFase: NOME_FASE[fase] };
+}
+
 export class CicloService {
   async getPerfil(userId: string) {
     const perfil = await prisma.perfilCiclo.findUnique({
@@ -72,31 +93,7 @@ export class CicloService {
     // Calculate current day in cycle (1-based)
     const diaCiclo = (diffDays % perfil.duracaoCiclo) + 1;
 
-    let fase: string;
-    let nomeFase: string; // Friendly name
-
-    // Ovulacao ~14 dias antes da proxima menstruacao; fase ovulatoria = janela fertil
-    // (5 dias antes ate 1 dia depois). Manter alinhado com mobile/services/cycle.ts.
-    const diaOvulacao = perfil.duracaoCiclo - 14;
-    const inicioJanelaFertil = diaOvulacao - 5;
-    const fimJanelaFertil = diaOvulacao + 1;
-
-    if (diaCiclo <= perfil.duracaoSangramento) {
-      fase = 'MENSTRUAL';
-      nomeFase = 'Menstruação';
-    }
-    else if (diaCiclo < inicioJanelaFertil) {
-      fase = 'FOLICULAR';
-      nomeFase = 'Fase Folicular';
-    }
-    else if (diaCiclo <= fimJanelaFertil) {
-      fase = 'OVULATORIA';
-      nomeFase = 'Fase Ovulatória';
-    }
-    else {
-      fase = 'LUTEA';
-      nomeFase = 'Fase Lútea';
-    }
+    const { fase, nomeFase } = faseDoDia(diaCiclo, perfil.duracaoCiclo, perfil.duracaoSangramento);
 
     const diasProximaMenstruacao = perfil.duracaoCiclo - diaCiclo + 1;
 

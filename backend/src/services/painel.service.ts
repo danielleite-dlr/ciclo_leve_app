@@ -67,6 +67,7 @@ export async function calcularMetricas(agora = new Date()) {
     prisma.registroDiario.count({ where: { createdAt: { gte: desde(DIA) } } }),
     prisma.user.findMany({ where: { ...ativas, createdAt: { gte: desde(14 * DIA) } }, select: { createdAt: true } }),
   ]);
+  const testadoras = await calcularTestadoras(agora);
 
   // Cadastros por dia, ultimos 14 dias (fuso de Brasilia), incluindo dias sem cadastro
   const porDia = new Map<string, number>();
@@ -84,6 +85,49 @@ export async function calcularMetricas(agora = new Date()) {
     emTeste,
     registros24h,
     cadastrosPorDia: [...porDia].map(([dia, qtd]) => ({ dia, qtd })),
+    testadoras,
     geradoEm: agora,
+  };
+}
+
+// ---- Pagina de inscricao de testadoras (site/testadoras.html) ----
+
+export type MetricasTestadoras = Awaited<ReturnType<typeof calcularTestadoras>>;
+
+/** Visitas, pessoas diferentes e inscricoes da pagina de testadoras, com a origem (?origem= do link). */
+export async function calcularTestadoras(agora = new Date()) {
+  const desde = (ms: number) => new Date(agora.getTime() - ms);
+  const [[v], origensVisita, origensInscricao, inscritas] = await Promise.all([
+    prisma.$queryRaw<{ visitas: number; pessoas: number; p24h: number; p7d: number; inicio: Date | null }[]>`
+      SELECT COUNT(*)::int AS visitas, MIN(created_at) AS inicio,
+             COUNT(DISTINCT visitante)::int AS pessoas,
+             COUNT(DISTINCT visitante) FILTER (WHERE created_at >= ${desde(DIA)})::int AS p24h,
+             COUNT(DISTINCT visitante) FILTER (WHERE created_at >= ${desde(7 * DIA)})::int AS p7d
+        FROM testadoras_visitas`,
+    prisma.$queryRaw<{ origem: string | null; pessoas: number }[]>`
+      SELECT origem, COUNT(DISTINCT visitante)::int AS pessoas
+        FROM testadoras_visitas GROUP BY origem ORDER BY pessoas DESC LIMIT 10`,
+    prisma.testadora.groupBy({ by: ['origem'], _count: { _all: true } }),
+    prisma.testadora.count(),
+  ]);
+
+  // Conversao so conta inscricoes feitas depois que o contador comecou (as antigas nao tem visita registrada)
+  const inscritasComContador = v?.inicio ? await prisma.testadora.count({ where: { createdAt: { gte: v.inicio } } }) : 0;
+
+  const inscPorOrigem = new Map(origensInscricao.map((o) => [o.origem ?? '', o._count._all]));
+  const origens = origensVisita.map((o) => ({
+    origem: o.origem || 'direto (sem ?origem)',
+    pessoas: o.pessoas,
+    inscritas: inscPorOrigem.get(o.origem ?? '') ?? 0,
+  }));
+
+  return {
+    visitas: v?.visitas ?? 0,
+    pessoas: v?.pessoas ?? 0,
+    pessoas24h: v?.p24h ?? 0,
+    pessoas7d: v?.p7d ?? 0,
+    inscritas,
+    conversao: v?.pessoas ? Math.min(100, Math.round((inscritasComContador / v.pessoas) * 100)) : 0,
+    origens,
   };
 }

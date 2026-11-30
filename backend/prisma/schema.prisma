@@ -281,3 +281,17 @@ model Testadora {
 
   @@map("testadoras")
 }
+
+// Visitas a pagina de inscricao (site/testadoras.html). Sem dado pessoal: "visitante" e um id
+// aleatorio guardado no navegador, so para contar pessoas diferentes.
+model TestadoraVisita {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  visitante  String   @db.VarChar(40)
+  origem     String?  @db.VarChar(60)
+
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamp
+
+  @@index([createdAt])
+  @@index([visitante])
+  @@map("testadoras_visitas")
+}

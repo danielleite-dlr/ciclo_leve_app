@@ -142,6 +142,21 @@
     // ?origem=whatsapp no link ajuda a saber de onde vieram as inscricoes
     var origem = new URLSearchParams(location.search).get('origem') || '';
 
+    // Contador de visitas: id aleatorio guardado no navegador (sem dado pessoal), so para contar pessoas diferentes
+    (function () {
+      var vid;
+      try { vid = localStorage.getItem('cl_visitante'); } catch (e) {}
+      if (!vid) {
+        vid = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (Date.now().toString(36) + Math.random().toString(36).slice(2, 12));
+        try { localStorage.setItem('cl_visitante', vid); } catch (e) {}
+      }
+      fetch(API + '/testadoras/visita', {
+        method: 'POST', keepalive: true,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ visitante: vid, origem: origem.slice(0, 60) })
+      }).catch(function () {});
+    })();
+
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       msg.className = 'msg'; msg.textContent = '';

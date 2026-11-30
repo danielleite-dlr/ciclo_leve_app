@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import { prisma } from '../config/database';
+import { esc } from '../services/alerta.service';
 import { calcularMetricas, credenciaisValidas, painelLigado, Metricas } from '../services/painel.service';
 
 // Painel de uso: GET /api/v1/admin (abre no navegador, pede usuario e senha).
@@ -57,6 +58,11 @@ function pagina(m: Metricas) {
     })
     .join('');
   const hora = m.geradoEm.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+  const origens = m.testadoras.origens.length
+    ? `<table class="tab"><thead><tr><th>Origem do link</th><th>Pessoas</th><th>Inscritas</th></tr></thead><tbody>${m.testadoras.origens
+        .map((o) => `<tr><td>${esc(o.origem)}</td><td>${num(o.pessoas)}</td><td>${num(o.inscritas)}</td></tr>`)
+        .join('')}</tbody></table>`
+    : '';
 
   return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="60">
@@ -72,6 +78,9 @@ main{max-width:900px;margin:0 auto}h1{font-size:22px;margin:0 0 4px}h2{font-size
 .destaque .v{color:var(--acc)}.chart{background:var(--card);border:1px solid var(--linha);border-radius:12px;padding:14px 10px 8px;display:flex;gap:4px;height:180px;align-items:flex-end}
 .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
 .bar{width:100%;max-width:28px;background:var(--acc);border-radius:4px 4px 0 0;min-height:2px}.q{font-size:11px;color:var(--sub)}.d{font-size:10px;color:var(--sub);margin-top:4px;white-space:nowrap}
+.tab{width:100%;margin-top:10px;background:var(--card);border:1px solid var(--linha);border-radius:12px;border-collapse:separate;border-spacing:0;overflow:hidden;font-variant-numeric:tabular-nums}
+.tab th,.tab td{padding:9px 14px;text-align:left;border-top:1px solid var(--linha)}.tab th{border-top:0;color:var(--sub);font-size:13px;font-weight:600}
+.tab td+td,.tab th+th{text-align:right}
 </style></head><body><main>
 <h1>Painel CicloLeve</h1><div class="sub">Atualizado em ${hora} · recarrega sozinho a cada minuto</div>
 <h2>Uso do app</h2><div class="grid">
@@ -90,6 +99,13 @@ ${cartao('Premium ativas', m.premium, m.emTeste ? `${num(m.emTeste)} em teste gr
 ${cartao('Registros em 24 h', m.registros24h, 'sintomas e dias anotados')}
 </div>
 <h2>Cadastros por dia (14 dias)</h2><div class="chart">${barras}</div>
+<h2>Página de testadoras</h2><div class="grid">
+${cartao('Pessoas que visitaram', m.testadoras.pessoas, `${num(m.testadoras.visitas)} ${m.testadoras.visitas === 1 ? 'visita' : 'visitas'} no total`)}
+${cartao('Visitaram em 24 h', m.testadoras.pessoas24h)}
+${cartao('Visitaram em 7 dias', m.testadoras.pessoas7d)}
+${cartao('Inscritas', m.testadoras.inscritas, `${m.testadoras.conversao}% de quem visitou se inscreveu`).replace('class="card"', 'class="card destaque"')}
+</div>
+${origens}
 </main></body></html>`;
 }
 

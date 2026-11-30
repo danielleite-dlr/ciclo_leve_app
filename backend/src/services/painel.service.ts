@@ -97,7 +97,7 @@ export type MetricasTestadoras = Awaited<ReturnType<typeof calcularTestadoras>>;
 /** Visitas, pessoas diferentes e inscricoes da pagina de testadoras, com a origem (?origem= do link). */
 export async function calcularTestadoras(agora = new Date()) {
   const desde = (ms: number) => new Date(agora.getTime() - ms);
-  const [[v], origensVisita, origensInscricao, inscritas] = await Promise.all([
+  const [[v], origensVisita, inscritas] = await Promise.all([
     prisma.$queryRaw<{ visitas: number; pessoas: number; p24h: number; p7d: number; inicio: Date | null }[]>`
       SELECT COUNT(*)::int AS visitas, MIN(created_at) AS inicio,
              COUNT(DISTINCT visitante)::int AS pessoas,
@@ -107,12 +107,16 @@ export async function calcularTestadoras(agora = new Date()) {
     prisma.$queryRaw<{ origem: string | null; pessoas: number }[]>`
       SELECT origem, COUNT(DISTINCT visitante)::int AS pessoas
         FROM testadoras_visitas GROUP BY origem ORDER BY pessoas DESC LIMIT 10`,
-    prisma.testadora.groupBy({ by: ['origem'], _count: { _all: true } }),
     prisma.testadora.count(),
   ]);
 
   // Conversao so conta inscricoes feitas depois que o contador comecou (as antigas nao tem visita registrada)
-  const inscritasComContador = v?.inicio ? await prisma.testadora.count({ where: { createdAt: { gte: v.inicio } } }) : 0;
+  // A tabela por origem usa o mesmo recorte, para bater com a conversao.
+  const comContador = v?.inicio ? { createdAt: { gte: v.inicio } } : { id: { in: [] as string[] } };
+  const [inscritasComContador, origensInscricao] = await Promise.all([
+    prisma.testadora.count({ where: comContador }),
+    prisma.testadora.groupBy({ by: ['origem'], where: comContador, _count: { _all: true } }),
+  ]);
 
   const inscPorOrigem = new Map(origensInscricao.map((o) => [o.origem ?? '', o._count._all]));
   const origens = origensVisita.map((o) => ({

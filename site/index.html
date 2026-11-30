@@ -21,7 +21,7 @@
       <nav>
         <a href="#recursos">O app</a>
         <a href="#por-que">Por que o CicloLeve</a>
-        <a href="#planos">Planos</a>
+        <a href="#planos" hidden>Planos</a><!-- precos ocultos durante o teste fechado da Google Play -->
         <a href="#perguntas">Dúvidas</a>
       </nav>
       <a class="botao" href="testadoras.html">Quero testar</a>
@@ -134,7 +134,8 @@
       </div>
     </section>
 
-    <section id="planos">
+    <!-- Precos ocultos durante o teste fechado da Google Play: para mostrar de novo, tire os "hidden" de #planos (secao, menu, rodape e pergunta do Premium) -->
+    <section id="planos" hidden>
       <div class="conteiner">
         <h2 class="titulo-secao">Planos</h2>
         <p class="sub-secao">O acompanhamento do ciclo e a dica do dia são gratuitos. O Premium libera o restante.</p>
@@ -217,7 +218,7 @@
             <summary>Meu ciclo é irregular. O app funciona?</summary>
             <p>Funciona. Você informa isso no começo, e as previsões se ajustam conforme você registra as menstruações.</p>
           </details>
-          <details>
+          <details hidden>
             <summary>Como cancelo o Premium?</summary>
             <p>Pela loja onde você assinou (App Store ou Google Play), a qualquer momento. No plano anual, quem cancela durante os 7 dias grátis não é cobrada.</p>
           </details>
@@ -237,7 +238,7 @@
           <h4>O app</h4>
           <ul>
             <li><a href="#recursos">Recursos</a></li>
-            <li><a href="#planos">Planos</a></li>
+            <li hidden><a href="#planos">Planos</a></li>
             <li><a href="#perguntas">Dúvidas frequentes</a></li>
           </ul>
         </div>

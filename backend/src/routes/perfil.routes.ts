@@ -59,6 +59,25 @@ const router = Router();
  *                           type: array
  *                           items:
  *                             type: string
+ *                         facaHojeDetalhes:
+ *                           type: array
+ *                           description: |
+ *                             Detalhe de cada item de facaHoje, na mesma ordem (comida, movimento, descanso).
+ *                             Comida e movimento trazem tres opcoes; descanso traz uma leitura curta.
+ *                           items:
+ *                             type: object
+ *                             properties:
+ *                               tipo:
+ *                                 type: string
+ *                                 enum: [comida, movimento, descanso]
+ *                               ideal:
+ *                                 type: string
+ *                               moderada:
+ *                                 type: string
+ *                               facil:
+ *                                 type: string
+ *                               porque:
+ *                                 type: string
  *                         eviteHoje:
  *                           type: array
  *                           items:

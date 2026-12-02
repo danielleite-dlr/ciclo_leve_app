@@ -1,6 +1,8 @@
 // Regras do feedback diario (Dica do Dia) e do ajuste da Home pelo registro de hoje.
 // A fase e so tendencia; o que a usuaria registrou hoje vem primeiro.
 
+import type { DetalheDica } from '@/constants/facaHoje';
+
 export type Sintomas = {
   inchaco: number;
   fomeCompulsao: number;
@@ -34,6 +36,44 @@ const EVITE: Record<Chave, string> = {
 };
 
 const TREINO_INTENSO = /treino de força|hiit|treino forte|treino pesado/i;
+const MOVIMENTO_LEVE = 'Movimento leve (caminhada ou alongamento)';
+
+// Detalhe (ao tocar na Home) dos itens que o app coloca no Faca hoje por causa do registro.
+// Os itens da fase trazem o detalhe da API; estes nascem aqui, entao o detalhe fica aqui tambem.
+const DETALHE_SINTOMA: Record<string, DetalheDica> = {
+  [FACA.sono]: {
+    tipo: 'descanso',
+    porque:
+      'Quando o sono não está bom, meia hora a mais na cama ajuda o corpo a se recuperar. Deixar o celular de lado faz parte da dica: a luz das telas atrasa o sono e mantém o cérebro em alerta.',
+  },
+  [FACA.humor]: {
+    tipo: 'descanso',
+    porque:
+      'Quando a irritação ou a ansiedade aumentam, parar por 3 minutos e respirar devagar ajuda o corpo a sair do modo alerta. Tente inspirar contando até 4 e soltar o ar contando até 6.',
+  },
+  [FACA.inchaco]: {
+    tipo: 'descanso',
+    porque:
+      'Parece contraditório, mas beber mais água costuma ajudar no inchaço: com o corpo bem hidratado, ele retém menos líquido. Vá bebendo aos poucos ao longo do dia e, se puder, diminua o sal junto.',
+  },
+  [FACA.fome]: {
+    tipo: 'comida',
+    ideal: FACA.fome,
+    moderada: 'Proteína + fibra em pelo menos duas refeições',
+    facil: 'Um ovo ou feijão no prato principal do dia',
+  },
+  [MOVIMENTO_LEVE]: {
+    tipo: 'movimento',
+    ideal: MOVIMENTO_LEVE,
+    moderada: 'Caminhada de 10 min ou 5 min de alongamento',
+    facil: 'Espreguiçar e alongar na cama por 3 min',
+  },
+};
+
+/** Detalhe de um item que o ajuste por sintoma colocou no Faca hoje, ou null. */
+export function detalheDeSintoma(texto: string): DetalheDica | null {
+  return DETALHE_SINTOMA[texto] ?? null;
+}
 
 function ordenar(s: Sintomas) {
   return [
@@ -168,7 +208,7 @@ export function ajustarDia(
 
   const pedeDescanso = s.qualidadeSono >= NIVEL_RELEVANTE || s.humorIrritacao >= NIVEL_RELEVANTE;
   const facaFase = base.faca.map((t) =>
-    pedeDescanso && TREINO_INTENSO.test(t) ? 'Movimento leve (caminhada ou alongamento)' : t
+    pedeDescanso && TREINO_INTENSO.test(t) ? MOVIMENTO_LEVE : t
   );
 
   return {

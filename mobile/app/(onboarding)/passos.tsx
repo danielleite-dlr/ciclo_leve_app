@@ -14,6 +14,7 @@ import { alternarObjetivo, OBJETIVOS_ONBOARDING } from '@/constants/objetivos';
 import { modoCicloDe, respostasDe, useOnboardingStore } from '@/stores/onboardingStore';
 import { BotaoAvancar, Etapa, faixa, Opcao, Roda } from '@/components/onboarding/ui';
 import { CalendarioMenstruacao } from '@/components/onboarding/CalendarioMenstruacao';
+import { podeVerFertil } from '@/components/FertilityHero';
 import { Compromisso, fraseCompromisso } from '@/components/onboarding/Compromisso';
 
 // Onboarding: uma pergunta por tela. Na primeira vez termina criando a conta e mostrando os planos.
@@ -448,12 +449,16 @@ export default function Passos() {
         : st.nextPeriod
           ? `Sua próxima menstruação deve começar em ${fmt(st.nextPeriod)}`
           : 'Seu ciclo está configurado';
-      const fertil =
-        !semData && hasFertileWindow(ciclo) && st.fertileStart && st.fertileEnd
+      // Periodo fertil e Premium; quem quer evitar gravidez ve de graca (podeVerFertil).
+      // Aqui ainda nao ha assinatura: as demais veem o convite e seguem para a tela de planos.
+      const temJanela = !semData && hasFertileWindow(ciclo) && st.fertileStart && st.fertileEnd;
+      const fertil = !temJanela
+        ? null
+        : podeVerFertil({ ...ciclo, objetivos: s.objetivos }, false)
           ? st.inFertile
-            ? `Você está no período fértil estimado, que vai até ${fmt(st.fertileEnd)}.`
-            : `Seu próximo período fértil estimado vai de ${fmt(st.fertileStart)} a ${fmt(st.fertileEnd)}.`
-          : null;
+            ? `Você está no período fértil estimado, que vai até ${fmt(st.fertileEnd!)}.`
+            : `Seu próximo período fértil estimado vai de ${fmt(st.fertileStart!)} a ${fmt(st.fertileEnd!)}.`
+          : 'Com o Premium você vê também o seu período fértil no calendário.';
       return (
         <Etapa {...base} titulo={titulo} rodape={<BotaoAvancar onPress={avancar} />}>
           <View style={styles.resultado}>

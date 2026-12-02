@@ -154,3 +154,14 @@ export function getFertilityGoal(ciclo: any): FertilityGoal | null {
   if (objetivos.includes('EVITAR_GRAVIDEZ')) return 'EVITAR_GRAVIDEZ';
   return null;
 }
+
+/**
+ * Quem pode ver o periodo fertil (Home, calendario e fim do cadastro).
+ * E do Premium (modulo FERTILIDADE), com uma excecao: quem quer evitar gravidez ve os dias de
+ * maior risco de graca. Esconder risco de gravidez atras de pagamento nao e aceitavel.
+ * Registrar relacoes e testes continua so no Premium para todas.
+ */
+export function podeVerFertil(ciclo: any, temFertilidade: boolean): boolean {
+  if (!hasFertileWindow(ciclo)) return false;
+  return temFertilidade || getFertilityGoal(ciclo) === 'EVITAR_GRAVIDEZ';
+}

@@ -18,7 +18,7 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import api from '@/services/api';
 import { Colors } from '@/constants/Colors';
-import { FertilityHero, getFertilityGoal } from '@/components/FertilityHero';
+import { FertilityHero, getFertilityGoal, podeVerFertil } from '@/components/FertilityHero';
 import { Padroes, fimDaJanela, janelaPassou, textoJanela } from '@/components/PadroesCiclo';
 import { QuickActions } from '@/components/QuickActions';
 import { useQuickLog } from '@/contexts/QuickLogContext';
@@ -90,6 +90,8 @@ export default function Home() {
 
   // Destaque de fertilidade para quem quer engravidar ou evitar (objetivos do onboarding).
   const fertilityGoal = useMemo(() => getFertilityGoal(perfil?.ciclo), [perfil]);
+  // Periodo fertil: Premium, exceto para quem quer evitar gravidez (ve os dias de risco de graca)
+  const verFertil = podeVerFertil(perfil?.ciclo, podeFertilidade);
 
   // Cor do chip segue a fase, igual ao calendario: ovulatoria = verde-agua (fertil), demais = rose.
   const phaseColors =
@@ -294,7 +296,7 @@ export default function Home() {
         contentContainerStyle={[styles.scrollContent, { paddingTop: headerHeight + 20 }]}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
-        {fertilityGoal && perfil?.ciclo && !podeFertilidade ? (
+        {fertilityGoal && perfil?.ciclo && !verFertil ? (
           <View style={{ marginBottom: 16 }}>
             <PremiumAviso
               modulo="FERTILIDADE"
@@ -308,7 +310,7 @@ export default function Home() {
           </View>
         ) : null}
 
-        {fertilityGoal && perfil?.ciclo && podeFertilidade ? (
+        {fertilityGoal && perfil?.ciclo && verFertil ? (
           <FertilityHero
             goal={fertilityGoal}
             ciclo={perfil.ciclo}

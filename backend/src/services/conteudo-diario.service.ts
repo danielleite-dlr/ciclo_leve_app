@@ -16,11 +16,18 @@ import {
 // Fases e limites iguais aos de CicloService.calcularFaseAtual:
 // ovulacao no dia (ciclo - 14), janela fertil de 5 dias antes ate 1 dia depois.
 
+/** Detalhe de um item do "faca hoje", aberto ao tocar nele no app. */
+export type DetalheFaca =
+  | { tipo: 'comida' | 'movimento'; ideal: string; moderada: string; facil: string }
+  | { tipo: 'descanso'; porque: string };
+
 export type ConteudoDoDia = {
   titulo: string;
   emoji: string;
   descricao: string;
   faca: string[];
+  /** mesma ordem de `faca` */
+  facaDetalhes: DetalheFaca[];
   evite: string[];
   nota: string;
 };
@@ -99,11 +106,20 @@ export function conteudoDoDia(e: Entrada): ConteudoDoDia | null {
   const { momento, nota } = posicao(e);
   const m = fase.momentos[momento] ?? Object.values(fase.momentos)[0];
 
+  const comida = um(fase.comida, 2);
+  const movimento = um(fase.movimento, 3);
+  const descanso = um(fase.descanso, 4);
+
   return {
     titulo: um(m.titulos, 0),
     emoji: fase.emoji,
     descricao: um(m.descricoes, 1),
-    faca: [um(fase.comida, 2), um(fase.movimento, 3), um(fase.descanso, 4)],
+    faca: [comida.texto, movimento.texto, descanso.texto],
+    facaDetalhes: [
+      { tipo: 'comida', ideal: comida.texto, moderada: comida.moderada, facil: comida.facil },
+      { tipo: 'movimento', ideal: movimento.texto, moderada: movimento.moderada, facil: movimento.facil },
+      { tipo: 'descanso', porque: descanso.porque },
+    ],
     evite: dois(fase.evite, 5),
     nota,
   };

@@ -26,8 +26,10 @@ import { useAssinatura } from '@/contexts/AssinaturaContext';
 import { PremiumAviso } from '@/components/PremiumAviso';
 import { ParaLer } from '@/components/conteudo/ParaLer';
 import { Respiro } from '@/components/Respiro';
+import { DicaAberta, FacaHojeSheet } from '@/components/FacaHojeSheet';
+import { DetalheDica, detalheValido } from '@/constants/facaHoje';
 import { sincronizarSaude } from '@/services/saude';
-import { ajustarDia, gerarDica, sintomasRelevantes, soLeves, textoRegistro, textoRelato } from '@/services/dicaDoDia';
+import { ajustarDia, detalheDeSintoma, gerarDica, sintomasRelevantes, soLeves, textoRegistro, textoRelato } from '@/services/dicaDoDia';
 
 type PerfilResponse = {
   user: { nomeCompleto?: string };
@@ -41,6 +43,8 @@ type PerfilResponse = {
       emoji: string;
       descricao: string;
       facaHoje?: string[];
+      /** detalhe de cada item de facaHoje, mesma ordem (API nova; pode faltar) */
+      facaHojeDetalhes?: unknown[];
       eviteHoje?: string[];
       notaEspecialista?: string;
       dicasExtras?: string[];
@@ -61,6 +65,7 @@ export default function Home() {
   const insets = useSafeAreaInsets();
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [dicaAberta, setDicaAberta] = useState<DicaAberta | null>(null);
   const [perfil, setPerfil] = useState<PerfilResponse | null>(null);
   const [janela, setJanela] = useState<Padroes['variabilidade']['proximaMenstruacao'] | null>(null);
   // Atalhos de registro (status do dia e janelas) vem do provedor compartilhado com o botao "+"
@@ -229,9 +234,18 @@ export default function Home() {
     });
   };
 
+  // Detalhe de cada item (toque abre o modal): o da fase vem da API, pareado pela ordem de facaHoje;
+  // o ajuste por sintoma pode reordenar ou trocar itens, por isso a busca e pelo texto.
+  const detalhesDaApi = new Map<string, DetalheDica>();
+  (insight.facaHoje || []).forEach((texto, i) => {
+    const d = detalheValido(insight.facaHojeDetalhes?.[i]);
+    if (d) detalhesDaApi.set(texto, d);
+  });
+
   const doList = dia.faca.map((item) => ({
     icon: getIconForTip(item),
     title: item,
+    detalhe: detalhesDaApi.get(item) ?? detalheDeSintoma(item),
   }));
 
   const avoidList = dia.evite.map((item) => ({
@@ -396,14 +410,31 @@ export default function Home() {
           </View>
 
           <View style={styles.list}>
-            {doList.map((item, i) => (
-              <View key={i} style={styles.doItem}>
-                <MaterialIcons name={item.icon as any} size={20} color={PRIMARY} style={{ marginTop: 2 }} />
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.itemTitle}>{item.title}</Text>
+            {doList.map((item, i) =>
+              item.detalhe ? (
+                <TouchableOpacity
+                  key={i}
+                  style={styles.doItem}
+                  onPress={() => item.detalhe && setDicaAberta({ texto: item.title, detalhe: item.detalhe })}
+                  activeOpacity={0.7}
+                  accessibilityRole="button"
+                  accessibilityHint={item.detalhe.tipo === 'descanso' ? 'Mostra por que essa dica ajuda' : 'Mostra outras opções'}
+                >
+                  <MaterialIcons name={item.icon as any} size={20} color={PRIMARY} style={{ marginTop: 2 }} />
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.itemTitle}>{item.title}</Text>
+                  </View>
+                  <MaterialIcons name="chevron-right" size={22} color={Colors.textLight} style={{ marginTop: 1 }} />
+                </TouchableOpacity>
+              ) : (
+                <View key={i} style={styles.doItem}>
+                  <MaterialIcons name={item.icon as any} size={20} color={PRIMARY} style={{ marginTop: 2 }} />
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.itemTitle}>{item.title}</Text>
+                  </View>
                 </View>
-              </View>
-            ))}
+              )
+            )}
           </View>
         </View>
 
@@ -451,6 +482,7 @@ export default function Home() {
         <View style={{ height: 32 }} />
       </ScrollView>
 
+      <FacaHojeSheet aberta={dicaAberta} onClose={() => setDicaAberta(null)} />
     </View>
   );
 }

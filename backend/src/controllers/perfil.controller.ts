@@ -88,6 +88,8 @@ export class PerfilController {
             emoji: doDia.emoji,
             descricao: doDia.descricao,
             facaHoje: doDia.faca,
+            // Novo: detalhe de cada item do facaHoje, na mesma ordem (apps antigos ignoram)
+            facaHojeDetalhes: doDia.facaDetalhes,
             eviteHoje: doDia.evite,
             notaEspecialista: doDia.nota,
             dicasExtras: recomendacoes.dicasExtras,

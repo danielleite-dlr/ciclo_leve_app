@@ -1,5 +1,5 @@
 import { conteudoDoDia } from '../src/services/conteudo-diario.service';
-import { NOTAS_LUTEA, NOTAS_OVULATORIA } from '../src/constants/conteudo-diario';
+import { CONTEUDO_POR_FASE, NOTAS_LUTEA, NOTAS_OVULATORIA } from '../src/constants/conteudo-diario';
 
 // Mesmo calculo de fase de CicloService.calcularFaseAtual
 function fase(d: number, C: number, S: number) {
@@ -43,6 +43,33 @@ describe('conteudoDoDia', () => {
     // primeiro dia da lutea e vespera da menstruacao
     expect(dias[22].c.nota).toBe(NOTAS_LUTEA[12]);
     expect(dias[34].c.nota).toBe(NOTAS_LUTEA[0]);
+  });
+
+  it('cada item do faca hoje vem com seu detalhe, na mesma ordem', () => {
+    for (const { c } of ciclo(28, 5)) {
+      expect(c.facaDetalhes.map((d) => d.tipo)).toEqual(['comida', 'movimento', 'descanso']);
+      const [comida, movimento, descanso] = c.facaDetalhes;
+      for (const [d, texto] of [[comida, c.faca[0]], [movimento, c.faca[1]]] as const) {
+        if (d.tipo === 'descanso') throw new Error('tipo errado');
+        expect(d.ideal).toBe(texto);
+        // tres opcoes diferentes
+        expect(new Set([d.ideal, d.moderada, d.facil]).size).toBe(3);
+      }
+      if (descanso.tipo !== 'descanso') throw new Error('tipo errado');
+      expect(descanso.porque.length).toBeGreaterThan(40);
+    }
+  });
+
+  it('todo item de comida, movimento e descanso do banco tem detalhe preenchido', () => {
+    for (const fase of Object.values(CONTEUDO_POR_FASE)) {
+      for (const d of [...fase.comida, ...fase.movimento]) {
+        expect(d.moderada.trim()).not.toBe('');
+        expect(d.facil.trim()).not.toBe('');
+        expect(d.moderada).not.toBe(d.texto);
+        expect(d.facil).not.toBe(d.texto);
+      }
+      for (const d of fase.descanso) expect(d.porque.trim().length).toBeGreaterThan(40);
+    }
   });
 
   it('mesmo dia, mesmo conteudo; usuarias diferentes, combinacoes diferentes', () => {

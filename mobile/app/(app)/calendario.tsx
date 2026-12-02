@@ -30,6 +30,8 @@ import {
   HistoricoMenstrual,
 } from '@/services/cycle';
 import { Padroes, textoJanela } from '@/components/PadroesCiclo';
+import { podeVerFertil } from '@/components/FertilityHero';
+import { useAssinatura } from '@/contexts/AssinaturaContext';
 
 // Paleta do calendario: menstruacao = rose (cor principal), fertil = verde-agua (cor de apoio).
 const C = {
@@ -50,6 +52,7 @@ function capFirst(s: string) {
 
 export default function Calendario() {
   const insets = useSafeAreaInsets();
+  const assinatura = useAssinatura();
   const [currentDate, setCurrentDate] = useState(new Date());
   // Redesenha na virada do dia para o destaque de "hoje" andar junto
   useDiaAtual();
@@ -86,7 +89,10 @@ export default function Calendario() {
   );
 
   // Menopausa e anticoncepcional nao tem janela fertil previsivel.
-  const showFertile = hasFertileWindow(ciclo);
+  const temJanelaFertil = hasFertileWindow(ciclo);
+  // Com janela fertil, mostrar e Premium (exceto quem quer evitar gravidez: ver podeVerFertil).
+  const showFertile = podeVerFertil(ciclo, assinatura.temModulo('FERTILIDADE'));
+  const fertilBloqueado = temJanelaFertil && !showFertile;
   const isIrregular = ciclo?.modoCiclo === 'CICLO_IRREGULAR';
 
   // Menstruacoes registradas + projecao a partir da ultima
@@ -182,6 +188,19 @@ export default function Calendario() {
                     </Text>
                   ) : null}
                 </View>
+              ) : fertilBloqueado ? (
+                <TouchableOpacity
+                  style={[styles.summaryCard, styles.summaryLocked]}
+                  onPress={() => assinatura.abrirPlanos('FERTILIDADE')}
+                  activeOpacity={0.8}
+                  accessibilityRole="button"
+                  accessibilityHint="Abre os planos Premium"
+                >
+                  <MaterialIcons name="lock" size={20} color={C.fertileText} />
+                  <Text style={styles.summaryLabel}>Período fértil</Text>
+                  <Text style={[styles.summaryValue, styles.summaryLockedValue]}>Premium</Text>
+                  <Text style={styles.summaryHint}>Veja seus dias férteis no calendário</Text>
+                </TouchableOpacity>
               ) : null}
             </View>
 
@@ -264,9 +283,10 @@ export default function Calendario() {
             </View>
 
             <Text style={styles.note}>
-              {showFertile
+              {temJanelaFertil
                 ? 'Previsões calculadas com as menstruações que você registrou. Quanto mais você registra, mais precisas elas ficam.'
                 : 'Com anticoncepcional ou na menopausa não há período fértil previsível. Mostramos apenas a previsão de sangramento.'}
+              {fertilBloqueado ? ' O período fértil aparece no calendário com o Premium.' : ''}
               {isIrregular ? ' Como seu ciclo é irregular, as datas podem variar.' : ''}
               {!isIrregular && variabilidade?.classificacao === 'VARIAVEL'
                 ? ` Seu ciclo tem variado entre ${variabilidade.menorCiclo} e ${variabilidade.maiorCiclo} dias, por isso a janela é maior.`
@@ -333,6 +353,8 @@ const styles = StyleSheet.create({
   summaryLabel: { color: C.text, fontWeight: '700', marginTop: 6, fontSize: 13 },
   summaryValue: { fontSize: 20, fontWeight: '900', marginTop: 2 },
   summaryHint: { color: C.muted, fontSize: 12, marginTop: 2 },
+  summaryLocked: { backgroundColor: C.card, borderWidth: 1.5, borderColor: C.fertileSoft, borderStyle: 'dashed' },
+  summaryLockedValue: { color: C.fertileText, fontSize: 18 },
 
   calendarCard: { backgroundColor: C.card, borderRadius: 20, paddingVertical: 8, paddingHorizontal: 4 },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },

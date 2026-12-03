@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@expo/vector-icons';
@@ -27,6 +28,7 @@ import {
   getCalendarDay,
   getFertilityStatus,
   hasFertileWindow,
+  previsaoIncerta,
   HistoricoMenstrual,
 } from '@/services/cycle';
 import { Padroes, textoJanela } from '@/components/PadroesCiclo';
@@ -88,12 +90,12 @@ export default function Calendario() {
     }, [])
   );
 
-  // Menopausa e anticoncepcional nao tem janela fertil previsivel.
+  // Menopausa, anticoncepcional e DIU: sem janela fertil (ver hasFertileWindow).
   const temJanelaFertil = hasFertileWindow(ciclo);
   // Com janela fertil, mostrar e Premium (exceto quem quer evitar gravidez: ver podeVerFertil).
   const showFertile = podeVerFertil(ciclo, assinatura.temModulo('FERTILIDADE'));
   const fertilBloqueado = temJanelaFertil && !showFertile;
-  const isIrregular = ciclo?.modoCiclo === 'CICLO_IRREGULAR';
+  const isIrregular = previsaoIncerta(ciclo);
 
   // Menstruacoes registradas + projecao a partir da ultima
   const hist = useMemo(() => (ciclo ? buildCalendarHistory(ciclo, historico) : null), [ciclo, historico]);
@@ -285,9 +287,13 @@ export default function Calendario() {
             <Text style={styles.note}>
               {temJanelaFertil
                 ? 'Previsões calculadas com as menstruações que você registrou. Quanto mais você registra, mais precisas elas ficam.'
-                : 'Com anticoncepcional ou na menopausa não há período fértil previsível. Mostramos apenas a previsão de sangramento.'}
+                : ciclo?.modoCiclo === 'DIU_HORMONAL'
+                  ? 'Com DIU hormonal a menstruação costuma mudar: pode vir em escapes, ficar mais fraca ou parar. A previsão é só uma estimativa; registre os sangramentos para acompanhar.'
+                  : ciclo?.modoCiclo === 'DIU_COBRE'
+                    ? 'Com DIU de cobre não mostramos período fértil, porque o DIU já protege contra a gravidez. Mostramos a previsão da menstruação.'
+                    : 'Com anticoncepcional ou na menopausa não há período fértil previsível. Mostramos apenas a previsão de sangramento.'}
               {fertilBloqueado ? ' O período fértil aparece no calendário com o Premium.' : ''}
-              {isIrregular ? ' Como seu ciclo é irregular, as datas podem variar.' : ''}
+              {isIrregular && ciclo?.modoCiclo !== 'DIU_HORMONAL' ? ' Como seu ciclo é irregular, as datas podem variar.' : ''}
               {!isIrregular && variabilidade?.classificacao === 'VARIAVEL'
                 ? ` Seu ciclo tem variado entre ${variabilidade.menorCiclo} e ${variabilidade.maiorCiclo} dias, por isso a janela é maior.`
                 : ''}

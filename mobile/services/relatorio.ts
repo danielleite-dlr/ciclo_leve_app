@@ -10,6 +10,8 @@ const MODOS: Record<string, string> = {
   CICLO_IRREGULAR: 'Ciclo irregular',
   MENOPAUSA: 'Menopausa / perimenopausa',
   ANTICONCEPCIONAL: 'Uso de anticoncepcional',
+  DIU_HORMONAL: 'DIU hormonal',
+  DIU_COBRE: 'DIU de cobre',
 };
 const NIVEL = ['—', 'Leve', 'Moderado', 'Intenso'];
 const RELACAO: Record<string, string> = { SEM_RELACAO: 'Não', PROTEGIDA: 'Com proteção', SEM_PROTECAO: 'Sem proteção' };

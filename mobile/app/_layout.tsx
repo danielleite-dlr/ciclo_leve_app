@@ -3,6 +3,8 @@ import { Slot, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { useFonts } from 'expo-font';
+import { FONTES } from '@/components/ui/Text';
 import { AppLock } from '@/components/AppLock';
 import { AssinaturaProvider } from '@/contexts/AssinaturaContext';
 import { iniciarMonitoramento, registrarTela } from '@/services/monitoramento';
@@ -21,6 +23,10 @@ export default function RootLayout() {
   useEffect(() => {
     avisarAbertura();
   }, []);
+  // Roboto embutida (ver components/ui/Text.tsx). Vem do proprio app, carrega em milissegundos.
+  // Se falhar, segue com a fonte do sistema em vez de travar a abertura.
+  const [fontesOk, erroFontes] = useFonts(FONTES);
+  if (!fontesOk && !erroFontes) return null;
 
   return (
     <SafeAreaProvider>

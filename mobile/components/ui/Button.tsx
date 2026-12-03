@@ -1,4 +1,5 @@
-import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, ViewStyle } from 'react-native';
+import { ActivityIndicator, StyleSheet, TouchableOpacity, ViewStyle } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { Colors } from '@/constants/Colors';
 
 interface ButtonProps {

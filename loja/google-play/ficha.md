@@ -7,7 +7,7 @@ Textos e respostas para copiar no Play Console. Os arquivos de imagem estão nes
 **Nome do app** (até 30 caracteres)
 
 ```
-CicloLeve: Ciclo Menstrual
+CicloLeve: Diário Menstrual
 ```
 
 **Descrição curta** (até 80 caracteres)
@@ -55,10 +55,10 @@ SEUS DADOS SÃO SEUS
 • Exclusão da conta e de todos os dados a qualquer momento, pelo próprio app
 
 PLANOS
-O acompanhamento do ciclo, o registro diário e a dica do dia são gratuitos. O Premium (mensal, ou anual com 7 dias grátis) ajusta o “Faça e evite” ao seu registro e libera o período fértil completo, o histórico, o relatório em PDF e todos os artigos.
+O acompanhamento do ciclo, o registro diário e a dica do dia estão disponíveis para todas. O Premium ajusta o “Faça e evite” ao seu registro e libera o período fértil completo, o histórico, o relatório em PDF e todos os artigos.
 
 AVISO IMPORTANTE
-As previsões do CicloLeve são estimativas baseadas nos seus registros. O app não é método contraceptivo e não substitui consulta, diagnóstico ou tratamento por profissional de saúde.
+As previsões do CicloLeve são estimativas baseadas nos seus registros. O CicloLeve não é um dispositivo médico e não diagnostica, trata, cura nem previne nenhuma condição de saúde. O app não é método contraceptivo e não substitui consulta com profissional de saúde.
 
 Política de Privacidade: https://appcicloleve.atimoscrm.com.br/privacidade
 Termos de Uso: https://appcicloleve.atimoscrm.com.br/termos
@@ -89,7 +89,7 @@ Ordem sugerida das capturas: 01 dias férteis, 02 calendário, 03 registro, 04 d
 - **Anúncios:** o app não contém anúncios.
 - **Acesso ao app:** todas ou algumas funcionalidades exigem login. Informar uma conta de demonstração para a revisão do Google (o e-mail e a senha são passados direto no Console, não ficam neste arquivo).
 - **Público-alvo:** somente 18 anos ou mais. Não marcar nenhuma faixa abaixo de 18. O app não é destinado a crianças.
-- **Apps de saúde:** declarar que o app trata de saúde menstrual e reprodutiva, sem função de dispositivo médico.
+- **Apps de saúde:** marcar SOMENTE "Saúde e fitness > Monitoramento do período menstrual" (Period tracking). NÃO marcar nada da seção "Médico" (como "Saúde reprodutiva e sexual" ou "Gerenciamento de doenças"), nem "App de dispositivo médico", nem "Pesquisa com seres humanos": essas opções só são aceitas em conta de organização (CNPJ + D-U-N-S) e reprovam o app em conta pessoal.
 - **Classificação de conteúdo:** responder ao questionário IARC. O app não tem violência, linguagem imprópria nem interação entre usuários. Menciona temas de saúde sexual e reprodutiva de forma informativa.
 - **App de órgão governamental / notícias / apostas:** não.
 

@@ -5,6 +5,12 @@ import {
   NOTAS_LUTEA,
   NOTAS_MENSTRUAL,
   NOTAS_OVULATORIA,
+  GrupoMetodo,
+  grupoDoMetodo,
+  MOMENTOS_OVULATORIA,
+  NOTAS_OVULATORIA_POR_GRUPO,
+  NOTA_FIM_FOLICULAR,
+  PORQUE_SEM_OVULACAO,
 } from '../constants/conteudo-diario';
 
 // Conteudo da Home do dia: titulo, frase, 3 "faca hoje" (comida, movimento, descanso), 2 "evite" e a nota.
@@ -40,6 +46,8 @@ type Entrada = {
   /** dia de hoje no fuso da usuaria, AAAA-MM-DD */
   data: string;
   userId: string;
+  /** modoCiclo do perfil: anticoncepcional, menopausa e DIU mudam os textos da fase ovulatoria */
+  modoCiclo?: string | null;
 };
 
 function diaAbsoluto(data: string) {
@@ -55,7 +63,7 @@ function semente(texto: string) {
 }
 
 /** Posicao dentro da fase e o "momento" dela (para titulo e frase) e a nota da especialista. */
-function posicao(e: Entrada): { momento: string; nota: string } {
+function posicao(e: Entrada, grupo: GrupoMetodo): { momento: string; nota: string } {
   const { diaCiclo: d, duracaoCiclo: C, duracaoSangramento: S } = e;
   switch (e.fase as Fase) {
     case 'MENSTRUAL':
@@ -71,13 +79,15 @@ function posicao(e: Entrada): { momento: string; nota: string } {
       if (i <= 1) idx = 0;
       else if (i >= tamanho) idx = ultima;
       else idx = 1 + ((i - 2) % (ultima - 1));
-      return { momento: 'unico', nota: NOTAS_FOLICULAR[idx] };
+      // A ultima anuncia a janela fertil: quem usa metodo ve outra versao.
+      const nota = idx === ultima && grupo !== 'PADRAO' ? NOTA_FIM_FOLICULAR[grupo] : NOTAS_FOLICULAR[idx];
+      return { momento: 'unico', nota };
     }
     case 'OVULATORIA': {
       const rel = Math.max(-5, Math.min(1, d - (C - 14))); // 0 = dia provavel da ovulacao
       return {
         momento: rel <= -2 ? 'inicio' : rel <= 0 ? 'pico' : 'fim',
-        nota: NOTAS_OVULATORIA[rel + 5],
+        nota: (grupo === 'PADRAO' ? NOTAS_OVULATORIA : NOTAS_OVULATORIA_POR_GRUPO[grupo])[rel + 5],
       };
     }
     default: {
@@ -103,8 +113,11 @@ export function conteudoDoDia(e: Entrada): ConteudoDoDia | null {
     return [lista[i], lista[(i + 1) % lista.length]];
   };
 
-  const { momento, nota } = posicao(e);
-  const m = fase.momentos[momento] ?? Object.values(fase.momentos)[0];
+  const grupo = grupoDoMetodo(e.modoCiclo);
+  const ovulatoria = e.fase === 'OVULATORIA';
+  const { momento, nota } = posicao(e, grupo);
+  const momentos = ovulatoria && grupo !== 'PADRAO' ? MOMENTOS_OVULATORIA[grupo] : fase.momentos;
+  const m = momentos[momento] ?? Object.values(momentos)[0];
 
   const comida = um(fase.comida, 2);
   const movimento = um(fase.movimento, 3);
@@ -118,7 +131,14 @@ export function conteudoDoDia(e: Entrada): ConteudoDoDia | null {
     facaDetalhes: [
       { tipo: 'comida', ideal: comida.texto, moderada: comida.moderada, facil: comida.facil },
       { tipo: 'movimento', ideal: movimento.texto, moderada: movimento.moderada, facil: movimento.facil },
-      { tipo: 'descanso', porque: descanso.porque },
+      {
+        tipo: 'descanso',
+        // Sem ovulacao: o "por que" nao cita ovulacao nem hormonio (ver PORQUE_SEM_OVULACAO).
+        porque:
+          ovulatoria && grupo === 'SEM_OVULACAO'
+            ? PORQUE_SEM_OVULACAO.reduce<string>((t, [de, para]) => t.replace(de, para), descanso.porque)
+            : descanso.porque,
+      },
     ],
     evite: dois(fase.evite, 5),
     nota,

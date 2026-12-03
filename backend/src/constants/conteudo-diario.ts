@@ -445,3 +445,112 @@ export const NOTAS_LUTEA = [
   'Mais sono do que o normal? A progesterona tem efeito calmante. Se puder, durma um pouco mais esta noite.',
   'Começa a fase lútea. A progesterona sobe e o ritmo pode desacelerar. Ajuste a rotina em vez de forçar.',
 ];
+
+// ---------------------------------------------------------------------------------------------
+// Variacoes por metodo (modoCiclo do perfil).
+// - SEM_OVULACAO: anticoncepcional hormonal, menopausa e DIU hormonal. A ovulacao nao acontece ou e
+//   incerta: nada de ovulacao, janela fertil ou hormonio nos textos da fase ovulatoria.
+// - DIU_COBRE: a ovulacao continua (pode ser citada), mas sem "janela fertil": o DIU ja protege.
+// - PADRAO: sem metodo; usa os textos de cima.
+// So a fase ovulatoria e a ultima nota da folicular mudam; comida, movimento e evite sao iguais.
+// ---------------------------------------------------------------------------------------------
+
+export type GrupoMetodo = 'PADRAO' | 'SEM_OVULACAO' | 'DIU_COBRE';
+
+export function grupoDoMetodo(modoCiclo?: string | null): GrupoMetodo {
+  if (modoCiclo === 'ANTICONCEPCIONAL' || modoCiclo === 'MENOPAUSA' || modoCiclo === 'DIU_HORMONAL') return 'SEM_OVULACAO';
+  if (modoCiclo === 'DIU_COBRE') return 'DIU_COBRE';
+  return 'PADRAO';
+}
+
+/** Momentos da fase ovulatoria por grupo (mesmas chaves de CONTEUDO_POR_FASE.OVULATORIA.momentos). */
+export const MOMENTOS_OVULATORIA: Record<Exclude<GrupoMetodo, 'PADRAO'>, Record<string, Momento>> = {
+  SEM_OVULACAO: {
+    inicio: {
+      titulos: ['Energia Subindo', 'Mais Disposição', 'Fase de Brilho'],
+      descricoes: [
+        'Muitas mulheres sentem mais energia nesses dias.',
+        'Muitas mulheres sentem mais disposição e vontade de socializar.',
+        'Muitas mulheres sentem o humor mais leve nesses dias.',
+      ],
+    },
+    pico: {
+      titulos: ['Auge da Confiança', 'Dia de Pico', 'Energia no Máximo'],
+      descricoes: [
+        'Muitas sentem pico de energia; algumas incham.',
+        'Libido e confiança costumam estar em alta nesses dias.',
+        'Se a energia estiver alta, aproveite.',
+      ],
+    },
+    fim: {
+      titulos: ['Virada do Ciclo', 'Mudança de Ritmo'],
+      descricoes: [
+        'O ritmo tende a mudar nos próximos dias. Respeite o que seu corpo pedir.',
+        'O ritmo tende a mudar nos próximos dias. Isso faz parte do ciclo.',
+      ],
+    },
+  },
+  DIU_COBRE: {
+    inicio: {
+      titulos: ['Energia Subindo', 'Mais Disposição', 'Fase de Brilho'],
+      descricoes: [
+        'O estrogênio está subindo e a energia costuma acompanhar.',
+        'Muitas mulheres sentem mais disposição e vontade de socializar.',
+        'O corpo está se preparando para a ovulação.',
+      ],
+    },
+    pico: {
+      titulos: ['Auge da Confiança', 'Dia de Pico', 'Energia no Máximo'],
+      descricoes: [
+        'Muitas sentem pico de energia; algumas incham.',
+        'Ovulação provável por agora: energia e confiança costumam subir.',
+        'Pico de estrogênio. Se a energia estiver alta, aproveite.',
+      ],
+    },
+    fim: {
+      titulos: ['Virada do Ciclo', 'Mudança de Ritmo'],
+      descricoes: [
+        'A ovulação passou e a progesterona começa a subir.',
+        'O ritmo tende a mudar nos próximos dias. Isso faz parte do ciclo.',
+      ],
+    },
+  },
+};
+
+/** Mesma ordem de NOTAS_OVULATORIA (0 = 5 dias antes da ovulacao ... 6 = dia seguinte). */
+export const NOTAS_OVULATORIA_POR_GRUPO: Record<Exclude<GrupoMetodo, 'PADRAO'>, string[]> = {
+  SEM_OVULACAO: [
+    'Muitas mulheres sentem mais energia nesses dias. Se for seu caso, aproveite para algo que você vem adiando.',
+    'Se estiver com disposição, é um bom dia para um treino mais forte.',
+    'Se quiser marcar algo social ou resolver uma conversa difícil, esses dias costumam ser bons.',
+    'Se sentir vontade de socializar, treinar mais forte ou resolver pendências, vá em frente. Se não, respeite seu ritmo.',
+    'Se sentir um pouco de inchaço, beber água e comer fibra costuma ajudar.',
+    'Como você está hoje? Registrar como se sente ajuda a entender melhor o seu ritmo.',
+    'O ritmo tende a mudar nos próximos dias. Isso é normal.',
+  ],
+  DIU_COBRE: [
+    'O corpo começa a se preparar para a ovulação. Muitas mulheres sentem a energia subir nesses dias.',
+    'O estrogênio continua subindo. Se estiver com disposição, é um bom dia para um treino mais forte.',
+    'Se quiser marcar algo social ou resolver uma conversa difícil, esses dias costumam ser bons.',
+    'Pico de estrogênio. Se sentir vontade de socializar, treinar mais forte ou resolver pendências, vá em frente. Se não, respeite seu ritmo.',
+    'Algumas mulheres incham um pouco perto da ovulação. É retenção de líquido e costuma melhorar com água e fibra.',
+    'Dia provável da ovulação. Algumas mulheres sentem uma dorzinha de um lado da barriga; é comum e passa rápido.',
+    'A ovulação passou. A partir de agora a progesterona sobe e o ritmo tende a mudar. Isso faz parte do ciclo.',
+  ],
+};
+
+/** Sem ovulacao: trechos do "por que" do descanso (fase ovulatoria) que citam ovulacao ou hormonio. */
+export const PORQUE_SEM_OVULACAO: [de: string | RegExp, para: string][] = [
+  [/Perto da ovulação/g, 'Nessa fase'],
+  [
+    'Com o estrogênio alto, muitas mulheres se sentem mais confiantes e com vontade de socializar nessa fase.',
+    'Nessa fase, muitas mulheres se sentem mais confiantes e com vontade de socializar.',
+  ],
+];
+
+/** Substitui a ultima nota da folicular (a que anuncia a janela fertil). */
+export const NOTA_FIM_FOLICULAR: Record<Exclude<GrupoMetodo, 'PADRAO'>, string> = {
+  SEM_OVULACAO:
+    'Os próximos dias costumam ser de mais disposição. Se quiser marcar algo social ou desafiador, pode ser um bom momento.',
+  DIU_COBRE: 'A ovulação se aproxima. Se quiser marcar algo social ou desafiador, os próximos dias costumam ser bons.',
+};

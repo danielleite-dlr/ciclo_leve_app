@@ -47,7 +47,8 @@ export default function ObjetivosScreen() {
       // O endpoint exige os dados do ciclo junto; reenviamos os atuais com os novos objetivos.
       await api.put('/perfil/ciclo', {
         modoCiclo: ciclo.modoCiclo,
-        cicloRegular: ciclo.modoCiclo === 'CICLO_REGULAR',
+        // Usa o valor salvo: recalcular pelo modo apagava a regularidade de quem usa DIU ou anticoncepcional.
+        cicloRegular: typeof ciclo.cicloRegular === 'boolean' ? ciclo.cicloRegular : ciclo.modoCiclo === 'CICLO_REGULAR',
         duracaoCiclo: ciclo.duracaoCiclo,
         duracaoSangramento: ciclo.duracaoSangramento,
         dataUltimaMenstruacao: String(ciclo.dataUltimaMenstruacao).slice(0, 10),

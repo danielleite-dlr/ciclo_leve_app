@@ -3,8 +3,8 @@ import { create } from 'zustand';
 // Respostas do onboarding. Ficam so na memoria ate a conta ser criada (ou, na edicao, ate salvar).
 
 export type Regularidade = 'SIM' | 'NAO' | 'NAO_SEI';
-export type Situacao = 'NENHUMA' | 'ANTICONCEPCIONAL' | 'MENOPAUSA';
-export type ModoCiclo = 'CICLO_REGULAR' | 'CICLO_IRREGULAR' | 'MENOPAUSA' | 'ANTICONCEPCIONAL';
+export type Situacao = 'NENHUMA' | 'ANTICONCEPCIONAL' | 'DIU_HORMONAL' | 'DIU_COBRE' | 'MENOPAUSA';
+export type ModoCiclo = 'CICLO_REGULAR' | 'CICLO_IRREGULAR' | 'MENOPAUSA' | 'ANTICONCEPCIONAL' | 'DIU_HORMONAL' | 'DIU_COBRE';
 
 export interface OnboardingState {
   nome: string;
@@ -59,6 +59,9 @@ export const useOnboardingStore = create<OnboardingState>((set) => ({
 export function modoCicloDe(s: Pick<OnboardingState, 'regularidade' | 'situacao'>): ModoCiclo {
   if (s.situacao === 'ANTICONCEPCIONAL') return 'ANTICONCEPCIONAL';
   if (s.situacao === 'MENOPAUSA') return 'MENOPAUSA';
+  // DIU: a regularidade (so perguntada no de cobre) vai separada, em cicloRegular.
+  if (s.situacao === 'DIU_HORMONAL') return 'DIU_HORMONAL';
+  if (s.situacao === 'DIU_COBRE') return 'DIU_COBRE';
   return s.regularidade === 'SIM' ? 'CICLO_REGULAR' : 'CICLO_IRREGULAR';
 }
 
@@ -66,5 +69,7 @@ export function modoCicloDe(s: Pick<OnboardingState, 'regularidade' | 'situacao'
 export function respostasDe(modo: ModoCiclo | string, cicloRegular?: boolean): { regularidade: Regularidade; situacao: Situacao } {
   if (modo === 'ANTICONCEPCIONAL') return { situacao: 'ANTICONCEPCIONAL', regularidade: cicloRegular ? 'SIM' : 'NAO_SEI' };
   if (modo === 'MENOPAUSA') return { situacao: 'MENOPAUSA', regularidade: 'NAO' };
+  if (modo === 'DIU_HORMONAL') return { situacao: 'DIU_HORMONAL', regularidade: 'NAO' };
+  if (modo === 'DIU_COBRE') return { situacao: 'DIU_COBRE', regularidade: cicloRegular ? 'SIM' : 'NAO' };
   return { situacao: 'NENHUMA', regularidade: modo === 'CICLO_REGULAR' ? 'SIM' : 'NAO' };
 }

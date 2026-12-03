@@ -7,6 +7,7 @@ export type Ciclo = {
   duracaoCiclo: number;
   duracaoSangramento: number;
   dataUltimaMenstruacao: string;
+  cicloRegular?: boolean | null;
 };
 
 export type DayType = 'period' | 'fertile' | 'ovulation' | null;
@@ -18,9 +19,19 @@ export function parseDateOnly(iso: string): Date {
   return new Date(y, m - 1, d);
 }
 
-// Menopausa e anticoncepcional nao tem janela fertil previsivel.
+// Sem janela fertil: menopausa e anticoncepcional (ovulacao bloqueada ou imprevisivel) e DIU
+// (hormonal ou de cobre: a ovulacao pode continuar, mas o DIU ja protege; nao falamos em chance de engravidar).
+const SEM_JANELA_FERTIL = ['MENOPAUSA', 'ANTICONCEPCIONAL', 'DIU_HORMONAL', 'DIU_COBRE'];
+
 export function hasFertileWindow(ciclo: Ciclo | null | undefined): boolean {
-  return !!ciclo && !['MENOPAUSA', 'ANTICONCEPCIONAL'].includes(ciclo.modoCiclo);
+  return !!ciclo && !SEM_JANELA_FERTIL.includes(ciclo.modoCiclo);
+}
+
+/** Datas da menstruacao so como estimativa: ciclo irregular, DIU hormonal ou DIU de cobre com ciclo irregular. */
+export function previsaoIncerta(ciclo: Ciclo | null | undefined): boolean {
+  if (!ciclo) return false;
+  if (ciclo.modoCiclo === 'CICLO_IRREGULAR' || ciclo.modoCiclo === 'DIU_HORMONAL') return true;
+  return ciclo.modoCiclo === 'DIU_COBRE' && ciclo.cicloRegular === false;
 }
 
 export function getDayType(date: Date, ciclo: Ciclo, showFertile = hasFertileWindow(ciclo)): DayType {

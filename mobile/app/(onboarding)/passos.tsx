@@ -57,8 +57,9 @@ export default function Passos() {
     const lista: Passo[] = ['nome', 'objetivos', 'situacao', 'regularidade', 'calendario', 'duracao', 'nascimento', 'corpo', 'resultado', 'lembrete', 'compromisso', 'conta'];
     return lista.filter((p) => {
       if (editar && ['nome', 'resultado', 'lembrete', 'compromisso', 'conta'].includes(p)) return false;
-      // Com anticoncepcional hormonal ou na menopausa a pergunta de regularidade nao se aplica.
-      if (p === 'regularidade' && s.situacao && s.situacao !== 'NENHUMA') return false;
+      // Com anticoncepcional hormonal, DIU hormonal ou na menopausa a pergunta de regularidade nao se aplica.
+      // O DIU de cobre nao mexe no ciclo: continua perguntando.
+      if (p === 'regularidade' && s.situacao && !['NENHUMA', 'DIU_COBRE'].includes(s.situacao)) return false;
       return true;
     });
   }, [editar, s.situacao]);
@@ -237,21 +238,33 @@ export default function Passos() {
       return (
         <Etapa
           {...base}
-          titulo="Você usa anticoncepcional hormonal ou está na menopausa?"
+          titulo="Você usa algum método contraceptivo ou está na menopausa?"
           subtitulo="Isso muda o que dá para prever no seu ciclo."
           rodape={s.situacao ? <BotaoAvancar onPress={avancar} /> : null}
         >
           <Opcao
-            titulo="Nenhuma das duas"
+            titulo="Nenhum desses"
             explicacao="Vamos prever sua menstruação e seus dias férteis a partir das datas que você informar e registrar."
             selecionada={s.situacao === 'NENHUMA'}
             onPress={() => s.setDado('situacao', 'NENHUMA')}
           />
           <Opcao
-            titulo="Uso anticoncepcional hormonal"
-            explicacao="A pílula, o adesivo, o anel e a injeção costumam bloquear a ovulação, então não mostramos dias férteis. Acompanhamos os sangramentos e os sintomas."
+            titulo="Pílula, adesivo, anel, injeção ou implante"
+            explicacao="Esses anticoncepcionais costumam bloquear a ovulação, então não mostramos dias férteis. Acompanhamos os sangramentos e os sintomas."
             selecionada={s.situacao === 'ANTICONCEPCIONAL'}
             onPress={() => s.setDado('situacao', 'ANTICONCEPCIONAL')}
+          />
+          <Opcao
+            titulo="DIU hormonal (Mirena, Kyleena)"
+            explicacao="A menstruação costuma mudar: pode vir em escapes, ficar mais fraca ou até parar. Mostramos as fases do ciclo e uma estimativa da menstruação, sem dias férteis. Registre os sangramentos para acompanhar."
+            selecionada={s.situacao === 'DIU_HORMONAL'}
+            onPress={() => s.setDado('situacao', 'DIU_HORMONAL')}
+          />
+          <Opcao
+            titulo="DIU de cobre"
+            explicacao="Ele não tem hormônio: seu ciclo continua o mesmo, mas a menstruação pode vir mais intensa ou com mais cólica. Mostramos a previsão da menstruação e as fases, sem dias férteis, porque o DIU já protege contra a gravidez."
+            selecionada={s.situacao === 'DIU_COBRE'}
+            onPress={() => s.setDado('situacao', 'DIU_COBRE')}
           />
           <Opcao
             titulo="Menopausa ou perimenopausa"

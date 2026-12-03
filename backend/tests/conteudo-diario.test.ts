@@ -110,8 +110,8 @@ describe('conteudoDoDia por metodo (modoCiclo)', () => {
     for (const [C, S, u] of casos) {
       for (const { f, c } of cicloComModo(C, S, modo, u)) {
         for (const t of textos(c)) expect(t).not.toMatch(/ovula|f[eé]rtil/i);
-        // Na fase ovulatoria, titulo, frase e nota tambem nao citam hormonio
-        if (f === 'OVULATORIA') for (const t of [c.titulo, c.descricao, c.nota]) expect(t).not.toMatch(/estrog|progest/i);
+        // Na fase ovulatoria tambem nao cita hormonio
+        if (f === 'OVULATORIA') for (const t of textos(c)) expect(t).not.toMatch(/estrog|progest/i);
       }
     }
   });

@@ -539,6 +539,15 @@ export const NOTAS_OVULATORIA_POR_GRUPO: Record<Exclude<GrupoMetodo, 'PADRAO'>, 
   ],
 };
 
+/** Sem ovulacao: trechos do "por que" do descanso (fase ovulatoria) que citam ovulacao ou hormonio. */
+export const PORQUE_SEM_OVULACAO: [de: string | RegExp, para: string][] = [
+  [/Perto da ovulação/g, 'Nessa fase'],
+  [
+    'Com o estrogênio alto, muitas mulheres se sentem mais confiantes e com vontade de socializar nessa fase.',
+    'Nessa fase, muitas mulheres se sentem mais confiantes e com vontade de socializar.',
+  ],
+];
+
 /** Substitui a ultima nota da folicular (a que anuncia a janela fertil). */
 export const NOTA_FIM_FOLICULAR: Record<Exclude<GrupoMetodo, 'PADRAO'>, string> = {
   SEM_OVULACAO:

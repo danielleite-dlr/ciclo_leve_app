@@ -10,6 +10,7 @@ import {
   MOMENTOS_OVULATORIA,
   NOTAS_OVULATORIA_POR_GRUPO,
   NOTA_FIM_FOLICULAR,
+  PORQUE_SEM_OVULACAO,
 } from '../constants/conteudo-diario';
 
 // Conteudo da Home do dia: titulo, frase, 3 "faca hoje" (comida, movimento, descanso), 2 "evite" e a nota.
@@ -132,9 +133,11 @@ export function conteudoDoDia(e: Entrada): ConteudoDoDia | null {
       { tipo: 'movimento', ideal: movimento.texto, moderada: movimento.moderada, facil: movimento.facil },
       {
         tipo: 'descanso',
-        // Sem ovulacao: o "por que" do sono e do hibisco nao cita a ovulacao.
+        // Sem ovulacao: o "por que" nao cita ovulacao nem hormonio (ver PORQUE_SEM_OVULACAO).
         porque:
-          ovulatoria && grupo === 'SEM_OVULACAO' ? descanso.porque.replace(/Perto da ovulação/g, 'Nessa fase') : descanso.porque,
+          ovulatoria && grupo === 'SEM_OVULACAO'
+            ? PORQUE_SEM_OVULACAO.reduce<string>((t, [de, para]) => t.replace(de, para), descanso.porque)
+            : descanso.porque,
       },
     ],
     evite: dois(fase.evite, 5),

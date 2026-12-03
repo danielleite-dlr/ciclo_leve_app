@@ -129,9 +129,10 @@ const styles = StyleSheet.create({
     paddingTop: 8,
     backgroundColor: '#FFFFFF',
   },
+  // Rotulos da barra sao desenhados pelo expo-router (nao passam pelo nosso Text): fonte embutida aqui.
   label: {
     fontSize: 10,
-    fontWeight: '600',
+    fontFamily: 'Roboto_600SemiBold',
   },
   plusSlot: {
     flex: 1,

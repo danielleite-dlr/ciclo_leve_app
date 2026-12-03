@@ -1,5 +1,6 @@
 import { Fragment } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { Colors } from '@/constants/Colors';
 
 // Mostra o texto dos artigos. Formato aceito: "## " subtitulo, "- " item de lista, **negrito**.

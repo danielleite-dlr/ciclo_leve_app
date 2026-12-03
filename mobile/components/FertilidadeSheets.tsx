@@ -1,5 +1,6 @@
 import { ReactNode, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Modal, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, Modal, Pressable, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { addDays, format } from 'date-fns';
 import api from '@/services/api';
 import { Colors } from '@/constants/Colors';

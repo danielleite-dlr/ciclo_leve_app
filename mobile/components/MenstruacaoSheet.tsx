@@ -3,7 +3,7 @@ import { ActivityIndicator, Alert, Modal, Platform, Pressable, StyleSheet, Text,
 import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import { addDays, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import api from '@/services/api';
+import api, { mensagemErro } from '@/services/api';
 import { sincronizarSaude } from '@/services/saude';
 import { Colors } from '@/constants/Colors';
 
@@ -42,7 +42,7 @@ export function MenstruacaoSheet({
       onSaved({ registroId: res.data?.registro?.id, acao });
       sincronizarSaude({ forcar: true }).catch(() => null);
     } catch (error: any) {
-      Alert.alert('Não foi possível registrar', error?.response?.data?.error || 'Tente novamente.');
+      Alert.alert('Não foi possível registrar', mensagemErro(error, 'Tente novamente.'));
     } finally {
       setSalvando(false);
     }

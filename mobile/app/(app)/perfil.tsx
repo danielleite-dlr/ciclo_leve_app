@@ -14,7 +14,7 @@ import { sairCompras } from '@/services/compras';
 import { formatarHora, LembretePref, lerLembrete, limparLembrete } from '@/services/lembrete';
 import { bloqueioAtivo, definirBloqueio, limparBloqueio, nomeDoMetodo } from '@/services/bloqueio';
 import { ativarSaude, desativarSaude, saudeAtiva } from '@/services/saude';
-import api from '@/services/api';
+import api, { mensagemErro } from '@/services/api';
 import { useAssinatura } from '@/contexts/AssinaturaContext';
 import { ConsentimentoSheet } from '@/components/FertilidadeSheets';
 
@@ -90,7 +90,7 @@ export default function Perfil() {
           if (active && !perfil) {
             Alert.alert(
               'Erro ao carregar perfil',
-              error?.response?.data?.error || 'Não foi possível carregar seus dados agora.'
+              mensagemErro(error, 'Não foi possível carregar seus dados agora.')
             );
           }
         } finally {

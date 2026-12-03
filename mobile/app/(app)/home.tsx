@@ -16,7 +16,8 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import api from '@/services/api';
+import api, { mensagemErro, semInternet } from '@/services/api';
+import { SemConexao } from '@/components/SemConexao';
 import { Colors } from '@/constants/Colors';
 import { FertilityHero, getFertilityGoal, podeVerFertil } from '@/components/FertilityHero';
 import { Padroes, fimDaJanela, janelaPassou, textoJanela } from '@/components/PadroesCiclo';
@@ -67,6 +68,9 @@ export default function Home() {
   const [refreshing, setRefreshing] = useState(false);
   const [dicaAberta, setDicaAberta] = useState<DicaAberta | null>(null);
   const [perfil, setPerfil] = useState<PerfilResponse | null>(null);
+  // Falha na primeira carga (sem internet etc.): mostra a tela de "Sem conexao" com "Tentar de novo"
+  const [falhaCarga, setFalhaCarga] = useState<{ mensagem: string; semInternet: boolean } | null>(null);
+  const perfilCarregado = useRef(false);
   const [janela, setJanela] = useState<Padroes['variabilidade']['proximaMenstruacao'] | null>(null);
   // Atalhos de registro (status do dia e janelas) vem do provedor compartilhado com o botao "+"
   const quickLog = useQuickLog();
@@ -116,6 +120,8 @@ export default function Home() {
         api.get<Padroes>('/menstruacao/padroes').catch(() => null),
       ]);
       setPerfil(res.data);
+      perfilCarregado.current = true;
+      setFalhaCarga(null);
       setJanela(padroes?.data?.variabilidade?.proximaMenstruacao ?? null);
 
       if (!res.data?.ciclo) {
@@ -123,10 +129,13 @@ export default function Home() {
       }
     } catch (error: any) {
       console.error(error);
-      Alert.alert(
-        'Erro ao carregar',
-        error.response?.data?.message || error.response?.data?.error || 'Não foi possível carregar seu perfil.'
-      );
+      const mensagem = mensagemErro(error, 'Não foi possível carregar seu perfil.');
+      if (perfilCarregado.current) {
+        // Ja tem dados na tela: so avisa, sem apagar o que ela esta vendo
+        Alert.alert(semInternet(error) ? 'Sem conexão' : 'Erro ao carregar', mensagem);
+      } else {
+        setFalhaCarga({ mensagem, semInternet: semInternet(error) });
+      }
     }
   }, [router]);
 
@@ -268,6 +277,10 @@ export default function Home() {
         <ActivityIndicator size="large" color={PRIMARY} />
       </View>
     );
+  }
+
+  if (!perfil && falhaCarga) {
+    return <SemConexao mensagem={falhaCarga.mensagem} semInternet={falhaCarga.semInternet} onTentar={carregar} />;
   }
 
   // Header height dinâmico (insets.top + altura do conteúdo ~60)

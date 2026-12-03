@@ -68,4 +68,22 @@ api.interceptors.response.use(
   }
 );
 
+/** A chamada nao chegou ao servidor (sem internet, rede instavel ou servidor fora do ar). */
+export function semInternet(error: any) {
+  return !!error?.isAxiosError && !error.response;
+}
+
+export const MSG_SEM_INTERNET = 'Não conseguimos conectar. Confira se o Wi-Fi ou os dados móveis estão ligados e tente de novo.';
+
+/** Mensagem de erro para a usuaria: avisa quando e falta de internet; senao, usa a do servidor ou a padrao. */
+export function mensagemErro(error: any, padrao: string) {
+  if (semInternet(error)) {
+    return error?.code === 'ECONNABORTED'
+      ? 'O servidor demorou para responder. Confira sua internet e tente de novo.'
+      : MSG_SEM_INTERNET;
+  }
+  const d = error?.response?.data;
+  return d?.error || d?.message || d?.errors?.[0]?.message || padrao;
+}
+
 export default api;

@@ -1,7 +1,7 @@
 import { ReactNode, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Modal, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { addDays, format } from 'date-fns';
-import api from '@/services/api';
+import api, { mensagemErro } from '@/services/api';
 import { Colors } from '@/constants/Colors';
 
 // ---------------------------------------------------------------------------
@@ -96,7 +96,7 @@ export function ConsentimentoSheet({
       await api.post('/fertilidade/consentimento', { aceito: true });
       onAccepted();
     } catch (error: any) {
-      Alert.alert('Não foi possível salvar', error?.response?.data?.error || 'Tente novamente.');
+      Alert.alert('Não foi possível salvar', mensagemErro(error, 'Tente novamente.'));
     } finally {
       setSalvando(false);
     }
@@ -157,7 +157,7 @@ export function RelacaoSheet({
       await salvarFertilidade(data, { relacao });
       onSaved({ data, relacao });
     } catch (error: any) {
-      Alert.alert('Não foi possível registrar', error?.response?.data?.error || 'Tente novamente.');
+      Alert.alert('Não foi possível registrar', mensagemErro(error, 'Tente novamente.'));
     } finally {
       setSalvando(false);
     }
@@ -220,7 +220,7 @@ export function TesteSheet({
       await salvarFertilidade(data, tipo === 'OVULACAO' ? { testeOvulacao: resultado } : { testeGravidez: resultado });
       onSaved({ data, tipo, resultado });
     } catch (error: any) {
-      Alert.alert('Não foi possível registrar', error?.response?.data?.error || 'Tente novamente.');
+      Alert.alert('Não foi possível registrar', mensagemErro(error, 'Tente novamente.'));
     } finally {
       setSalvando(false);
     }

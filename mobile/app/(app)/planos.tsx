@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@expo/vector-icons';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import api from '@/services/api';
+import api, { mensagemErro } from '@/services/api';
 import { Colors } from '@/constants/Colors';
 import { formatarPreco, ModuloId, PlanoInfo, StatusAssinatura, useAssinatura } from '@/contexts/AssinaturaContext';
 import { carregarPacotes, comprar, PacoteLoja, restaurar, URL_GERENCIAR_ASSINATURA } from '@/services/compras';
@@ -112,7 +112,7 @@ export default function Planos() {
       definir(data);
       avisarAtivado(data);
     } catch (error: any) {
-      Alert.alert('Não foi possível assinar', error?.response?.data?.error || error?.message || 'Tente novamente.');
+      Alert.alert('Não foi possível assinar', mensagemErro(error, error?.message || 'Tente novamente.'));
     } finally {
       setEnviando(false);
     }

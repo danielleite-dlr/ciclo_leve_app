@@ -4,7 +4,7 @@ import { useFocusEffect } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
 import { differenceInCalendarDays, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import api from '@/services/api';
+import api, { mensagemErro } from '@/services/api';
 import { Colors } from '@/constants/Colors';
 import { parseDateOnly } from '@/services/cycle';
 import { ScreenHeader } from '@/components/ScreenHeader';
@@ -76,7 +76,7 @@ export default function Historico() {
             await carregar();
             await quickLog.notifySaved();
           } catch (error: any) {
-            Alert.alert('Erro', error?.response?.data?.error || 'Não foi possível apagar.');
+            Alert.alert('Erro', mensagemErro(error, 'Não foi possível apagar.'));
           }
         },
       },

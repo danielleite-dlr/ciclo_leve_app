@@ -239,9 +239,7 @@ function RodaAndroid({
           return (
             <Pressable key={o.value} onPress={() => escolher(i)}>
               <Animated.View style={[styles.rodaLinha, { opacity, transform: [{ scale }] }]}>
-                <Text style={styles.rodaTexto} numberOfLines={1}>
-                  {o.label}
-                </Text>
+                <Text style={styles.rodaTexto}>{o.label}</Text>
               </Animated.View>
             </Pressable>
           );
@@ -261,7 +259,8 @@ const styles = StyleSheet.create({
   trilho: { flex: 1, height: 4, borderRadius: 2, backgroundColor: '#E8DDE0', overflow: 'hidden' },
   barra: { height: 4, borderRadius: 2, backgroundColor: Colors.primary.DEFAULT },
   pular: { minWidth: 52, alignItems: 'flex-end', paddingHorizontal: 4 },
-  pularTexto: { fontSize: 15, color: Colors.textLight, fontWeight: '600' },
+  // Largura folgada: em alguns Android (fonte do fabricante) o texto renderiza mais largo do que foi medido e corta a ultima letra.
+  pularTexto: { fontSize: 15, color: Colors.textLight, fontWeight: '600', minWidth: 48, textAlign: 'right' },
   scroll: { paddingHorizontal: 20, paddingTop: 28, paddingBottom: 24 },
   titulo: { fontSize: 26, fontWeight: '900', color: Colors.text, textAlign: 'center', lineHeight: 32 },
   subtitulo: { fontSize: 15, color: Colors.textLight, textAlign: 'center', marginTop: 10, lineHeight: 21 },
@@ -273,7 +272,7 @@ const styles = StyleSheet.create({
     paddingVertical: 17,
     alignItems: 'center',
   },
-  botaoTexto: { color: Colors.onPrimary, fontSize: 17, fontWeight: '900' },
+  botaoTexto: { color: Colors.onPrimary, fontSize: 17, fontWeight: '900', alignSelf: 'stretch', textAlign: 'center' },
   opcao: { backgroundColor: Colors.surface, borderRadius: 16, paddingHorizontal: 18, paddingVertical: 18 },
   opcaoAtiva: { backgroundColor: Colors.primary.DEFAULT },
   opcaoLinha: { flexDirection: 'row', alignItems: 'center', gap: 12 },
@@ -292,5 +291,6 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(17, 24, 19, 0.06)',
   },
   rodaLinha: { height: ITEM, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
-  rodaTexto: { fontSize: 22, color: Colors.text },
+  // Ocupa a linha toda: sem isso, em alguns Android o ano virava "19..." (texto medido menor do que renderiza).
+  rodaTexto: { fontSize: 22, color: Colors.text, alignSelf: 'stretch', textAlign: 'center' },
 });

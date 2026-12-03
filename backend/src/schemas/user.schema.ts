@@ -14,3 +14,13 @@ export const loginSchema = z.object({
   email: z.string().email('Email inválido'),
   senha: z.string().min(1, 'Senha é obrigatória'),
 });
+
+export const esqueciSenhaSchema = z.object({
+  email: z.string().trim().email('Email inválido'),
+});
+
+export const redefinirSenhaSchema = z.object({
+  email: z.string().trim().email('Email inválido'),
+  codigo: z.string().trim().regex(/^\d{6}$/, 'O código tem 6 números'),
+  novaSenha: z.string().min(6, 'Senha deve ter no mínimo 6 caracteres'),
+});

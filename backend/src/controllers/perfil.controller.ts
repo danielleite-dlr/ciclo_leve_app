@@ -78,6 +78,7 @@ export class PerfilController {
               duracaoSangramento: perfilCiclo.duracaoSangramento,
               data: hojeStr,
               userId,
+              modoCiclo: perfilCiclo.modoCiclo,
             })
           : null;
 

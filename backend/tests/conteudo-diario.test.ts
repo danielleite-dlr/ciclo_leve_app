@@ -79,3 +79,76 @@ describe('conteudoDoDia', () => {
     expect(new Set([conteudoDoDia({ ...e, userId: 'a' })!.faca.join(), ...outras]).size).toBeGreaterThan(1);
   });
 });
+
+describe('conteudoDoDia por metodo (modoCiclo)', () => {
+  const { MOMENTOS_OVULATORIA, NOTAS_OVULATORIA_POR_GRUPO } = require('../src/constants/conteudo-diario');
+  const { nomeDaFase } = require('../src/services/ciclo.service');
+
+  function cicloComModo(C: number, S: number, modoCiclo: string | undefined, userId = 'u1') {
+    return Array.from({ length: C }, (_, i) => {
+      const d = i + 1;
+      const f = fase(d, C, S);
+      return { d, f, c: conteudoDoDia({ fase: f, diaCiclo: d, duracaoCiclo: C, duracaoSangramento: S, data: dataMais(i), userId, modoCiclo })! };
+    });
+  }
+
+  const textos = (c: ReturnType<typeof conteudoDoDia>) => [
+    c!.titulo,
+    c!.descricao,
+    c!.nota,
+    ...c!.faca,
+    ...c!.evite,
+    ...c!.facaDetalhes.map((x) => ('porque' in x ? x.porque : `${x.ideal} ${x.moderada} ${x.facil}`)),
+  ];
+
+  // Varios usuarios e ciclos para passar por todos os sorteios
+  const casos = [[21, 5], [26, 5], [28, 5], [32, 6], [35, 4]].flatMap(([C, S]) =>
+    ['u1', 'u2', 'u3', 'u4', 'u5', 'u6', 'u7'].map((u) => [C, S, u] as const)
+  );
+
+  it.each(['ANTICONCEPCIONAL', 'MENOPAUSA', 'DIU_HORMONAL'])('%s: nenhum texto fala em ovulacao ou fertilidade', (modo) => {
+    for (const [C, S, u] of casos) {
+      for (const { f, c } of cicloComModo(C, S, modo, u)) {
+        for (const t of textos(c)) expect(t).not.toMatch(/ovula|f[eé]rtil/i);
+        // Na fase ovulatoria, titulo, frase e nota tambem nao citam hormonio
+        if (f === 'OVULATORIA') for (const t of [c.titulo, c.descricao, c.nota]) expect(t).not.toMatch(/estrog|progest/i);
+      }
+    }
+  });
+
+  it('DIU_COBRE: pode citar ovulacao, mas nunca janela fertil', () => {
+    let citouOvulacao = false;
+    for (const [C, S, u] of casos) {
+      for (const { c } of cicloComModo(C, S, 'DIU_COBRE', u)) {
+        for (const t of textos(c)) {
+          expect(t).not.toMatch(/f[eé]rtil/i);
+          if (/ovula/i.test(t)) citouOvulacao = true;
+        }
+      }
+    }
+    expect(citouOvulacao).toBe(true);
+  });
+
+  it.each(['CICLO_REGULAR', 'CICLO_IRREGULAR', undefined])('%s: conteudo igual ao de sempre', (modo) => {
+    const antes = cicloComModo(28, 5, undefined);
+    const depois = cicloComModo(28, 5, modo);
+    expect(depois.map((x) => x.c)).toEqual(antes.map((x) => x.c));
+    expect(antes.some(({ c }) => /f[eé]rtil/i.test(c.nota))).toBe(true);
+  });
+
+  it('variacoes tem o mesmo formato dos textos padrao', () => {
+    for (const g of ['SEM_OVULACAO', 'DIU_COBRE']) {
+      expect(NOTAS_OVULATORIA_POR_GRUPO[g]).toHaveLength(NOTAS_OVULATORIA.length);
+      expect(Object.keys(MOMENTOS_OVULATORIA[g]).sort()).toEqual(Object.keys(CONTEUDO_POR_FASE.OVULATORIA.momentos).sort());
+    }
+  });
+
+  it('nome da fase: "Fase de Energia" so para quem nao ovula', () => {
+    expect(nomeDaFase('OVULATORIA', 'ANTICONCEPCIONAL')).toBe('Fase de Energia');
+    expect(nomeDaFase('OVULATORIA', 'MENOPAUSA')).toBe('Fase de Energia');
+    expect(nomeDaFase('OVULATORIA', 'DIU_HORMONAL')).toBe('Fase de Energia');
+    expect(nomeDaFase('OVULATORIA', 'DIU_COBRE')).toBe('Fase Ovulatória');
+    expect(nomeDaFase('OVULATORIA', 'CICLO_REGULAR')).toBe('Fase Ovulatória');
+    expect(nomeDaFase('LUTEA', 'ANTICONCEPCIONAL')).toBe('Fase Lútea');
+  });
+});

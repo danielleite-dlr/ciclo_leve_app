@@ -1,5 +1,6 @@
 import { prisma } from '../config/database';
 import { PerfilCiclo } from '@prisma/client';
+import { grupoDoMetodo } from '../constants/conteudo-diario';
 
 interface AtualizarCicloDTO {
   modoCiclo: string;
@@ -18,6 +19,13 @@ export const NOME_FASE: Record<Fase, string> = {
   OVULATORIA: 'Fase Ovulatória',
   LUTEA: 'Fase Lútea',
 };
+
+// Quem nao ovula (anticoncepcional hormonal, menopausa, DIU hormonal) ve "Fase de Energia" no lugar de
+// "Fase Ovulatoria". A fase interna continua OVULATORIA (conteudo, padroes e calendario usam ela).
+export function nomeDaFase(fase: Fase, modoCiclo?: string | null) {
+  if (fase === 'OVULATORIA' && grupoDoMetodo(modoCiclo) === 'SEM_OVULACAO') return 'Fase de Energia';
+  return NOME_FASE[fase];
+}
 
 // Fase de um dia do ciclo (1-based). Ovulacao ~14 dias antes da proxima menstruacao; fase
 // ovulatoria = janela fertil (5 dias antes ate 1 dia depois). Manter alinhado com mobile/services/cycle.ts.
@@ -93,7 +101,8 @@ export class CicloService {
     // Calculate current day in cycle (1-based)
     const diaCiclo = (diffDays % perfil.duracaoCiclo) + 1;
 
-    const { fase, nomeFase } = faseDoDia(diaCiclo, perfil.duracaoCiclo, perfil.duracaoSangramento);
+    const { fase } = faseDoDia(diaCiclo, perfil.duracaoCiclo, perfil.duracaoSangramento);
+    const nomeFase = nomeDaFase(fase, perfil.modoCiclo);
 
     const diasProximaMenstruacao = perfil.duracaoCiclo - diaCiclo + 1;
 

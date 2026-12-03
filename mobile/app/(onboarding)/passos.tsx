@@ -5,7 +5,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { MaterialIcons } from '@expo/vector-icons';
-import api from '@/services/api';
+import api, { mensagemErro } from '@/services/api';
 import { setToken } from '@/services/storage';
 import { getFertilityStatus, hasFertileWindow, parseDateOnly } from '@/services/cycle';
 import { salvarLembrete } from '@/services/lembrete';
@@ -139,7 +139,7 @@ export default function Passos() {
       if (router.canGoBack()) router.back();
       else router.replace('/(app)/perfil');
     } catch (error: any) {
-      Alert.alert('Não foi possível salvar', error?.response?.data?.error || 'Tente novamente.');
+      Alert.alert('Não foi possível salvar', mensagemErro(error, 'Tente novamente.'));
     } finally {
       setSalvando(false);
     }
@@ -167,7 +167,7 @@ export default function Passos() {
           { text: 'Entrar', onPress: () => router.replace('/(auth)/login') },
         ]);
       } else {
-        Alert.alert('Não foi possível criar a conta', msg || 'Verifique sua conexão e tente novamente.');
+        Alert.alert('Não foi possível criar a conta', mensagemErro(error, 'Tente novamente.'));
       }
     } finally {
       setSalvando(false);

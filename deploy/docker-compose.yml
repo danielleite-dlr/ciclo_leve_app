@@ -64,6 +64,12 @@ services:
       # Alertas no Telegram (cadastro, login, download, atualizacao). Vazias = sem alertas.
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
       TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+      # E-mail (SMTP) para o codigo de "Esqueci minha senha". Vazias = recuperacao de senha nao envia e-mail.
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
     depends_on:
       migrate:
         condition: service_completed_successfully

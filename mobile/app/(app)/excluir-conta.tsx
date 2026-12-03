@@ -3,7 +3,7 @@ import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, S
 import { Text, TextInput } from '@/components/ui/Text';
 import { useRouter } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
-import api from '@/services/api';
+import api, { mensagemErro } from '@/services/api';
 import { removeToken } from '@/services/storage';
 import { sairCompras } from '@/services/compras';
 import { useAssinatura } from '@/contexts/AssinaturaContext';
@@ -37,7 +37,7 @@ export default function ExcluirConta() {
             router.replace('/(auth)/login');
             Alert.alert('Conta excluída', 'Seus dados foram apagados.');
           } catch (error: any) {
-            Alert.alert('Não foi possível excluir', error?.response?.data?.error || 'Tente novamente.');
+            Alert.alert('Não foi possível excluir', mensagemErro(error, 'Tente novamente.'));
           } finally {
             setExcluindo(false);
           }

@@ -5,7 +5,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import { format, subYears } from 'date-fns';
 import { MaterialIcons } from '@expo/vector-icons';
-import api from '@/services/api';
+import api, { mensagemErro } from '@/services/api';
 import { Colors } from '@/constants/Colors';
 import { parseDateOnly } from '@/services/cycle';
 import { ScreenHeader } from '@/components/ScreenHeader';
@@ -50,7 +50,7 @@ export default function EditarDados() {
       });
       router.back();
     } catch (error: any) {
-      Alert.alert('Não foi possível salvar', error?.response?.data?.error || 'Tente novamente.');
+      Alert.alert('Não foi possível salvar', mensagemErro(error, 'Tente novamente.'));
     } finally {
       setSalvando(false);
     }

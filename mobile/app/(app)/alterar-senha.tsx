@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { useRouter } from 'expo-router';
-import api from '@/services/api';
+import api, { mensagemErro } from '@/services/api';
 import { Colors } from '@/constants/Colors';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Input } from '@/components/ui/Input';
@@ -28,7 +28,7 @@ export default function AlterarSenha() {
       Alert.alert('Senha alterada', 'Use a nova senha no próximo login.');
       router.back();
     } catch (error: any) {
-      Alert.alert('Não foi possível alterar', error?.response?.data?.error || 'Tente novamente.');
+      Alert.alert('Não foi possível alterar', mensagemErro(error, 'Tente novamente.'));
     } finally {
       setSalvando(false);
     }

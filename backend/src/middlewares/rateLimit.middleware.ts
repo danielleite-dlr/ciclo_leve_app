@@ -25,3 +25,22 @@ export const registerRateLimiter = rateLimit({
   legacyHeaders: false,
   message: mensagem,
 });
+
+// Pedido de codigo de recuperacao: no maximo 5 e-mails por IP a cada hora.
+export const esqueciSenhaRateLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: mensagem,
+});
+
+// Troca de senha com codigo: no maximo 10 tentativas por IP a cada 15 min
+// (alem do limite de 5 erros por codigo, que fica no proprio servico).
+export const redefinirSenhaRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: mensagem,
+});

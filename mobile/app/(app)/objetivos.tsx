@@ -4,7 +4,7 @@ import { Text } from '@/components/ui/Text';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@expo/vector-icons';
-import api from '@/services/api';
+import api, { mensagemErro } from '@/services/api';
 import { Colors } from '@/constants/Colors';
 import { alternarObjetivo, OBJETIVOS } from '@/constants/objetivos';
 
@@ -56,7 +56,7 @@ export default function ObjetivosScreen() {
       });
       router.back();
     } catch (error: any) {
-      Alert.alert('Erro', error?.response?.data?.error || 'Não foi possível salvar seus objetivos agora.');
+      Alert.alert('Erro', mensagemErro(error, 'Não foi possível salvar seus objetivos agora.'));
     } finally {
       setSaving(false);
     }

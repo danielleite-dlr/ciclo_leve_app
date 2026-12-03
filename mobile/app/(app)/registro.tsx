@@ -6,7 +6,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { format, isToday } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import Slider from '@react-native-community/slider';
-import api from '@/services/api';
+import api, { mensagemErro } from '@/services/api';
 import { enviarSintomasSaude } from '@/services/saude';
 import { Colors } from '@/constants/Colors';
 import { parseDateOnly } from '@/services/cycle';
@@ -185,7 +185,7 @@ export default function Registro() {
       console.error(error);
       Alert.alert(
         'Erro ao salvar registro',
-        error.response?.data?.message || error.response?.data?.error || 'Tente novamente.'
+        mensagemErro(error, 'Tente novamente.')
       );
     } finally {
       setLoading(false);

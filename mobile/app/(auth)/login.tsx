@@ -9,7 +9,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
-import api from '@/services/api';
+import api, { mensagemErro } from '@/services/api';
 import { setToken } from '@/services/storage';
 import { Colors } from '@/constants/Colors';
 
@@ -50,17 +50,10 @@ export default function LoginScreen() {
         url: error?.config?.url,
       });
 
-      const serverMsg =
-        error?.response?.data?.message ||
-        error?.response?.data?.error ||
-        error?.response?.data?.errors?.[0]?.message;
-
+      // 401 = e-mail ou senha errados; sem resposta = sem internet
       Alert.alert(
         'Erro ao entrar',
-        serverMsg ||
-          (error?.message?.includes('Network')
-            ? 'Erro de conexão com o servidor.'
-            : 'Verifique suas credenciais e tente novamente.')
+        mensagemErro(error, 'Verifique suas credenciais e tente novamente.')
       );
     } finally {
       setIsLoading(false);

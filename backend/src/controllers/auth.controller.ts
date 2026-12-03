@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { AuthService } from '../services/auth.service';
-import { registerSchema, loginSchema } from '../schemas/user.schema';
+import { registerSchema, loginSchema, esqueciSenhaSchema, redefinirSenhaSchema } from '../schemas/user.schema';
+import { solicitarRecuperacao, redefinirSenha } from '../services/recuperar-senha.service';
 import { z } from 'zod';
 
 const authService = new AuthService();
@@ -40,6 +41,36 @@ export class AuthController {
       }
       // Resposta uniforme: nunca revela se o e-mail existe ou se a senha e que estava errada.
       res.status(401).json({ error: 'Credenciais inválidas' });
+    }
+  }
+
+  async esqueciSenha(req: Request, res: Response) {
+    const parsed = esqueciSenhaSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Informe um e-mail válido' });
+      return;
+    }
+    try {
+      await solicitarRecuperacao(parsed.data.email);
+    } catch (e: any) {
+      console.error('[recuperar-senha] falha ao enviar codigo:', e?.message);
+    }
+    // Sempre a mesma resposta: nao revela se o e-mail tem conta.
+    res.json({ message: 'Se houver uma conta com este e-mail, enviamos um código para ele.' });
+  }
+
+  async redefinirSenha(req: Request, res: Response) {
+    const parsed = redefinirSenhaSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.errors[0]?.message || 'Dados inválidos' });
+      return;
+    }
+    try {
+      const { email, codigo, novaSenha } = parsed.data;
+      await redefinirSenha(email, codigo, novaSenha);
+      res.json({ message: 'Senha alterada. Agora é só entrar com a nova senha.' });
+    } catch (e: any) {
+      res.status(400).json({ error: e?.message || 'Não foi possível alterar a senha.' });
     }
   }
 }

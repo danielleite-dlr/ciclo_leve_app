@@ -71,7 +71,7 @@
     "runtimeVersion": "1.0.0",
     "updates": {
       "url": "https://u.expo.dev/f66382fb-e1a1-46ad-a524-bd6ebd8ea2b6",
-      "fallbackToCacheTimeout": 3000
+      "fallbackToCacheTimeout": 0
     }
   }
 }

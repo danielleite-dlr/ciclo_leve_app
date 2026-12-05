@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Text, TextInput } from '@/components/ui/Text';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -44,6 +44,11 @@ export default function Passos() {
   const s = useOnboardingStore();
   const [idx, setIdx] = useState(0);
   const [carregando, setCarregando] = useState(editar && !s.hidratado);
+  // Peso salvo (com decimal). A roda daqui so tem quilos inteiros: se ela nao mudar o peso,
+  // a edicao nao reenvia (senao 62,5 virava 63 ao salvar o ciclo).
+  const pesoSalvo = useRef<number | null>(null);
+  // Data estimada ja salva: editar sem escolher data mantem ela (e nao a troca pelo dia de hoje).
+  const dataEstimadaSalva = useRef<Date | null>(null);
   const [salvando, setSalvando] = useState(false);
 
   // Conta (so no primeiro acesso)
@@ -78,11 +83,19 @@ export default function Passos() {
         const dados: Parameters<typeof s.preencher>[0] = { hidratado: true };
         if (user?.nomeCompleto) dados.nome = user.nomeCompleto;
         if (user?.alturaCm) dados.alturaCm = Number(user.alturaCm);
-        if (user?.pesoKg) dados.pesoKg = Math.round(Number(user.pesoKg));
+        if (user?.pesoKg) {
+          pesoSalvo.current = Number(user.pesoKg);
+          dados.pesoKg = Math.round(pesoSalvo.current);
+        }
         if (user?.dataNascimento) dados.anoNascimento = parseDateOnly(user.dataNascimento).getFullYear();
         if (ciclo) {
           Object.assign(dados, respostasDe(ciclo.modoCiclo, ciclo.cicloRegular));
-          dados.dataUltimaMenstruacao = parseDateOnly(ciclo.dataUltimaMenstruacao);
+          // Data estimada ("nao lembro" no cadastro): continua como "nao lembro" na edicao,
+          // senao salvar o ciclo transformaria o dia do cadastro em menstruacao real.
+          if (ciclo.dataUltimaMenstruacaoEstimada) {
+            dados.naoLembraData = true;
+            dataEstimadaSalva.current = parseDateOnly(ciclo.dataUltimaMenstruacao);
+          } else dados.dataUltimaMenstruacao = parseDateOnly(ciclo.dataUltimaMenstruacao);
           dados.duracaoCiclo = ciclo.duracaoCiclo;
           dados.duracaoSangramento = ciclo.duracaoSangramento;
           dados.objetivos = Array.isArray(ciclo.objetivos) ? ciclo.objetivos : [];
@@ -116,16 +129,24 @@ export default function Passos() {
 
   const payloadCiclo = () => {
     const modoCiclo = modoCicloDe(s);
+    const semData = s.naoLembraData || !s.dataUltimaMenstruacao;
     return {
       modoCiclo,
       cicloRegular: s.regularidade === 'SIM',
       duracaoCiclo: s.duracaoCiclo,
       duracaoSangramento: s.duracaoSangramento,
       // Sem data lembrada, hoje vira o ponto de partida; o primeiro registro de menstruacao corrige.
-      dataUltimaMenstruacao: format(s.naoLembraData || !s.dataUltimaMenstruacao ? new Date() : s.dataUltimaMenstruacao, 'yyyy-MM-dd'),
+      dataUltimaMenstruacao: format(
+        semData ? (dataEstimadaSalva.current ?? new Date()) : s.dataUltimaMenstruacao!,
+        'yyyy-MM-dd'
+      ),
+      dataUltimaMenstruacaoEstimada: semData,
       objetivos: s.objetivos,
       alturaCm: s.alturaCm ?? undefined,
-      pesoKg: s.pesoKg ?? undefined,
+      pesoKg:
+        s.pesoKg == null || (pesoSalvo.current != null && s.pesoKg === Math.round(pesoSalvo.current))
+          ? undefined
+          : s.pesoKg,
       idade: s.anoNascimento ? ANO_ATUAL - s.anoNascimento : undefined,
     };
   };

@@ -265,12 +265,13 @@ export class PerfilController {
     if (peso !== undefined && Number.isFinite(peso) && peso >= 20 && peso <= 300) data.pesoKg = Math.round(peso * 100) / 100;
 
     if (idade !== undefined && Number.isInteger(idade) && idade >= 10 && idade <= 80) {
-      // O app pede so a idade. Mantem a data de nascimento se ela ja bate com a idade;
+      // O app manda "ano atual - ano de nascimento". Mantem a data de nascimento se o ano bate
+      // (comparar pela idade exata apagava dia e mes de quem ainda nao fez aniversario no ano);
       // senao grava uma data aproximada (hoje menos N anos).
       const user = await prisma.user.findUnique({ where: { id: userId }, select: { dataNascimento: true } });
       const hoje = new Date();
-      const idadeAtual = user?.dataNascimento ? calcularIdade(user.dataNascimento, hoje) : null;
-      if (idadeAtual !== idade) {
+      const anoInformado = hoje.getUTCFullYear() - idade;
+      if (user?.dataNascimento?.getUTCFullYear() !== anoInformado) {
         data.dataNascimento = new Date(Date.UTC(hoje.getUTCFullYear() - idade, hoje.getUTCMonth(), hoje.getUTCDate()));
       }
     }

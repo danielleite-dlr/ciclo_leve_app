@@ -20,6 +20,10 @@ export class RegistroService {
     // Normalize date to start of day to avoid time issues
     dataRegistro.setHours(0, 0, 0, 0);
 
+    // Peso fora da faixa e ignorado (o mesmo limite do Perfil).
+    const pesoNum = dados.pesoKg === null || dados.pesoKg === undefined ? NaN : Number(dados.pesoKg);
+    const pesoKg = Number.isFinite(pesoNum) && pesoNum >= 20 && pesoNum <= 300 ? Math.round(pesoNum * 100) / 100 : undefined;
+
     // Fase da data do registro (e nao de hoje), pela menstruacao real registrada
     const perfil = await prisma.perfilCiclo.findUnique({ where: { userId } });
     const historico = perfil
@@ -40,7 +44,7 @@ export class RegistroService {
         fomeCompulsao: dados.fomeCompulsao,
         humorIrritacao: dados.humorIrritacao,
         qualidadeSono: dados.qualidadeSono,
-        pesoKg: dados.pesoKg,
+        pesoKg,
         temperaturaBasal: dados.temperaturaBasal,
         notas: dados.notas,
         humorTags: dados.humorTags ? JSON.stringify(dados.humorTags) : undefined,
@@ -54,7 +58,7 @@ export class RegistroService {
         fomeCompulsao: dados.fomeCompulsao,
         humorIrritacao: dados.humorIrritacao,
         qualidadeSono: dados.qualidadeSono,
-        pesoKg: dados.pesoKg,
+        pesoKg,
         temperaturaBasal: dados.temperaturaBasal,
         notas: dados.notas,
         humorTags: dados.humorTags ? JSON.stringify(dados.humorTags) : undefined,
@@ -62,6 +66,16 @@ export class RegistroService {
         faseCiclo: faseAtual?.fase
       }
     });
+
+    // O peso do Perfil e sempre o ultimo peso registrado: so atualiza se nao houver
+    // registro com peso em data posterior (registro retroativo nao volta o peso).
+    if (pesoKg !== undefined) {
+      const posterior = await prisma.registroDiario.findFirst({
+        where: { userId, dataRegistro: { gt: dataRegistro }, pesoKg: { not: null } },
+        select: { id: true },
+      });
+      if (!posterior) await prisma.user.update({ where: { id: userId }, data: { pesoKg } });
+    }
 
     return registro;
   }

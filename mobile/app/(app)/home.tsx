@@ -292,7 +292,11 @@ export default function Home() {
           </View>
         </View>
 
-        <TouchableOpacity style={styles.notifBtn}>
+        <TouchableOpacity
+          style={styles.notifBtn}
+          onPress={() => router.push('/(app)/lembrete')}
+          accessibilityLabel="Lembrete diário"
+        >
           <MaterialIcons name="notifications" size={22} color="#374151" />
         </TouchableOpacity>
       </View>

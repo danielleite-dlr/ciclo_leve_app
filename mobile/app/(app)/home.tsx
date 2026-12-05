@@ -18,7 +18,7 @@ import { useQuickLog } from '@/contexts/QuickLogContext';
 import { useAssinatura } from '@/contexts/AssinaturaContext';
 import { PremiumAviso } from '@/components/PremiumAviso';
 import { ParaLer } from '@/components/conteudo/ParaLer';
-import { Respiro } from '@/components/Respiro';
+import { AtalhosCiclo } from '@/components/ciclo/AtalhosCiclo';
 import { DicaAberta, FacaHojeSheet } from '@/components/FacaHojeSheet';
 import { DetalheDica, detalheValido } from '@/constants/facaHoje';
 import { sincronizarSaude } from '@/services/saude';
@@ -486,7 +486,7 @@ export default function Home() {
           </View>
         )}
 
-        <Respiro />
+        <AtalhosCiclo />
 
         <ParaLer />
 

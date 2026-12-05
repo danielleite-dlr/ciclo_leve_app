@@ -23,6 +23,7 @@ router.get('/', authMiddleware, controller.status.bind(controller));
  *         description: Perfil de ciclo nao configurado
  */
 router.get('/padroes', authMiddleware, controller.padroes.bind(controller));
+router.get('/resumo', authMiddleware, controller.resumo.bind(controller));
 router.post('/inicio', authMiddleware, controller.inicio.bind(controller));
 router.post('/fim', authMiddleware, controller.fim.bind(controller));
 router.delete('/:id', authMiddleware, controller.desfazer.bind(controller));

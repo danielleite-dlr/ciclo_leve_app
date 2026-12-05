@@ -125,6 +125,8 @@ model HistoricoMenstrual {
   duracaoDias           Int?      @map("duracao_dias") @db.SmallInt
   intensidadeFluxo      String?   @map("intensidade_fluxo") @db.VarChar(20)
   duracaoSangramento    Int?      @map("duracao_sangramento_dias") @db.SmallInt
+  // true quando ela nao marcou o fim e o app assumiu a duracao media do sangramento
+  fimEstimado           Boolean   @default(false) @map("fim_estimado")
   sintomasPredominantes Json?     @map("sintomas_predominantes")
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamp

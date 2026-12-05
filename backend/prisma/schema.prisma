@@ -71,6 +71,9 @@ model PerfilCiclo {
   duracaoCiclo           Int      @default(28) @map("duracao_ciclo_dias") @db.SmallInt
   duracaoSangramento     Int      @default(5) @map("duracao_sangramento_dias") @db.SmallInt
   dataUltimaMenstruacao  DateTime @map("data_ultima_menstruacao") @db.Date
+  // true quando ela marcou "nao lembro" no cadastro: a data e so ponto de partida das previsoes
+  // (dia do cadastro) e nao entra no historico. Vira false no primeiro registro real.
+  dataUltimaMenstruacaoEstimada Boolean @default(false) @map("data_ultima_menstruacao_estimada")
   objetivos              Json?    @default("[]")
   
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamp

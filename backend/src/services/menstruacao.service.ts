@@ -54,8 +54,9 @@ export class MenstruacaoService {
 
     // A data informada no onboarding/perfil tambem e uma menstruacao real: entra no historico
     // (assim registrar uma data antiga nao faz a "ultima menstruacao" voltar no tempo).
+    // Data estimada ("nao lembro" no cadastro) nao e menstruacao real e fica de fora.
     const lmp = perfil.dataUltimaMenstruacao;
-    if (lmp.getTime() !== data.getTime() && !historico.some((h) => h.dataInicio.getTime() === lmp.getTime())) {
+    if (!perfil.dataUltimaMenstruacaoEstimada && lmp.getTime() !== data.getTime() && !historico.some((h) => h.dataInicio.getTime() === lmp.getTime())) {
       await prisma.historicoMenstrual.create({
         data: { userId, dataInicio: lmp, duracaoSangramento: perfil.duracaoSangramento },
       });
@@ -163,6 +164,7 @@ export class MenstruacaoService {
       where: { userId },
       data: {
         dataUltimaMenstruacao: historico[0].dataInicio,
+        dataUltimaMenstruacaoEstimada: false,
         ...(ciclos.length > 0 ? { duracaoCiclo: media(ciclos) } : {}),
         ...(sangramentos.length > 0 ? { duracaoSangramento: media(sangramentos) } : {}),
       },

@@ -8,6 +8,7 @@ interface AtualizarCicloDTO {
   duracaoCiclo: number;
   duracaoSangramento: number;
   dataUltimaMenstruacao: Date | string;
+  dataUltimaMenstruacaoEstimada?: boolean;
   objetivos?: string[];
 }
 
@@ -60,6 +61,9 @@ export class CicloService {
       throw new Error('Escolha apenas um: "Engravidar" ou "Evitar engravidar"');
     }
 
+    // App antigo nao manda o campo: trata como data lembrada (comportamento de antes).
+    const estimada = dados.dataUltimaMenstruacaoEstimada === true;
+
     // Upsert perfil
     const perfil = await prisma.perfilCiclo.upsert({
       where: { userId },
@@ -69,6 +73,7 @@ export class CicloService {
         duracaoCiclo: dados.duracaoCiclo,
         duracaoSangramento: dados.duracaoSangramento,
         dataUltimaMenstruacao: new Date(dados.dataUltimaMenstruacao),
+        dataUltimaMenstruacaoEstimada: estimada,
         objetivos: dados.objetivos ? JSON.stringify(dados.objetivos) : undefined,
       },
       create: {
@@ -78,9 +83,20 @@ export class CicloService {
         duracaoCiclo: dados.duracaoCiclo,
         duracaoSangramento: dados.duracaoSangramento,
         dataUltimaMenstruacao: new Date(dados.dataUltimaMenstruacao),
+        dataUltimaMenstruacaoEstimada: estimada,
         objetivos: dados.objetivos ? JSON.stringify(dados.objetivos) : undefined,
       }
     });
+
+    // A ultima menstruacao informada no cadastro/perfil e uma menstruacao real: sem nenhum
+    // registro ainda, ela entra no historico (antes o Historico mostrava "0 registros").
+    // Data estimada ("nao lembro") nao entra: e o dia do cadastro, nao uma menstruacao.
+    const temHistorico = await prisma.historicoMenstrual.count({ where: { userId } });
+    if (!temHistorico && !estimada) {
+      await prisma.historicoMenstrual.create({
+        data: { userId, dataInicio: perfil.dataUltimaMenstruacao, duracaoSangramento: perfil.duracaoSangramento },
+      });
+    }
 
     return perfil;
   }

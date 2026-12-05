@@ -107,7 +107,6 @@ export default function AppLayout() {
       <Tabs.Screen name="artigo" options={{ href: null, tabBarStyle: { display: 'none' } }} />
       <Tabs.Screen name="dica-do-dia" options={{ href: null }} />
       <Tabs.Screen name="objetivos" options={{ href: null }} />
-      <Tabs.Screen name="notificacoes" options={{ href: null }} />
       <Tabs.Screen name="excluir-conta" options={{ href: null }} />
       <Tabs.Screen name="historico" options={{ href: null }} />
       <Tabs.Screen name="lembrete" options={{ href: null }} />

@@ -29,6 +29,8 @@ const COR_NIVEL = [
 
 // Peso por roda (mesmo seletor do cadastro): quilos inteiros + casa decimal.
 // Quilos = 0 significa "Não informar" (o peso do dia e opcional).
+// Sem peso registrado hoje, a roda ja vem no ultimo peso registrado (o do Perfil), mas so grava
+// se ela mexer no peso (ou tocar em "registrar"): copia automatica viraria peso que ela nao mediu.
 const PESO_MIN = 35;
 const PESO_MAX = 180;
 
@@ -112,6 +114,7 @@ export default function Registro() {
 
   const [pesoQuilos, setPesoQuilos] = useState(0);
   const [pesoDecimal, setPesoDecimal] = useState(0);
+  const [pesoMexido, setPesoMexido] = useState(false);
 
   // A tela fica montada entre visitas (aba oculta): recarrega ao ganhar foco.
   // Se ja existe registro de hoje, preenche com ele (editar em vez de comecar do zero).
@@ -132,8 +135,12 @@ export default function Registro() {
           qualidadeSono: Number(hoje?.qualidadeSono ?? 0),
         });
         const pesoHoje = hoje?.pesoKg != null ? Number(hoje.pesoKg) : NaN;
-        if (Number.isFinite(pesoHoje) && pesoHoje > 0) {
-          const decimos = Math.round(pesoHoje * 10);
+        const ultimoPeso = res.data?.user?.pesoKg != null ? Number(res.data.user.pesoKg) : NaN;
+        const temPesoHoje = Number.isFinite(pesoHoje) && pesoHoje > 0;
+        setPesoMexido(temPesoHoje);
+        const peso = temPesoHoje ? pesoHoje : ultimoPeso;
+        if (Number.isFinite(peso) && peso > 0) {
+          const decimos = Math.round(peso * 10);
           setPesoQuilos(Math.floor(decimos / 10));
           setPesoDecimal(decimos % 10);
         } else {
@@ -157,7 +164,7 @@ export default function Registro() {
   const handleSave = async () => {
     setLoading(true);
     try {
-      const pesoKg = pesoQuilos > 0 ? pesoQuilos + pesoDecimal / 10 : undefined;
+      const pesoKg = pesoMexido && pesoQuilos > 0 ? pesoQuilos + pesoDecimal / 10 : undefined;
 
       await api.post('/registros', {
         inchaco: values.inchaco,
@@ -236,14 +243,37 @@ export default function Registro() {
             </Text>
             <View style={styles.weightRodas}>
               <View style={[styles.weightCartao, { flex: 2 }]}>
-                <Roda valor={pesoQuilos} opcoes={opcoesQuilos(pesoQuilos)} onChange={setPesoQuilos} />
+                <Roda
+                  valor={pesoQuilos}
+                  opcoes={opcoesQuilos(pesoQuilos)}
+                  onChange={(v) => {
+                    setPesoQuilos(v);
+                    setPesoMexido(true);
+                  }}
+                />
               </View>
               {pesoQuilos > 0 ? (
                 <View style={[styles.weightCartao, { flex: 1 }]}>
-                  <Roda valor={pesoDecimal} opcoes={OPCOES_DECIMAL} onChange={setPesoDecimal} />
+                  <Roda
+                    valor={pesoDecimal}
+                    opcoes={OPCOES_DECIMAL}
+                    onChange={(v) => {
+                      setPesoDecimal(v);
+                      setPesoMexido(true);
+                    }}
+                  />
                 </View>
               ) : null}
             </View>
+            {!pesoMexido && pesoQuilos > 0 ? (
+              <TouchableOpacity onPress={() => setPesoMexido(true)} activeOpacity={0.7} accessibilityRole="button">
+                <Text style={styles.weightHint}>
+                  Último registrado: {pesoQuilos}
+                  {pesoDecimal ? `,${pesoDecimal}` : ''} kg ·{' '}
+                  <Text style={styles.weightHintAcao}>toque para registrar o de hoje</Text>
+                </Text>
+              </TouchableOpacity>
+            ) : null}
           </View>
         </View>
       </ScrollView>
@@ -397,6 +427,14 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '600',
     color: '#9CA3AF',
+  },
+  weightHint: {
+    fontSize: 13,
+    color: '#6B7280',
+  },
+  weightHintAcao: {
+    color: PRIMARY,
+    fontWeight: '700',
   },
   weightRodas: {
     flexDirection: 'row',

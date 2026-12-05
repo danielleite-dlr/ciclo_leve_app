@@ -3,7 +3,7 @@ import { ActivityIndicator, Alert, Platform, ScrollView, StyleSheet, TouchableOp
 import { Text } from '@/components/ui/Text';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Bell, CalendarDays, ChevronRight, Clock, FileHeart, FileText, Fingerprint, HeartPulse, History, KeyRound, Lock, LogOut, ScrollText, ShieldCheck, Target } from 'lucide-react-native';
+import { CalendarDays, ChevronRight, Clock, FileHeart, FileText, Fingerprint, HeartPulse, History, KeyRound, Lock, LogOut, ScrollText, ShieldCheck, Target } from 'lucide-react-native';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Colors } from '@/constants/Colors';
@@ -301,12 +301,6 @@ export default function Perfil() {
             label="Lembrete diário"
             subtitle={lembrete?.ativo ? `Todos os dias às ${formatarHora(lembrete)}` : 'Desativado'}
             onPress={() => router.push('/(app)/lembrete')}
-          />
-          <SettingItem
-            icon={Bell}
-            label="Notificações"
-            subtitle="Lembretes e avisos do app"
-            onPress={() => router.push('/(app)/notificacoes')}
             last
           />
         </View>

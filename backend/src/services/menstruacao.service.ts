@@ -88,6 +88,7 @@ export class MenstruacaoService {
             : {
                 dataFim: new Date(anterior.dataInicio.getTime() + (perfil.duracaoSangramento - 1) * DIA_MS),
                 duracaoSangramento: anterior.duracaoSangramento ?? perfil.duracaoSangramento,
+                fimEstimado: true,
               }),
         },
       });
@@ -115,7 +116,7 @@ export class MenstruacaoService {
 
     const registro = await prisma.historicoMenstrual.update({
       where: { id: atual.id },
-      data: { dataFim: data, duracaoSangramento: dias },
+      data: { dataFim: data, duracaoSangramento: dias, fimEstimado: false },
     });
     const ciclo = await this.recalcularPerfil(userId);
     return { registro, ciclo };

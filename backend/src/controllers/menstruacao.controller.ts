@@ -3,10 +3,12 @@ import { AuthRequest } from '../middlewares/auth.middleware';
 import { MenstruacaoError, MenstruacaoService, parseData } from '../services/menstruacao.service';
 import { CicloService } from '../services/ciclo.service';
 import { PadroesService } from '../services/padroes.service';
+import { ResumoCicloService } from '../services/resumo-ciclo.service';
 
 const service = new MenstruacaoService();
 const cicloService = new CicloService();
 const padroesService = new PadroesService();
+const resumoService = new ResumoCicloService();
 
 function responderErro(res: Response, error: any) {
   if (error instanceof MenstruacaoError) return res.status(error.status).json({ error: error.message });
@@ -32,6 +34,19 @@ export class MenstruacaoController {
       const padroes = await padroesService.obter(req.user.id);
       if (!padroes) return res.status(404).json({ error: 'Complete os dados do seu ciclo primeiro' });
       res.json(padroes);
+    } catch (error) {
+      responderErro(res, error);
+    }
+  }
+
+  // GET /menstruacao/resumo?hoje=AAAA-MM-DD -> ciclo atual, ciclo anterior e ultima menstruacao
+  async resumo(req: AuthRequest, res: Response) {
+    try {
+      if (!req.user) return res.status(401).json({ error: 'Auth required' });
+      const hoje = typeof req.query.hoje === 'string' ? parseData(req.query.hoje, 'hoje') : new Date();
+      const resumo = await resumoService.obter(req.user.id, hoje);
+      if (!resumo) return res.status(404).json({ error: 'Complete os dados do seu ciclo primeiro' });
+      res.json(resumo);
     } catch (error) {
       responderErro(res, error);
     }

@@ -109,6 +109,10 @@ export default function AppLayout() {
       <Tabs.Screen name="objetivos" options={{ href: null }} />
       <Tabs.Screen name="excluir-conta" options={{ href: null }} />
       <Tabs.Screen name="historico" options={{ href: null }} />
+      <Tabs.Screen name="meu-ciclo" options={{ href: null }} />
+      <Tabs.Screen name="sobre-ciclo" options={{ href: null }} />
+      <Tabs.Screen name="ciclos" options={{ href: null }} />
+      <Tabs.Screen name="ciclo-detalhe" options={{ href: null }} />
       <Tabs.Screen name="lembrete" options={{ href: null }} />
       <Tabs.Screen name="relatorio" options={{ href: null }} />
       <Tabs.Screen name="editar-dados" options={{ href: null }} />

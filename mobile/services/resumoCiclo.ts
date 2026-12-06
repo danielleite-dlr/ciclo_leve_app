@@ -7,6 +7,7 @@ export type ClassificacaoCiclo = 'DENTRO' | 'CURTO' | 'LONGO';
 export type ClassificacaoMenstruacao = 'DENTRO' | 'LONGA';
 
 export type MenstruacaoResumo = {
+  id: string;
   inicio: string;
   fim: string;
   dias: number;
@@ -20,11 +21,13 @@ export type ResumoCiclo = {
   cicloAtual: {
     inicio: string;
     dia: number;
+    registroId: string | null;
     inicioEstimado: boolean;
     menstruacao: MenstruacaoResumo | null;
     proximaMenstruacao: { prevista: string; janelaInicio: string; janelaFim: string; margemDias: number };
   } | null;
   cicloAnterior: {
+    registroId: string;
     inicio: string;
     fim: string;
     dias: number;

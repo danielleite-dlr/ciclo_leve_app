@@ -27,6 +27,7 @@ type PerfilResumo = {
 };
 
 type HistoricoResumo = {
+  id: string;
   dataInicio: Date;
   dataFim: Date | null;
   duracaoDias: number | null;
@@ -55,6 +56,7 @@ function menstruacaoDe(h: HistoricoResumo, classifica: boolean) {
   const dias = diasEntre(h.dataInicio, h.dataFim) + 1;
   if (dias < 1) return null;
   return {
+    id: h.id,
     inicio: iso(h.dataInicio),
     fim: iso(h.dataFim),
     dias,
@@ -81,6 +83,8 @@ export function calcularResumoCiclo(perfil: PerfilResumo, historico: HistoricoRe
       ? {
           inicio: iso(inicioAtual),
           dia: diaAtual,
+          // Registro do historico deste ciclo (para editar inicio/fim); null se a data e so do perfil
+          registroId: atualNoHistorico?.id ?? null,
           // "Nao lembro" no cadastro: o inicio e o dia do cadastro, nao uma data real
           inicioEstimado: perfil.dataUltimaMenstruacaoEstimada,
           menstruacao: atualNoHistorico ? menstruacaoDe(atualNoHistorico, classifica) : null,
@@ -92,6 +96,7 @@ export function calcularResumoCiclo(perfil: PerfilResumo, historico: HistoricoRe
   const fechado = ordenado.find((h) => h.duracaoDias != null && h.dataInicio.getTime() < inicioAtual.getTime()) ?? null;
   const cicloAnterior = fechado
     ? {
+        registroId: fechado.id,
         inicio: iso(fechado.dataInicio),
         fim: iso(somarDias(fechado.dataInicio, fechado.duracaoDias! - 1)),
         dias: fechado.duracaoDias!,

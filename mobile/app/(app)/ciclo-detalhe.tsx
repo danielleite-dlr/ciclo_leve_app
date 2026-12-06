@@ -1,4 +1,5 @@
-import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { ActivityIndicator, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
 import { Text } from '@/components/ui/Text';
@@ -6,6 +7,8 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { Cartao, CartaoDuracao, PontosCiclo, Vazio, estilosCiclo } from '@/components/ciclo/CartoesCiclo';
 import { Colors } from '@/constants/Colors';
 import { useResumoCiclo } from '@/hooks/useResumoCiclo';
+import { useQuickLog } from '@/contexts/QuickLogContext';
+import { EditarMenstruacaoSheet, RegistroMenstruacao } from '@/components/EditarMenstruacaoSheet';
 import {
   MenstruacaoResumo,
   NOTA_SEM_CLASSIFICACAO,
@@ -21,7 +24,9 @@ import {
 export default function CicloDetalhe() {
   const router = useRouter();
   const { tipo } = useLocalSearchParams<{ tipo?: string }>();
-  const { resumo, carregando, erro } = useResumoCiclo();
+  const { resumo, carregando, erro, recarregar } = useResumoCiclo();
+  const quickLog = useQuickLog();
+  const [editando, setEditando] = useState<{ registro: RegistroMenstruacao; ultima: boolean } | null>(null);
   const sobre = (tema: 'ciclo' | 'menstruacao') => router.push({ pathname: '/(app)/sobre-ciclo', params: { tema } });
   const ehAtual = tipo === 'atual';
 
@@ -42,7 +47,31 @@ export default function CicloDetalhe() {
             <PontosCiclo total={atual.dia} menstruacao={atual.menstruacao?.dias ?? 0} />
           </Cartao>
           {atual.menstruacao ? (
-            <BlocoMenstruacao m={atual.menstruacao} resumo={resumo} onInfo={() => sobre('menstruacao')} />
+            <BlocoMenstruacao
+              m={atual.menstruacao}
+              resumo={resumo}
+              onInfo={() => sobre('menstruacao')}
+              onEditar={() =>
+                setEditando({
+                  registro: { id: atual.menstruacao!.id, dataInicio: atual.menstruacao!.inicio, dataFim: atual.menstruacao!.fim },
+                  ultima: true,
+                })
+              }
+            />
+          ) : atual.registroId ? (
+            <Cartao>
+              <View style={styles.previsao}>
+                <View style={styles.icone}>
+                  <MaterialIcons name="water-drop" size={22} color={Colors.onPrimary} />
+                </View>
+                <Text style={[styles.previsaoTitulo, styles.flex1]}>Menstruação desde {diaMes(atual.inicio)}</Text>
+              </View>
+              <BotaoEditar
+                onPress={() =>
+                  setEditando({ registro: { id: atual.registroId!, dataInicio: atual.inicio, dataFim: null }, ultima: true })
+                }
+              />
+            </Cartao>
           ) : null}
           <Cartao>
             <View style={styles.previsao}>
@@ -81,7 +110,17 @@ export default function CicloDetalhe() {
           onInfo={() => sobre('ciclo')}
         />
         {anterior.menstruacao ? (
-          <BlocoMenstruacao m={anterior.menstruacao} resumo={resumo} onInfo={() => sobre('menstruacao')} />
+          <BlocoMenstruacao
+            m={anterior.menstruacao}
+            resumo={resumo}
+            onInfo={() => sobre('menstruacao')}
+            onEditar={() =>
+              setEditando({
+                registro: { id: anterior.menstruacao!.id, dataInicio: anterior.menstruacao!.inicio, dataFim: anterior.menstruacao!.fim },
+                ultima: false,
+              })
+            }
+          />
         ) : null}
         {!resumo.classifica ? <Text style={estilosCiclo.nota}>{NOTA_SEM_CLASSIFICACAO}</Text> : null}
       </>
@@ -98,7 +137,27 @@ export default function CicloDetalhe() {
           {erro ? <Vazio texto="Não foi possível carregar este ciclo agora. Tente de novo em instantes." /> : conteudo()}
         </ScrollView>
       )}
+      <EditarMenstruacaoSheet
+        visible={!!editando}
+        registro={editando?.registro ?? null}
+        ultima={editando?.ultima}
+        onClose={() => setEditando(null)}
+        onSaved={async () => {
+          setEditando(null);
+          recarregar();
+          await quickLog.notifySaved();
+        }}
+      />
     </View>
+  );
+}
+
+function BotaoEditar({ onPress }: { onPress: () => void }) {
+  return (
+    <TouchableOpacity style={styles.editar} onPress={onPress} activeOpacity={0.8} accessibilityRole="button">
+      <MaterialIcons name="edit-calendar" size={18} color={Colors.primary.dark} />
+      <Text style={styles.editarTexto}>Editar datas</Text>
+    </TouchableOpacity>
   );
 }
 
@@ -106,10 +165,12 @@ function BlocoMenstruacao({
   m,
   resumo,
   onInfo,
+  onEditar,
 }: {
   m: MenstruacaoResumo;
   resumo: NonNullable<ReturnType<typeof useResumoCiclo>['resumo']>;
   onInfo: () => void;
+  onEditar: () => void;
 }) {
   return (
     <>
@@ -130,6 +191,7 @@ function BlocoMenstruacao({
             Você menstruou de {periodo(m.inicio, m.fim).replace(' – ', ' a ')}
           </Text>
         </View>
+        <BotaoEditar onPress={onEditar} />
       </Cartao>
     </>
   );
@@ -149,4 +211,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   previsaoTitulo: { fontSize: 15, fontWeight: '800', color: Colors.text },
+  editar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    marginTop: 14,
+    paddingVertical: 10,
+    borderRadius: 999,
+    backgroundColor: Colors.primary.light,
+  },
+  editarTexto: { color: Colors.primary.dark, fontWeight: '800', fontSize: 14 },
 });

@@ -12,8 +12,8 @@ const perfilBase = {
 
 // Dois ciclos: 08/11 (fechado, 13 dias, sangrou ate 12/11) e 21/11 (atual)
 const historico = [
-  { dataInicio: d('2026-11-21'), dataFim: null, duracaoDias: null, duracaoSangramento: 5, fimEstimado: false },
-  { dataInicio: d('2026-11-08'), dataFim: d('2026-11-12'), duracaoDias: 13, duracaoSangramento: 5, fimEstimado: false },
+  { id: 'atual', dataInicio: d('2026-11-21'), dataFim: null, duracaoDias: null, duracaoSangramento: 5, fimEstimado: false },
+  { id: 'anterior', dataInicio: d('2026-11-08'), dataFim: d('2026-11-12'), duracaoDias: 13, duracaoSangramento: 5, fimEstimado: false },
 ];
 
 describe('classificacao (FIGO 2018)', () => {
@@ -33,14 +33,15 @@ describe('calcularResumoCiclo', () => {
   it('ciclo atual, ciclo anterior e ultima menstruacao', () => {
     const r = calcularResumoCiclo(perfilBase, historico, d('2026-12-04'));
     expect(r.classifica).toBe(true);
-    expect(r.cicloAtual).toMatchObject({ inicio: '2026-11-21', dia: 14, inicioEstimado: false, menstruacao: null });
+    expect(r.cicloAtual).toMatchObject({ inicio: '2026-11-21', dia: 14, registroId: 'atual', inicioEstimado: false, menstruacao: null });
     expect(r.cicloAtual?.proximaMenstruacao.prevista).toBe('2026-12-19');
     expect(r.cicloAnterior).toEqual({
+      registroId: 'anterior',
       inicio: '2026-11-08',
       fim: '2026-11-20',
       dias: 13,
       classificacao: 'CURTO',
-      menstruacao: { inicio: '2026-11-08', fim: '2026-11-12', dias: 5, estimada: false, classificacao: 'DENTRO' },
+      menstruacao: { id: 'anterior', inicio: '2026-11-08', fim: '2026-11-12', dias: 5, estimada: false, classificacao: 'DENTRO' },
     });
     // A menstruacao atual nao tem fim: a ultima terminada e a do ciclo anterior
     expect(r.ultimaMenstruacao?.inicio).toBe('2026-11-08');

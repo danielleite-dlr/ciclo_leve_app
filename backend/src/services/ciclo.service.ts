@@ -1,6 +1,9 @@
 import { prisma } from '../config/database';
 import { PerfilCiclo } from '@prisma/client';
 import { grupoDoMetodo } from '../constants/conteudo-diario';
+import { MenstruacaoService } from './menstruacao.service';
+
+const DIA_MS = 24 * 60 * 60 * 1000;
 
 interface AtualizarCicloDTO {
   modoCiclo: string;
@@ -63,6 +66,21 @@ export class CicloService {
 
     // App antigo nao manda o campo: trata como data lembrada (comportamento de antes).
     const estimada = dados.dataUltimaMenstruacaoEstimada === true;
+
+    // Mudou a data da ultima menstruacao: corrige o registro dela no historico (uma fonte so).
+    // Sem isso a data errada continuava no historico e a certa entrava como mais uma menstruacao.
+    const novaData = new Date(dados.dataUltimaMenstruacao);
+    const atual = await prisma.perfilCiclo.findUnique({ where: { userId } });
+    if (atual && !estimada && novaData.getTime() !== atual.dataUltimaMenstruacao.getTime()) {
+      const ultima = await prisma.historicoMenstrual.findFirst({ where: { userId }, orderBy: { dataInicio: 'desc' } });
+      if (ultima && ultima.dataInicio.getTime() === atual.dataUltimaMenstruacao.getTime()) {
+        // O fim anda junto (mesma duracao); se cair no futuro, ela ainda esta menstruada
+        const delta = novaData.getTime() - ultima.dataInicio.getTime();
+        const fimMovido = ultima.dataFim ? new Date(ultima.dataFim.getTime() + delta) : null;
+        const dataFim = fimMovido && fimMovido.getTime() <= Date.now() + DIA_MS ? fimMovido : null;
+        await new MenstruacaoService().editar(userId, ultima.id, { dataInicio: novaData, dataFim }, { manterFimEstimado: true });
+      }
+    }
 
     // Upsert perfil
     const perfil = await prisma.perfilCiclo.upsert({

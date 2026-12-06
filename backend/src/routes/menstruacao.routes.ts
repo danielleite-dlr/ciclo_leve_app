@@ -26,6 +26,7 @@ router.get('/padroes', authMiddleware, controller.padroes.bind(controller));
 router.get('/resumo', authMiddleware, controller.resumo.bind(controller));
 router.post('/inicio', authMiddleware, controller.inicio.bind(controller));
 router.post('/fim', authMiddleware, controller.fim.bind(controller));
+router.patch('/:id', authMiddleware, controller.editar.bind(controller));
 router.delete('/:id', authMiddleware, controller.desfazer.bind(controller));
 
 export { router as menstruacaoRoutes };

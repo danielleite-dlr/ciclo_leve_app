@@ -26,6 +26,38 @@ export function parseData(valor: unknown, campo = 'data'): Date {
 }
 
 const diasEntre = (a: Date, b: Date) => Math.round((b.getTime() - a.getTime()) / DIA_MS);
+const somarDias = (d: Date, n: number) => new Date(d.getTime() + n * DIA_MS);
+const MIN_ENTRE_INICIOS = 10;
+const MAX_SANGRAMENTO = 15;
+const ddmm = (d: Date) => `${String(d.getUTCDate()).padStart(2, '0')}/${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+
+/**
+ * Confere as datas de uma menstruacao contra as outras ja registradas.
+ * Retorna a mensagem de erro para a usuaria, ou null se esta tudo certo.
+ */
+export function validarDatas(inicio: Date, fim: Date | null, outrosInicios: Date[]): string | null {
+  if (fim) {
+    if (fim.getTime() < inicio.getTime()) return 'O fim não pode ser antes do início.';
+    if (diasEntre(inicio, fim) + 1 > MAX_SANGRAMENTO) {
+      return 'Sangramento acima de 15 dias: confira as datas ou procure orientação médica.';
+    }
+  }
+  const mesmo = outrosInicios.find((o) => o.getTime() === inicio.getTime());
+  if (mesmo) return `Já existe uma menstruação começando em ${ddmm(mesmo)}.`;
+
+  const antes = outrosInicios.filter((o) => o.getTime() < inicio.getTime()).sort((a, b) => b.getTime() - a.getTime())[0];
+  const depois = outrosInicios.filter((o) => o.getTime() > inicio.getTime()).sort((a, b) => a.getTime() - b.getTime())[0];
+  if (antes && diasEntre(antes, inicio) < MIN_ENTRE_INICIOS) {
+    return `Fica a menos de ${MIN_ENTRE_INICIOS} dias da menstruação que começou em ${ddmm(antes)}. Se for a mesma, corrija aquela.`;
+  }
+  if (depois && diasEntre(inicio, depois) < MIN_ENTRE_INICIOS) {
+    return `Fica a menos de ${MIN_ENTRE_INICIOS} dias da menstruação que começou em ${ddmm(depois)}. Se for a mesma, corrija aquela.`;
+  }
+  if (depois && fim && fim.getTime() >= depois.getTime()) {
+    return `O fim precisa ser antes da menstruação seguinte, que começou em ${ddmm(depois)}.`;
+  }
+  return null;
+}
 const media = (valores: number[]) => Math.round(valores.reduce((s, v) => s + v, 0) / valores.length);
 
 export class MenstruacaoService {
@@ -42,7 +74,8 @@ export class MenstruacaoService {
     return { emAndamento, atual, historico };
   }
 
-  async registrarInicio(userId: string, data: Date) {
+  // fim: opcional, para registrar uma menstruacao anterior ja completa.
+  async registrarInicio(userId: string, data: Date, fim?: Date | null) {
     const perfil = await prisma.perfilCiclo.findUnique({ where: { userId } });
     if (!perfil) throw new MenstruacaoError('Complete os dados do seu ciclo antes de registrar a menstruação');
 
@@ -94,12 +127,22 @@ export class MenstruacaoService {
       });
     }
 
+    if (fim) {
+      const erro = validarDatas(data, fim, historico.map((h) => h.dataInicio));
+      if (erro) throw new MenstruacaoError(erro);
+    }
+    // Registro retroativo sem fim informado: assume a duracao media (fica marcada como estimada)
+    const fimFinal = fim ?? (proximo ? somarDias(data, perfil.duracaoSangramento - 1) : null);
+
     const registro = await prisma.historicoMenstrual.create({
       data: {
         userId,
         dataInicio: data,
         // Registro retroativo: o tamanho deste ciclo ja e conhecido
         ...(proximo ? { duracaoDias: diasEntre(data, proximo.dataInicio) } : {}),
+        ...(fimFinal
+          ? { dataFim: fimFinal, duracaoSangramento: diasEntre(data, fimFinal) + 1, fimEstimado: !fim }
+          : {}),
       },
     });
     const ciclo = await this.recalcularPerfil(userId);
@@ -120,6 +163,62 @@ export class MenstruacaoService {
     });
     const ciclo = await this.recalcularPerfil(userId);
     return { registro, ciclo };
+  }
+
+  /**
+   * Corrige inicio e/ou fim de uma menstruacao registrada.
+   * dataFim: undefined mantem o fim; null tira o fim (so a mais recente fica "em andamento";
+   * uma anterior sem fim informado assume a duracao media, marcada como estimada).
+   * manterFimEstimado: usado ao mover a data pelo perfil, que desloca o fim junto sem confirma-lo.
+   */
+  async editar(
+    userId: string,
+    id: string,
+    mudanca: { dataInicio?: Date; dataFim?: Date | null },
+    opcoes: { manterFimEstimado?: boolean } = {}
+  ) {
+    const item = await prisma.historicoMenstrual.findFirst({ where: { id, userId } });
+    if (!item) throw new MenstruacaoError('Registro não encontrado', 404);
+    const perfil = await prisma.perfilCiclo.findUnique({ where: { userId } });
+    const outros = await prisma.historicoMenstrual.findMany({ where: { userId, id: { not: id } }, select: { dataInicio: true } });
+
+    const inicio = mudanca.dataInicio ?? item.dataInicio;
+    let fim = mudanca.dataFim === undefined ? item.dataFim : mudanca.dataFim;
+    let fimEstimado = mudanca.dataFim === undefined || opcoes.manterFimEstimado ? item.fimEstimado : false;
+
+    const erro = validarDatas(inicio, fim, outros.map((o) => o.dataInicio));
+    if (erro) throw new MenstruacaoError(erro);
+
+    const temPosterior = outros.some((o) => o.dataInicio.getTime() > inicio.getTime());
+    if (!fim && temPosterior) {
+      fim = somarDias(inicio, (perfil?.duracaoSangramento ?? 5) - 1);
+      fimEstimado = true;
+    }
+
+    const registro = await prisma.historicoMenstrual.update({
+      where: { id },
+      data: {
+        dataInicio: inicio,
+        dataFim: fim,
+        duracaoSangramento: fim ? diasEntre(inicio, fim) + 1 : null,
+        fimEstimado: fim ? fimEstimado : false,
+      },
+    });
+    await this.recalcularCiclos(userId);
+    const ciclo = await this.recalcularPerfil(userId);
+    return { registro, ciclo };
+  }
+
+  // Tamanho de cada ciclo = distancia ate o proximo inicio (o mais recente fica em aberto).
+  private async recalcularCiclos(userId: string) {
+    const lista = await prisma.historicoMenstrual.findMany({ where: { userId }, orderBy: { dataInicio: 'asc' } });
+    for (let i = 0; i < lista.length; i++) {
+      const proximo = lista[i + 1];
+      const tamanho = proximo ? diasEntre(lista[i].dataInicio, proximo.dataInicio) : null;
+      if (lista[i].duracaoDias !== tamanho) {
+        await prisma.historicoMenstrual.update({ where: { id: lista[i].id }, data: { duracaoDias: tamanho } });
+      }
+    }
   }
 
   async desfazer(userId: string, id: string) {

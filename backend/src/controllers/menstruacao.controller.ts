@@ -56,7 +56,8 @@ export class MenstruacaoController {
   async inicio(req: AuthRequest, res: Response) {
     try {
       if (!req.user) return res.status(401).json({ error: 'Auth required' });
-      const { registro, ciclo } = await service.registrarInicio(req.user.id, parseData(req.body?.data));
+      const fim = req.body?.fim ? parseData(req.body.fim, 'fim') : null;
+      const { registro, ciclo } = await service.registrarInicio(req.user.id, parseData(req.body?.data), fim);
       res.status(201).json({ registro, ciclo, faseAtual: cicloService.calcularFaseAtual(ciclo) });
     } catch (error) {
       responderErro(res, error);
@@ -68,6 +69,21 @@ export class MenstruacaoController {
     try {
       if (!req.user) return res.status(401).json({ error: 'Auth required' });
       const { registro, ciclo } = await service.registrarFim(req.user.id, parseData(req.body?.data));
+      res.json({ registro, ciclo, faseAtual: cicloService.calcularFaseAtual(ciclo) });
+    } catch (error) {
+      responderErro(res, error);
+    }
+  }
+
+  // PATCH /menstruacao/:id { dataInicio?: AAAA-MM-DD, dataFim?: AAAA-MM-DD | null }
+  async editar(req: AuthRequest, res: Response) {
+    try {
+      if (!req.user) return res.status(401).json({ error: 'Auth required' });
+      const b = req.body ?? {};
+      const mudanca: { dataInicio?: Date; dataFim?: Date | null } = {};
+      if (b.dataInicio !== undefined) mudanca.dataInicio = parseData(b.dataInicio, 'dataInicio');
+      if (b.dataFim !== undefined) mudanca.dataFim = b.dataFim === null ? null : parseData(b.dataFim, 'dataFim');
+      const { registro, ciclo } = await service.editar(req.user.id, req.params.id, mudanca);
       res.json({ registro, ciclo, faseAtual: cicloService.calcularFaseAtual(ciclo) });
     } catch (error) {
       responderErro(res, error);

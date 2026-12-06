@@ -9,7 +9,7 @@ import api, { mensagemErro } from '@/services/api';
 import { Colors } from '@/constants/Colors';
 import { parseDateOnly } from '@/services/cycle';
 import { ScreenHeader } from '@/components/ScreenHeader';
-import { MenstruacaoSheet } from '@/components/MenstruacaoSheet';
+import { EditarMenstruacaoSheet, RegistroMenstruacao } from '@/components/EditarMenstruacaoSheet';
 import { useQuickLog } from '@/contexts/QuickLogContext';
 import { useAssinatura } from '@/contexts/AssinaturaContext';
 import { PremiumAviso } from '@/components/PremiumAviso';
@@ -34,7 +34,8 @@ export default function Historico() {
   const [ciclo, setCiclo] = useState<{ duracaoCiclo: number; duracaoSangramento: number } | null>(null);
   const [emAndamento, setEmAndamento] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [adicionando, setAdicionando] = useState(false);
+  // undefined = fechado; null = registrar anterior; registro = editar
+  const [editando, setEditando] = useState<RegistroMenstruacao | undefined>(undefined);
 
   const carregar = useCallback(async () => {
     try {
@@ -118,6 +119,7 @@ export default function Historico() {
           {/* Lista */}
           <View style={styles.listHeader}>
             <Text style={styles.sectionTitle}>Menstruações registradas</Text>
+            {itens.length > 0 ? <Text style={styles.listHint}>Toque numa menstruação para corrigir as datas.</Text> : null}
           </View>
           <View style={styles.card}>
             {itens.length === 0 ? (
@@ -129,7 +131,13 @@ export default function Historico() {
                 const fim = item.dataFim ? parseDateOnly(item.dataFim) : null;
                 const dias = fim ? differenceInCalendarDays(fim, inicio) + 1 : item.duracaoSangramento;
                 return (
-                  <View key={item.id} style={[styles.row, idx === lista.length - 1 && styles.rowLast]}>
+                  <TouchableOpacity
+                    key={item.id}
+                    style={[styles.row, idx === lista.length - 1 && styles.rowLast]}
+                    onPress={() => setEditando(item)}
+                    activeOpacity={0.7}
+                    accessibilityHint="Abre para corrigir o início e o fim"
+                  >
                     <View style={styles.dot} />
                     <View style={styles.flex1}>
                       <Text style={styles.rowTitle}>
@@ -145,7 +153,7 @@ export default function Historico() {
                     <TouchableOpacity onPress={() => apagar(item)} style={styles.trash} accessibilityLabel="Apagar registro">
                       <MaterialIcons name="delete-outline" size={22} color={Colors.textLight} />
                     </TouchableOpacity>
-                  </View>
+                  </TouchableOpacity>
                 );
               })
             )}
@@ -157,19 +165,20 @@ export default function Historico() {
             </Text>
           ) : null}
 
-          <TouchableOpacity style={styles.addBtn} onPress={() => setAdicionando(true)} activeOpacity={0.85}>
+          <TouchableOpacity style={styles.addBtn} onPress={() => setEditando(null)} activeOpacity={0.85}>
             <MaterialIcons name="add" size={20} color={Colors.primary.dark} />
             <Text style={styles.addText}>Registrar menstruação anterior</Text>
           </TouchableOpacity>
         </ScrollView>
       )}
 
-      <MenstruacaoSheet
-        visible={adicionando}
-        acao="inicio"
-        onClose={() => setAdicionando(false)}
+      <EditarMenstruacaoSheet
+        visible={editando !== undefined}
+        registro={editando ?? null}
+        ultima={!!editando && editando.id === itens[0]?.id}
+        onClose={() => setEditando(undefined)}
         onSaved={async () => {
-          setAdicionando(false);
+          setEditando(undefined);
           await carregar();
           await quickLog.notifySaved();
         }}
@@ -199,6 +208,7 @@ const styles = StyleSheet.create({
   statLabel: { fontSize: 12, color: Colors.textLight, marginTop: 6, fontWeight: '600' },
   statsHint: { fontSize: 13, color: Colors.textLight, lineHeight: 19, marginTop: 12, paddingHorizontal: 4 },
   listHeader: { marginTop: 24, marginBottom: 8, marginLeft: 8 },
+  listHint: { fontSize: 12, color: Colors.textLight, marginTop: 4 },
   sectionTitle: { fontSize: 12, fontWeight: '800', color: Colors.textLight, textTransform: 'uppercase', letterSpacing: 1 },
   card: { backgroundColor: Colors.surface, borderRadius: 20, overflow: 'hidden' },
   empty: { padding: 20, color: Colors.textLight, textAlign: 'center' },

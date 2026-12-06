@@ -11,6 +11,7 @@ import { useAssinatura } from '@/contexts/AssinaturaContext';
 import { FertilityGoal, getFertilityGoal } from '@/components/FertilityHero';
 import { QuickActions } from '@/components/QuickActions';
 import { MenstruacaoAcao, MenstruacaoSheet } from '@/components/MenstruacaoSheet';
+import { EditarMenstruacaoSheet, RegistroMenstruacao } from '@/components/EditarMenstruacaoSheet';
 import { ConsentimentoSheet, RelacaoSheet, TesteSheet } from '@/components/FertilidadeSheets';
 import { feedbackRelacao, feedbackTeste } from '@/services/fertilidadeFeedback';
 
@@ -25,6 +26,8 @@ type Status = {
   ciclo: Ciclo | null;
   consentimento: boolean;
   menstruacaoEmAndamento: boolean;
+  /** menstruacao mais recente registrada (para "Corrigir datas" no menu do +) */
+  ultimaMenstruacao: RegistroMenstruacao;
   sintomasFeitos: boolean;
   relacaoFeita: boolean;
   testeFeito: boolean;
@@ -49,6 +52,7 @@ const STATUS_INICIAL: Status = {
   ciclo: null,
   consentimento: false,
   menstruacaoEmAndamento: false,
+  ultimaMenstruacao: null,
   sintomasFeitos: false,
   relacaoFeita: false,
   testeFeito: false,
@@ -58,7 +62,7 @@ const STATUS_INICIAL: Status = {
 // iOS: abrir um Modal/Alert enquanto outro Modal ainda fecha pode falhar; espera a animacao.
 const depoisDeFechar = (fn: () => void) => setTimeout(fn, 450);
 
-type Sheet = 'menu' | 'menstruacao' | 'consentimento' | 'relacao' | 'teste' | null;
+type Sheet = 'menu' | 'menstruacao' | 'editarMenstruacao' | 'consentimento' | 'relacao' | 'teste' | null;
 
 export function QuickLogProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -86,6 +90,13 @@ export function QuickLogProvider({ children }: { children: ReactNode }) {
         ciclo,
         consentimento: !!perfil.data?.user?.consentimentoSaudeSexual,
         menstruacaoEmAndamento: !!menstruacao?.data?.emAndamento,
+        ultimaMenstruacao: menstruacao?.data?.atual
+          ? {
+              id: menstruacao.data.atual.id,
+              dataInicio: menstruacao.data.atual.dataInicio,
+              dataFim: menstruacao.data.atual.dataFim ?? null,
+            }
+          : null,
         sintomasFeitos: !!regHoje,
         sintomasHoje: regHoje
           ? {
@@ -179,6 +190,18 @@ export function QuickLogProvider({ children }: { children: ReactNode }) {
             onTeste={() => start('teste')}
             surface="sheet"
           />
+          {status.ultimaMenstruacao ? (
+            <TouchableOpacity
+              onPress={() => {
+                setSheet(null);
+                depoisDeFechar(() => setSheet('editarMenstruacao'));
+              }}
+              style={styles.corrigir}
+              accessibilityRole="button"
+            >
+              <Text style={styles.corrigirText}>Corrigir datas da última menstruação</Text>
+            </TouchableOpacity>
+          ) : null}
           <TouchableOpacity onPress={() => setSheet(null)} style={styles.close}>
             <Text style={styles.closeText}>Fechar</Text>
           </TouchableOpacity>
@@ -211,6 +234,18 @@ export function QuickLogProvider({ children }: { children: ReactNode }) {
                 : undefined
             )
           );
+        }}
+      />
+
+      <EditarMenstruacaoSheet
+        visible={sheet === 'editarMenstruacao'}
+        registro={status.ultimaMenstruacao}
+        ultima
+        onClose={() => setSheet(null)}
+        onSaved={async () => {
+          setSheet(null);
+          await salvo();
+          depoisDeFechar(() => Alert.alert('Datas corrigidas', 'Suas previsões e o calendário foram atualizados.'));
         }}
       />
 
@@ -258,6 +293,8 @@ export function useQuickLog() {
 
 const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(17,24,19,0.35)' },
+  corrigir: { alignItems: 'center', paddingVertical: 10, marginTop: 4 },
+  corrigirText: { color: Colors.primary.dark, fontWeight: '800', fontSize: 14, textDecorationLine: 'underline' },
   sheet: {
     backgroundColor: Colors.surface,
     borderTopLeftRadius: 28,

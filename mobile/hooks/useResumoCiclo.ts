@@ -10,6 +10,10 @@ export function useResumoCiclo() {
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState(false);
 
+  const [versao, setVersao] = useState(0);
+  /** Recarrega depois de editar uma menstruacao */
+  const recarregar = useCallback(() => setVersao((v) => v + 1), []);
+
   useFocusEffect(
     useCallback(() => {
       let ativo = true;
@@ -25,8 +29,8 @@ export function useResumoCiclo() {
       return () => {
         ativo = false;
       };
-    }, [])
+    }, [versao])
   );
 
-  return { resumo, carregando, erro };
+  return { resumo, carregando, erro, recarregar };
 }

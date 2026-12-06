@@ -100,7 +100,8 @@ model RegistroDiario {
   temperaturaBasal Decimal? @map("temperatura_basal") @db.Decimal(4, 2)
   
   notas            String?  @db.Text
-  humorTags        Json?    @map("humor_tags")
+  // Sintomas extras marcados no dia (chaves de SINTOMAS_EXTRAS). Coluna antiga humor_tags, que nunca foi usada.
+  sintomasTags     Json?    @map("humor_tags")
   
   diaCiclo         Int?     @map("dia_ciclo") @db.SmallInt
   faseCiclo        String?  @map("fase_ciclo") @db.VarChar(20)

@@ -20,6 +20,7 @@ export default function Relatorio() {
   const [meses, setMeses] = useState(6);
   const [incluirIntimos, setIncluirIntimos] = useState(false);
   const [podeIntimos, setPodeIntimos] = useState(false);
+  const [incluirNotas, setIncluirNotas] = useState(false);
   const [gerando, setGerando] = useState(false);
   const liberado = useAssinatura().temModulo('RELATORIO');
 
@@ -35,7 +36,7 @@ export default function Relatorio() {
   const gerar = async () => {
     setGerando(true);
     try {
-      const html = await gerarHtmlRelatorio({ meses, incluirIntimos: podeIntimos && incluirIntimos });
+      const html = await gerarHtmlRelatorio({ meses, incluirIntimos: podeIntimos && incluirIntimos, incluirNotas });
       const { uri } = await Print.printToFileAsync({ html });
       if (await Sharing.isAvailableAsync()) {
         await semBloqueio(() => Sharing.shareAsync(uri, { mimeType: 'application/pdf', dialogTitle: 'Relatório do ciclo', UTI: 'com.adobe.pdf' }));
@@ -73,6 +74,19 @@ export default function Relatorio() {
               <Text style={[styles.choiceText, meses === m && styles.choiceTextActive]}>{m} meses</Text>
             </TouchableOpacity>
           ))}
+        </View>
+
+        <View style={styles.card}>
+          <View style={styles.flex1}>
+            <Text style={styles.rowLabel}>Incluir anotações do dia</Text>
+            <Text style={styles.rowSub}>O que você escreveu no registro diário</Text>
+          </View>
+          <Switch
+            value={incluirNotas}
+            onValueChange={setIncluirNotas}
+            trackColor={{ false: '#D1D5DB', true: Colors.primary.DEFAULT }}
+            thumbColor="#FFFFFF"
+          />
         </View>
 
         {podeIntimos ? (

@@ -19,6 +19,7 @@ import { useAssinatura } from '@/contexts/AssinaturaContext';
 import { PremiumAviso } from '@/components/PremiumAviso';
 import { ParaLer } from '@/components/conteudo/ParaLer';
 import { AtalhosCiclo } from '@/components/ciclo/AtalhosCiclo';
+import { AVISO_MEDICO_CURTO } from '@/constants/avisos';
 import { DicaAberta, FacaHojeSheet } from '@/components/FacaHojeSheet';
 import { DetalheDica, detalheValido } from '@/constants/facaHoje';
 import { sincronizarSaude } from '@/services/saude';
@@ -490,6 +491,8 @@ export default function Home() {
 
         <ParaLer />
 
+        <Text style={styles.avisoMedico}>{AVISO_MEDICO_CURTO}</Text>
+
         <View style={{ height: 32 }} />
       </ScrollView>
 
@@ -499,6 +502,7 @@ export default function Home() {
 }
 
 const styles = StyleSheet.create({
+  avisoMedico: { marginTop: 8, textAlign: 'center', fontSize: 12, lineHeight: 17, color: Colors.textLight, paddingHorizontal: 12 },
   screen: {
     flex: 1,
     backgroundColor: BG_LIGHT,

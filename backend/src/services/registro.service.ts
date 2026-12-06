@@ -1,6 +1,24 @@
 import { prisma } from '../config/database';
 import { faseNaData, listarInicios } from './padroes.service';
 
+// Sintomas extras do registro diario (marcar com um toque). As mesmas chaves estao no app.
+export const SINTOMAS_EXTRAS = ['colica', 'dorCabeca', 'dorMamas', 'acne', 'enjoo', 'cansaco', 'libidoAlta', 'libidoBaixa'] as const;
+export const MAX_NOTAS = 500;
+
+/** Lista so com sintomas conhecidos, sem repetir; undefined se nao veio. */
+export function limparSintomas(valor: unknown): string[] | undefined {
+  if (!Array.isArray(valor)) return undefined;
+  return [...new Set(valor.filter((v): v is string => (SINTOMAS_EXTRAS as readonly string[]).includes(v)))];
+}
+
+/** Texto aparado e limitado; '' vira null (apagou a anotacao); undefined se nao veio. */
+export function limparNotas(valor: unknown): string | null | undefined {
+  if (valor === undefined) return undefined;
+  if (valor === null) return null;
+  const texto = String(valor).trim().slice(0, MAX_NOTAS);
+  return texto || null;
+}
+
 interface CriarRegistroDTO {
   dataRegistro?: string | Date;
   inchaco?: number;
@@ -9,8 +27,8 @@ interface CriarRegistroDTO {
   qualidadeSono?: number;
   pesoKg?: number;
   temperaturaBasal?: number;
-  notas?: string;
-  humorTags?: string[];
+  notas?: string | null;
+  sintomas?: string[];
 }
 
 export class RegistroService {
@@ -19,6 +37,9 @@ export class RegistroService {
     
     // Normalize date to start of day to avoid time issues
     dataRegistro.setHours(0, 0, 0, 0);
+
+    const sintomas = limparSintomas(dados.sintomas);
+    const notas = limparNotas(dados.notas);
 
     // Peso fora da faixa e ignorado (o mesmo limite do Perfil).
     const pesoNum = dados.pesoKg === null || dados.pesoKg === undefined ? NaN : Number(dados.pesoKg);
@@ -46,8 +67,8 @@ export class RegistroService {
         qualidadeSono: dados.qualidadeSono,
         pesoKg,
         temperaturaBasal: dados.temperaturaBasal,
-        notas: dados.notas,
-        humorTags: dados.humorTags ? JSON.stringify(dados.humorTags) : undefined,
+        notas,
+        sintomasTags: sintomas,
         diaCiclo: faseAtual?.diaCiclo,
         faseCiclo: faseAtual?.fase
       },
@@ -60,8 +81,8 @@ export class RegistroService {
         qualidadeSono: dados.qualidadeSono,
         pesoKg,
         temperaturaBasal: dados.temperaturaBasal,
-        notas: dados.notas,
-        humorTags: dados.humorTags ? JSON.stringify(dados.humorTags) : undefined,
+        notas,
+        sintomasTags: sintomas,
         diaCiclo: faseAtual?.diaCiclo,
         faseCiclo: faseAtual?.fase
       }

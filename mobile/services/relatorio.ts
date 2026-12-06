@@ -2,6 +2,7 @@ import { differenceInCalendarDays, format, subMonths } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import api from '@/services/api';
 import { parseDateOnly } from '@/services/cycle';
+import { SINTOMAS_EXTRAS } from '@/constants/sintomas';
 
 // Monta o HTML do relatorio para consulta medica (vira PDF com expo-print).
 
@@ -21,7 +22,15 @@ const esc = (s: unknown) =>
 const dia = (iso: string) => format(parseDateOnly(iso), 'dd/MM/yyyy');
 const media = (v: number[]) => (v.length ? (v.reduce((a, b) => a + b, 0) / v.length).toFixed(1) : '—');
 
-export async function gerarHtmlRelatorio({ meses, incluirIntimos }: { meses: number; incluirIntimos: boolean }) {
+export async function gerarHtmlRelatorio({
+  meses,
+  incluirIntimos,
+  incluirNotas = false,
+}: {
+  meses: number;
+  incluirIntimos: boolean;
+  incluirNotas?: boolean;
+}) {
   const hoje = new Date();
   const desde = subMonths(hoje, meses);
   const deStr = format(desde, 'yyyy-MM-dd');
@@ -65,6 +74,25 @@ export async function gerarHtmlRelatorio({ meses, incluirIntimos }: { meses: num
         .map(([nome, k]) => `<tr><td>${nome}</td><td>${media(sintoma(k))}</td><td>${freq(k)}</td></tr>`)
         .join('')
     : '<tr><td colspan="3" class="vazio">Nenhum registro diário no período.</td></tr>';
+
+  // Outros sintomas: em quantos dias cada um foi marcado
+  const tags = (r: any): string[] => (Array.isArray(r.sintomasTags) ? r.sintomasTags : []);
+  const extras = SINTOMAS_EXTRAS.map((x) => ({ nome: x.label, dias: regs.filter((r) => tags(r).includes(x.key)).length })).filter(
+    (x) => x.dias > 0
+  );
+  const secaoExtras = extras.length
+    ? `<h2>Outros sintomas</h2>
+       <table><tr><th>Sintoma</th><th>Dias em que foi marcado</th></tr>
+       ${extras.map((x) => `<tr><td>${esc(x.nome)}</td><td>${x.dias}</td></tr>`).join('')}</table>`
+    : '';
+
+  // Anotacoes do dia: so se ela escolheu incluir (podem ter assuntos pessoais)
+  const comNotas = incluirNotas ? regs.filter((r) => typeof r.notas === 'string' && r.notas.trim()) : [];
+  const secaoNotas = comNotas.length
+    ? `<h2>Anotações</h2>
+       <table><tr><th>Data</th><th>Anotação</th></tr>
+       ${comNotas.map((r) => `<tr><td>${dia(r.dataRegistro)}</td><td>${esc(r.notas)}</td></tr>`).join('')}</table>`
+    : '';
 
   const pesos = regs.filter((r) => r.pesoKg != null).map((r) => ({ d: r.dataRegistro, p: Number(r.pesoKg) }));
 
@@ -122,6 +150,10 @@ export async function gerarHtmlRelatorio({ meses, incluirIntimos }: { meses: num
 
   <h2>Sintomas (${regs.length} registros diários)</h2>
   <table><tr><th>Sintoma</th><th>Média (0 a 3)</th><th>Dias moderado/intenso</th></tr>${tabelaSintomas}</table>
+
+  ${secaoExtras}
+
+  ${secaoNotas}
 
   ${pesos.length ? `<h2>Peso</h2><p>Primeiro registro: ${pesos[pesos.length - 1].p} kg (${dia(pesos[pesos.length - 1].d)}) · Último: ${pesos[0].p} kg (${dia(pesos[0].d)})</p>` : ''}
 

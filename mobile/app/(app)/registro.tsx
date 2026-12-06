@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
@@ -11,7 +11,7 @@ import { enviarSintomasSaude } from '@/services/saude';
 import { Colors } from '@/constants/Colors';
 import { parseDateOnly } from '@/services/cycle';
 import { useDiaAtual } from '@/hooks/useDiaAtual';
-import { MAX_NOTAS, SINTOMAS, SINTOMAS_EXTRAS, SintomaExtraKey, SintomaKey } from '@/constants/sintomas';
+import { SINTOMAS, SINTOMAS_EXTRAS, SintomaExtraKey, SintomaKey } from '@/constants/sintomas';
 import { Roda, faixa } from '@/components/onboarding/ui';
 
 type SymptomKey = SintomaKey;
@@ -115,9 +115,8 @@ export default function Registro() {
   const [pesoQuilos, setPesoQuilos] = useState(0);
   const [pesoDecimal, setPesoDecimal] = useState(0);
   const [pesoMexido, setPesoMexido] = useState(false);
-  // Outros sintomas (marcar com um toque) e anotacao livre do dia
+  // Outros sintomas (marcar com um toque)
   const [extras, setExtras] = useState<SintomaExtraKey[]>([]);
-  const [notas, setNotas] = useState('');
   const alternarExtra = (k: SintomaExtraKey) =>
     setExtras((prev) => (prev.includes(k) ? prev.filter((x) => x !== k) : [...prev, k]));
 
@@ -140,7 +139,6 @@ export default function Registro() {
           qualidadeSono: Number(hoje?.qualidadeSono ?? 0),
         });
         setExtras(Array.isArray(hoje?.sintomasTags) ? hoje.sintomasTags : []);
-        setNotas(typeof hoje?.notas === 'string' ? hoje.notas : '');
         const pesoHoje = hoje?.pesoKg != null ? Number(hoje.pesoKg) : NaN;
         const ultimoPeso = res.data?.user?.pesoKg != null ? Number(res.data.user.pesoKg) : NaN;
         const temPesoHoje = Number.isFinite(pesoHoje) && pesoHoje > 0;
@@ -180,7 +178,6 @@ export default function Registro() {
         qualidadeSono: values.qualidadeSono,
         pesoKg,
         sintomas: extras,
-        notas: notas.trim(),
         // data do aparelho (evita cair no dia seguinte pelo fuso do servidor)
         dataRegistro: format(new Date(), 'yyyy-MM-dd'),
       });
@@ -268,28 +265,6 @@ export default function Registro() {
                 );
               })}
             </View>
-          </View>
-
-          <View style={styles.divider} />
-
-          {/* Anotacoes */}
-          <View style={styles.weightBlock}>
-            <Text style={styles.weightLabel}>
-              Anotações do dia <Text style={styles.weightOptional}>(opcional)</Text>
-            </Text>
-            <TextInput
-              style={styles.notas}
-              value={notas}
-              onChangeText={setNotas}
-              placeholder="Ex.: tomei remédio para cólica, dormi mal, consulta marcada…"
-              placeholderTextColor="#9CA3AF"
-              multiline
-              maxLength={MAX_NOTAS}
-              textAlignVertical="top"
-            />
-            <Text style={styles.contador}>
-              {notas.length}/{MAX_NOTAS}
-            </Text>
           </View>
 
           <View style={styles.divider} />
@@ -503,21 +478,6 @@ const styles = StyleSheet.create({
   },
   chipTextoAtivo: {
     color: Colors.onPrimary,
-  },
-  notas: {
-    minHeight: 96,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-    borderRadius: 16,
-    padding: 12,
-    fontSize: 15,
-    color: Colors.text,
-    backgroundColor: Colors.surface,
-  },
-  contador: {
-    alignSelf: 'flex-end',
-    fontSize: 11,
-    color: '#9CA3AF',
   },
   weightLabel: {
     fontSize: 16,

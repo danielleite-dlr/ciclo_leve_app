@@ -22,15 +22,7 @@ const esc = (s: unknown) =>
 const dia = (iso: string) => format(parseDateOnly(iso), 'dd/MM/yyyy');
 const media = (v: number[]) => (v.length ? (v.reduce((a, b) => a + b, 0) / v.length).toFixed(1) : '—');
 
-export async function gerarHtmlRelatorio({
-  meses,
-  incluirIntimos,
-  incluirNotas = false,
-}: {
-  meses: number;
-  incluirIntimos: boolean;
-  incluirNotas?: boolean;
-}) {
+export async function gerarHtmlRelatorio({ meses, incluirIntimos }: { meses: number; incluirIntimos: boolean }) {
   const hoje = new Date();
   const desde = subMonths(hoje, meses);
   const deStr = format(desde, 'yyyy-MM-dd');
@@ -84,14 +76,6 @@ export async function gerarHtmlRelatorio({
     ? `<h2>Outros sintomas</h2>
        <table><tr><th>Sintoma</th><th>Dias em que foi marcado</th></tr>
        ${extras.map((x) => `<tr><td>${esc(x.nome)}</td><td>${x.dias}</td></tr>`).join('')}</table>`
-    : '';
-
-  // Anotacoes do dia: so se ela escolheu incluir (podem ter assuntos pessoais)
-  const comNotas = incluirNotas ? regs.filter((r) => typeof r.notas === 'string' && r.notas.trim()) : [];
-  const secaoNotas = comNotas.length
-    ? `<h2>Anotações</h2>
-       <table><tr><th>Data</th><th>Anotação</th></tr>
-       ${comNotas.map((r) => `<tr><td>${dia(r.dataRegistro)}</td><td>${esc(r.notas)}</td></tr>`).join('')}</table>`
     : '';
 
   const pesos = regs.filter((r) => r.pesoKg != null).map((r) => ({ d: r.dataRegistro, p: Number(r.pesoKg) }));
@@ -152,8 +136,6 @@ export async function gerarHtmlRelatorio({
   <table><tr><th>Sintoma</th><th>Média (0 a 3)</th><th>Dias moderado/intenso</th></tr>${tabelaSintomas}</table>
 
   ${secaoExtras}
-
-  ${secaoNotas}
 
   ${pesos.length ? `<h2>Peso</h2><p>Primeiro registro: ${pesos[pesos.length - 1].p} kg (${dia(pesos[pesos.length - 1].d)}) · Último: ${pesos[0].p} kg (${dia(pesos[0].d)})</p>` : ''}
 

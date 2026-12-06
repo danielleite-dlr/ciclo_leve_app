@@ -70,5 +70,3 @@ export const SINTOMAS_EXTRAS: { key: SintomaExtraKey; label: string; icone: keyo
   { key: 'libidoAlta', label: 'Libido alta', icone: 'trending-up' },
   { key: 'libidoBaixa', label: 'Libido baixa', icone: 'trending-down' },
 ];
-
-export const MAX_NOTAS = 500;

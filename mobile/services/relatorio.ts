@@ -2,6 +2,7 @@ import { differenceInCalendarDays, format, subMonths } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import api from '@/services/api';
 import { parseDateOnly } from '@/services/cycle';
+import { SINTOMAS_EXTRAS } from '@/constants/sintomas';
 
 // Monta o HTML do relatorio para consulta medica (vira PDF com expo-print).
 
@@ -66,6 +67,17 @@ export async function gerarHtmlRelatorio({ meses, incluirIntimos }: { meses: num
         .join('')
     : '<tr><td colspan="3" class="vazio">Nenhum registro diário no período.</td></tr>';
 
+  // Outros sintomas: em quantos dias cada um foi marcado
+  const tags = (r: any): string[] => (Array.isArray(r.sintomasTags) ? r.sintomasTags : []);
+  const extras = SINTOMAS_EXTRAS.map((x) => ({ nome: x.label, dias: regs.filter((r) => tags(r).includes(x.key)).length })).filter(
+    (x) => x.dias > 0
+  );
+  const secaoExtras = extras.length
+    ? `<h2>Outros sintomas</h2>
+       <table><tr><th>Sintoma</th><th>Dias em que foi marcado</th></tr>
+       ${extras.map((x) => `<tr><td>${esc(x.nome)}</td><td>${x.dias}</td></tr>`).join('')}</table>`
+    : '';
+
   const pesos = regs.filter((r) => r.pesoKg != null).map((r) => ({ d: r.dataRegistro, p: Number(r.pesoKg) }));
 
   const secaoIntimos = incluirIntimos
@@ -122,6 +134,8 @@ export async function gerarHtmlRelatorio({ meses, incluirIntimos }: { meses: num
 
   <h2>Sintomas (${regs.length} registros diários)</h2>
   <table><tr><th>Sintoma</th><th>Média (0 a 3)</th><th>Dias moderado/intenso</th></tr>${tabelaSintomas}</table>
+
+  ${secaoExtras}
 
   ${pesos.length ? `<h2>Peso</h2><p>Primeiro registro: ${pesos[pesos.length - 1].p} kg (${dia(pesos[pesos.length - 1].d)}) · Último: ${pesos[0].p} kg (${dia(pesos[0].d)})</p>` : ''}
 

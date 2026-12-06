@@ -47,3 +47,26 @@ export const SINTOMAS: Sintoma[] = [
 
 export const nivelTexto = (key: SintomaKey, v: number) =>
   SINTOMAS.find((s) => s.key === key)?.niveis[Math.max(0, Math.min(3, Math.round(v)))] ?? String(v);
+
+// Outros sintomas: marcar com um toque, sem escala. As chaves sao as mesmas do backend
+// (backend/src/services/registro.service.ts, SINTOMAS_EXTRAS).
+export type SintomaExtraKey =
+  | 'colica'
+  | 'dorCabeca'
+  | 'dorMamas'
+  | 'acne'
+  | 'enjoo'
+  | 'cansaco'
+  | 'libidoAlta'
+  | 'libidoBaixa';
+
+export const SINTOMAS_EXTRAS: { key: SintomaExtraKey; label: string; icone: keyof typeof MaterialIcons.glyphMap }[] = [
+  { key: 'colica', label: 'Cólica', icone: 'flash-on' },
+  { key: 'dorCabeca', label: 'Dor de cabeça', icone: 'psychology' },
+  { key: 'dorMamas', label: 'Dor nas mamas', icone: 'favorite-border' },
+  { key: 'acne', label: 'Acne', icone: 'face' },
+  { key: 'enjoo', label: 'Enjoo', icone: 'sick' },
+  { key: 'cansaco', label: 'Cansaço', icone: 'battery-alert' },
+  { key: 'libidoAlta', label: 'Libido alta', icone: 'trending-up' },
+  { key: 'libidoBaixa', label: 'Libido baixa', icone: 'trending-down' },
+];

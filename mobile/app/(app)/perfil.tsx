@@ -8,6 +8,7 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Colors } from '@/constants/Colors';
 import { abrirLink, LINKS } from '@/constants/links';
+import { AVISO_MEDICO } from '@/constants/avisos';
 import { OBJETIVOS } from '@/constants/objetivos';
 import Constants from 'expo-constants';
 import { removeToken } from '@/services/storage';
@@ -340,6 +341,7 @@ export default function Perfil() {
           <Text style={styles.deleteText}>Excluir minha conta</Text>
         </TouchableOpacity>
 
+        <Text style={styles.avisoMedico}>{AVISO_MEDICO}</Text>
         <Text style={styles.version}>CicloLeve · versão {Constants.expoConfig?.version ?? '—'}</Text>
       </ScrollView>
 
@@ -431,6 +433,7 @@ const styles = StyleSheet.create({
   logoutText: { fontSize: 15, fontWeight: '800', color: Colors.primary.dark },
   deleteBtn: { marginTop: 12, paddingVertical: 10, alignItems: 'center' },
   deleteText: { fontSize: 13, fontWeight: '700', color: Colors.error },
+  avisoMedico: { marginTop: 16, textAlign: 'center', fontSize: 12, lineHeight: 17, color: Colors.textLight, paddingHorizontal: 8 },
   version: { marginTop: 8, textAlign: 'center', fontSize: 12, color: Colors.textLight },
   editHint: { flexDirection: 'row', alignItems: 'center' },
   editHintText: { fontSize: 13, fontWeight: '800', color: Colors.primary.DEFAULT },

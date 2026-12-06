@@ -11,7 +11,7 @@ import { enviarSintomasSaude } from '@/services/saude';
 import { Colors } from '@/constants/Colors';
 import { parseDateOnly } from '@/services/cycle';
 import { useDiaAtual } from '@/hooks/useDiaAtual';
-import { SINTOMAS, SintomaKey } from '@/constants/sintomas';
+import { SINTOMAS, SINTOMAS_EXTRAS, SintomaExtraKey, SintomaKey } from '@/constants/sintomas';
 import { Roda, faixa } from '@/components/onboarding/ui';
 
 type SymptomKey = SintomaKey;
@@ -115,6 +115,10 @@ export default function Registro() {
   const [pesoQuilos, setPesoQuilos] = useState(0);
   const [pesoDecimal, setPesoDecimal] = useState(0);
   const [pesoMexido, setPesoMexido] = useState(false);
+  // Outros sintomas (marcar com um toque)
+  const [extras, setExtras] = useState<SintomaExtraKey[]>([]);
+  const alternarExtra = (k: SintomaExtraKey) =>
+    setExtras((prev) => (prev.includes(k) ? prev.filter((x) => x !== k) : [...prev, k]));
 
   // A tela fica montada entre visitas (aba oculta): recarrega ao ganhar foco.
   // Se ja existe registro de hoje, preenche com ele (editar em vez de comecar do zero).
@@ -134,6 +138,7 @@ export default function Registro() {
           humorIrritacao: Number(hoje?.humorIrritacao ?? 0),
           qualidadeSono: Number(hoje?.qualidadeSono ?? 0),
         });
+        setExtras(Array.isArray(hoje?.sintomasTags) ? hoje.sintomasTags : []);
         const pesoHoje = hoje?.pesoKg != null ? Number(hoje.pesoKg) : NaN;
         const ultimoPeso = res.data?.user?.pesoKg != null ? Number(res.data.user.pesoKg) : NaN;
         const temPesoHoje = Number.isFinite(pesoHoje) && pesoHoje > 0;
@@ -172,6 +177,7 @@ export default function Registro() {
         humorIrritacao: values.humorIrritacao,
         qualidadeSono: values.qualidadeSono,
         pesoKg,
+        sintomas: extras,
         // data do aparelho (evita cair no dia seguinte pelo fuso do servidor)
         dataRegistro: format(new Date(), 'yyyy-MM-dd'),
       });
@@ -232,6 +238,34 @@ export default function Registro() {
               onChange={(v) => setValues((prev) => ({ ...prev, [s.key]: v }))}
             />
           ))}
+
+          <View style={styles.divider} />
+
+          {/* Outros sintomas */}
+          <View style={styles.weightBlock}>
+            <Text style={styles.weightLabel}>
+              Outros sintomas <Text style={styles.weightOptional}>(opcional)</Text>
+            </Text>
+            <Text style={styles.weightHint}>Toque no que você sentiu hoje.</Text>
+            <View style={styles.chips}>
+              {SINTOMAS_EXTRAS.map((x) => {
+                const ativo = extras.includes(x.key);
+                return (
+                  <TouchableOpacity
+                    key={x.key}
+                    style={[styles.chip, ativo && styles.chipAtivo]}
+                    onPress={() => alternarExtra(x.key)}
+                    activeOpacity={0.8}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: ativo }}
+                  >
+                    <MaterialIcons name={x.icone} size={16} color={ativo ? Colors.onPrimary : PRIMARY} />
+                    <Text style={[styles.chipTexto, ativo && styles.chipTextoAtivo]}>{x.label}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
 
           <View style={styles.divider} />
 
@@ -417,6 +451,33 @@ const styles = StyleSheet.create({
   },
   weightBlock: {
     gap: 10,
+  },
+  chips: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 999,
+    borderWidth: 1.5,
+    borderColor: PRIMARY,
+    backgroundColor: Colors.surface,
+  },
+  chipAtivo: {
+    backgroundColor: PRIMARY,
+  },
+  chipTexto: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: PRIMARY,
+  },
+  chipTextoAtivo: {
+    color: Colors.onPrimary,
   },
   weightLabel: {
     fontSize: 16,

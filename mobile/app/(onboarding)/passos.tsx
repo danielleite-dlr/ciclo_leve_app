@@ -11,6 +11,7 @@ import { getFertilityStatus, hasFertileWindow, parseDateOnly } from '@/services/
 import { salvarLembrete } from '@/services/lembrete';
 import { Colors } from '@/constants/Colors';
 import { abrirLink, LINKS } from '@/constants/links';
+import { AVISO_MEDICO } from '@/constants/avisos';
 import { alternarObjetivo, OBJETIVOS_ONBOARDING } from '@/constants/objetivos';
 import { modoCicloDe, respostasDe, useOnboardingStore } from '@/stores/onboardingStore';
 import { BotaoAvancar, Etapa, faixa, Opcao, Roda } from '@/components/onboarding/ui';
@@ -637,6 +638,10 @@ export default function Passos() {
                 .
               </Text>
             </TouchableOpacity>
+            <View style={styles.avisoMedico}>
+              <MaterialIcons name="info-outline" size={18} color={Colors.primary.dark} />
+              <Text style={styles.avisoMedicoTexto}>{AVISO_MEDICO}</Text>
+            </View>
 
             <TouchableOpacity onPress={() => router.replace('/(auth)/login')} style={{ alignSelf: 'center', marginTop: 8 }}>
               <Text style={styles.link}>Já tenho conta</Text>
@@ -673,6 +678,8 @@ const styles = StyleSheet.create({
   erro: { color: Colors.error, fontSize: 13, marginTop: -4, marginLeft: 4 },
   olho: { position: 'absolute', right: 14, top: 0, bottom: 0, justifyContent: 'center' },
   aceite: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 6 },
+  avisoMedico: { flexDirection: 'row', gap: 8, backgroundColor: Colors.primary.light, borderRadius: 14, padding: 12, marginTop: 4 },
+  avisoMedicoTexto: { flex: 1, fontSize: 12, lineHeight: 17, color: Colors.text },
   aceiteTexto: { flex: 1, fontSize: 14, color: Colors.text, lineHeight: 20 },
   aceiteLink: { color: Colors.primary.dark, fontWeight: '800', textDecorationLine: 'underline' },
   link: { color: Colors.primary.dark, fontWeight: '800', fontSize: 15 },

@@ -11,6 +11,8 @@ import { abrirLink, LINKS } from '@/constants/links';
 import { AVISO_MEDICO } from '@/constants/avisos';
 import { OBJETIVOS } from '@/constants/objetivos';
 import Constants from 'expo-constants';
+import * as Application from 'expo-application';
+import * as Updates from 'expo-updates';
 import { removeToken } from '@/services/storage';
 import { sairCompras } from '@/services/compras';
 import { formatarHora, LembretePref, lerLembrete, limparLembrete } from '@/services/lembrete';
@@ -342,7 +344,14 @@ export default function Perfil() {
         </TouchableOpacity>
 
         <Text style={styles.avisoMedico}>{AVISO_MEDICO}</Text>
-        <Text style={styles.version}>CicloLeve · versão {Constants.expoConfig?.version ?? '—'}</Text>
+        <Text style={styles.version}>
+          CicloLeve · versão {Application.nativeApplicationVersion ?? Constants.expoConfig?.version ?? '—'}
+          {Application.nativeBuildVersion ? ` (build ${Application.nativeBuildVersion})` : ''}
+          {/* Rodando um OTA (e nao o codigo que veio no build): mostra quando ele foi publicado */}
+          {!Updates.isEmbeddedLaunch && Updates.createdAt
+            ? ` · atualização ${format(Updates.createdAt, 'dd/MM HH:mm')}`
+            : ''}
+        </Text>
       </ScrollView>
 
       <ConsentimentoSheet

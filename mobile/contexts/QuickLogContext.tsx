@@ -14,6 +14,7 @@ import { MenstruacaoAcao, MenstruacaoSheet } from '@/components/MenstruacaoSheet
 import { EditarMenstruacaoSheet, RegistroMenstruacao } from '@/components/EditarMenstruacaoSheet';
 import { ConsentimentoSheet, RelacaoSheet, TesteSheet } from '@/components/FertilidadeSheets';
 import { feedbackRelacao, feedbackTeste } from '@/services/fertilidadeFeedback';
+import { atualizarLembrete } from '@/services/lembrete';
 
 // Registro rapido compartilhado: usado pela fileira de atalhos da home e pelo botao "+" do menu.
 // Guarda o status do dia, abre as janelas (menstruacao, consentimento, relacao, teste) e avisa
@@ -85,6 +86,9 @@ export function QuickLogProvider({ children }: { children: ReactNode }) {
       const lista: any[] = Array.isArray(regs?.data) ? regs.data : regs?.data?.data || [];
       const fert = fertilidade?.data?.data?.[0];
       const regHoje = lista[0]?.dataRegistro && isToday(parseDateOnly(lista[0].dataRegistro)) ? lista[0] : null;
+      // Lembrete de sintomas: se hoje ja tem registro, o de hoje nao toca (e a fila de dias e renovada)
+      // (se a lista de registros falhou, nao sabemos: so renova a fila sem mudar o status)
+      atualizarLembrete(regs ? !!regHoje : undefined);
       setStatus({
         goal: getFertilityGoal(ciclo),
         ciclo,

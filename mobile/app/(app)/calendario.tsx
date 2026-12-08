@@ -139,12 +139,18 @@ export default function Calendario() {
       setDiasRelacao(new Set());
       return;
     }
-    let active = true;
+    // A API recusa datas futuras (400): busca so ate hoje e nem pede meses que ainda nao chegaram
     const inicio = startOfMonth(currentDate);
+    const hojeStr = format(new Date(), 'yyyy-MM-dd');
+    const de = format(inicio, 'yyyy-MM-dd');
+    const fimMes = format(endOfMonth(inicio), 'yyyy-MM-dd');
+    if (de > hojeStr) {
+      setDiasRelacao(new Set());
+      return;
+    }
+    let active = true;
     api
-      .get('/fertilidade', {
-        params: { de: format(inicio, 'yyyy-MM-dd'), ate: format(endOfMonth(inicio), 'yyyy-MM-dd') },
-      })
+      .get('/fertilidade', { params: { de, ate: fimMes < hojeStr ? fimMes : hojeStr } })
       .then((res) => {
         if (!active) return;
         const lista: any[] = res.data?.data ?? [];
@@ -307,7 +313,7 @@ export default function Calendario() {
                       {naJanela(date) ? <View style={styles.janelaDot} /> : null}
                       {mostrarRelacao && diasRelacao.has(format(date, 'yyyy-MM-dd')) ? (
                         <View style={styles.relacaoMark} accessibilityLabel="Relação registrada">
-                          <MaterialIcons name="favorite" size={9} color={Colors.primary.DEFAULT} />
+                          <MaterialIcons name="favorite" size={13} color={Colors.primary.DEFAULT} />
                         </View>
                       ) : null}
                     </View>
@@ -383,7 +389,7 @@ function LegendItem({
                 : { backgroundColor: color },
         ]}
       >
-        {relacao ? <MaterialIcons name="favorite" size={14} color={Colors.primary.DEFAULT} /> : null}
+        {relacao ? <MaterialIcons name="favorite" size={18} color={Colors.primary.DEFAULT} /> : null}
         {textColor ? <Text style={{ color: textColor, fontSize: 9, fontWeight: '900' }}>12</Text> : null}
         {janela ? <View style={[styles.janelaDot, styles.janelaDotLegend]} /> : null}
       </View>
@@ -445,11 +451,11 @@ const styles = StyleSheet.create({
   // Coracao no canto do dia: relacao registrada (objetivo engravidar)
   relacaoMark: {
     position: 'absolute',
-    top: 2,
-    right: 4,
-    width: 15,
-    height: 15,
-    borderRadius: 8,
+    top: 0,
+    right: 1,
+    width: 19,
+    height: 19,
+    borderRadius: 10,
     backgroundColor: Colors.surface,
     alignItems: 'center',
     justifyContent: 'center',

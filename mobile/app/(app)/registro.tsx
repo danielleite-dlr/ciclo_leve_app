@@ -13,6 +13,7 @@ import { parseDateOnly } from '@/services/cycle';
 import { useDiaAtual } from '@/hooks/useDiaAtual';
 import { SINTOMAS, SINTOMAS_EXTRAS, SintomaExtraKey, SintomaKey } from '@/constants/sintomas';
 import { Roda, faixa } from '@/components/onboarding/ui';
+import { atualizarLembrete } from '@/services/lembrete';
 
 type SymptomKey = SintomaKey;
 
@@ -181,6 +182,8 @@ export default function Registro() {
         // data do aparelho (evita cair no dia seguinte pelo fuso do servidor)
         dataRegistro: format(new Date(), 'yyyy-MM-dd'),
       });
+      // Sintomas de hoje registrados: o lembrete de hoje nao precisa mais tocar
+      atualizarLembrete(true);
       // App Saude (se ativado). Falha aqui nao atrapalha o registro.
       enviarSintomasSaude(new Date(), values).catch(() => null);
 

@@ -313,7 +313,7 @@ export default function Calendario() {
                       {naJanela(date) ? <View style={styles.janelaDot} /> : null}
                       {mostrarRelacao && diasRelacao.has(format(date, 'yyyy-MM-dd')) ? (
                         <View style={styles.relacaoMark} accessibilityLabel="Relação registrada">
-                          <MaterialIcons name="favorite" size={9} color={Colors.primary.DEFAULT} />
+                          <MaterialIcons name="favorite" size={13} color={Colors.primary.DEFAULT} />
                         </View>
                       ) : null}
                     </View>
@@ -389,7 +389,7 @@ function LegendItem({
                 : { backgroundColor: color },
         ]}
       >
-        {relacao ? <MaterialIcons name="favorite" size={14} color={Colors.primary.DEFAULT} /> : null}
+        {relacao ? <MaterialIcons name="favorite" size={18} color={Colors.primary.DEFAULT} /> : null}
         {textColor ? <Text style={{ color: textColor, fontSize: 9, fontWeight: '900' }}>12</Text> : null}
         {janela ? <View style={[styles.janelaDot, styles.janelaDotLegend]} /> : null}
       </View>
@@ -451,11 +451,11 @@ const styles = StyleSheet.create({
   // Coracao no canto do dia: relacao registrada (objetivo engravidar)
   relacaoMark: {
     position: 'absolute',
-    top: 2,
-    right: 4,
-    width: 15,
-    height: 15,
-    borderRadius: 8,
+    top: 0,
+    right: 1,
+    width: 19,
+    height: 19,
+    borderRadius: 10,
     backgroundColor: Colors.surface,
     alignItems: 'center',
     justifyContent: 'center',

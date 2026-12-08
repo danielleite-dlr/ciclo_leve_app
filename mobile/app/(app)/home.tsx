@@ -335,6 +335,7 @@ export default function Home() {
           ultimaMenstruacao={quickLog.ciclo?.dataUltimaMenstruacao}
           sintomasFeitos={quickLog.sintomasFeitos}
           relacaoFeita={quickLog.relacaoFeita}
+          relacaoOntem={quickLog.relacaoOntem}
           testeFeito={quickLog.testeFeito}
           onMenstruacao={() => quickLog.start('menstruacao')}
           onSintomas={() => quickLog.start('sintomas')}

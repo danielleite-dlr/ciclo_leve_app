@@ -1,7 +1,7 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Modal, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { format, isToday } from 'date-fns';
+import { addDays, format, isToday } from 'date-fns';
 import api from '@/services/api';
 import { useDiaAtual } from '@/hooks/useDiaAtual';
 import { Colors } from '@/constants/Colors';
@@ -30,6 +30,8 @@ type Status = {
   ultimaMenstruacao: RegistroMenstruacao;
   sintomasFeitos: boolean;
   relacaoFeita: boolean;
+  /** relacao registrada para ontem (e nada hoje): o atalho mostra "feito ontem" */
+  relacaoOntem: boolean;
   testeFeito: boolean;
   /** sintomas registrados hoje (null se ainda nao registrou) */
   sintomasHoje: Sintomas | null;
@@ -55,6 +57,7 @@ const STATUS_INICIAL: Status = {
   ultimaMenstruacao: null,
   sintomasFeitos: false,
   relacaoFeita: false,
+  relacaoOntem: false,
   testeFeito: false,
   sintomasHoje: null,
 };
@@ -74,16 +77,20 @@ export function QuickLogProvider({ children }: { children: ReactNode }) {
 
   const refresh = useCallback(async () => {
     const hoje = format(new Date(), 'yyyy-MM-dd');
+    const ontem = format(addDays(new Date(), -1), 'yyyy-MM-dd');
     try {
       const [perfil, regs, menstruacao, fertilidade] = await Promise.all([
         api.get('/perfil', { params: { hoje } }),
         api.get('/registros', { params: { limit: 1 } }).catch(() => null),
         api.get('/menstruacao', { params: { hoje } }).catch(() => null),
-        api.get('/fertilidade', { params: { de: hoje, ate: hoje } }).catch(() => null),
+        api.get('/fertilidade', { params: { de: ontem, ate: hoje } }).catch(() => null),
       ]);
       const ciclo = perfil.data?.ciclo ?? null;
       const lista: any[] = Array.isArray(regs?.data) ? regs.data : regs?.data?.data || [];
-      const fert = fertilidade?.data?.data?.[0];
+      const fertLista: any[] = fertilidade?.data?.data ?? [];
+      const fertDia = (dia: string) => fertLista.find((f) => String(f.data).slice(0, 10) === dia);
+      const fert = fertDia(hoje);
+      const fertOntem = fertDia(ontem);
       const regHoje = lista[0]?.dataRegistro && isToday(parseDateOnly(lista[0].dataRegistro)) ? lista[0] : null;
       setStatus({
         goal: getFertilityGoal(ciclo),
@@ -107,6 +114,7 @@ export function QuickLogProvider({ children }: { children: ReactNode }) {
             }
           : null,
         relacaoFeita: !!fert?.relacao,
+        relacaoOntem: !fert?.relacao && !!fertOntem?.relacao,
         testeFeito: !!(fert?.testeOvulacao || fert?.testeGravidez),
       });
     } catch {
@@ -183,6 +191,7 @@ export function QuickLogProvider({ children }: { children: ReactNode }) {
             ultimaMenstruacao={status.ciclo?.dataUltimaMenstruacao}
             sintomasFeitos={status.sintomasFeitos}
             relacaoFeita={status.relacaoFeita}
+            relacaoOntem={status.relacaoOntem}
             testeFeito={status.testeFeito}
             onMenstruacao={() => start('menstruacao')}
             onSintomas={() => start('sintomas')}

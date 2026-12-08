@@ -32,6 +32,15 @@ model User {
   trialUsado    Boolean   @default(false) @map("trial_usado")
   // true enquanto o plano atual estiver no periodo de teste gratis
   planoEmTeste  Boolean   @default(false) @map("plano_em_teste")
+  // Premium cortesia dado pelo painel admin. Fica separado do plano da loja para o
+  // RevenueCat nao apagar. Ativo quando cortesia = true e (cortesiaAte nula ou no futuro).
+  cortesia       Boolean   @default(false)
+  cortesiaAte    DateTime? @map("cortesia_ate") @db.Timestamp
+  cortesiaMotivo String?   @map("cortesia_motivo") @db.VarChar(200)
+
+  // Bloqueio pelo painel admin: login e chamadas autenticadas sao recusados
+  bloqueadoEm    DateTime? @map("bloqueado_em") @db.Timestamp
+  bloqueioMotivo String?   @map("bloqueio_motivo") @db.VarChar(200)
   
   // LGPD
   consentimentoLgpd Boolean   @default(false) @map("consentimento_lgpd")
@@ -55,6 +64,7 @@ model User {
   notificacoes       NotificacoesPush[]
   pagamentos         Pagamentos[]
   eventosAnalytics   EventosAnalytics[]
+  acoesAdmin         AdminAcao[]
 
   @@map("users")
   @@index([email])
@@ -301,4 +311,21 @@ model TestadoraVisita {
   @@index([createdAt])
   @@index([visitante])
   @@map("testadoras_visitas")
+}
+
+// Auditoria do painel admin: quem fez o que em qual conta e quando
+model AdminAcao {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String?  @map("user_id") @db.Uuid
+  admin     String   @db.VarChar(100)
+  acao      String   @db.VarChar(40)
+  detalhes  Json?
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([createdAt])
+  @@map("admin_acoes")
 }

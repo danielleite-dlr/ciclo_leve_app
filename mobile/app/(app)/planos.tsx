@@ -175,6 +175,8 @@ export default function Planos() {
   // Ja e assinante: mostra o plano atual.
   if (status.premium) {
     const plano = status.planos.find((p) => p.id === status.plano);
+    // Premium so pela cortesia do painel (sem assinatura na loja): nada para cancelar
+    const soCortesia = !!status.cortesia && status.plano === 'FREE';
     return (
       <View style={styles.tela}>
         {topo}
@@ -184,12 +186,17 @@ export default function Planos() {
           </View>
           <Text style={styles.titulo}>Você é Premium</Text>
           <Text style={styles.subtitulo}>
-            Plano {plano?.nome.toLowerCase() ?? ''}
-            {status.expiraEm
-              ? status.emTeste
-                ? `. Teste grátis até ${fmtData(status.expiraEm)}.`
-                : `. Renova em ${fmtData(status.expiraEm)}.`
-              : '.'}
+            {soCortesia
+              ? status.cortesia?.ate
+                ? `Acesso cortesia até ${fmtData(status.cortesia.ate)}.`
+                : 'Acesso cortesia.'
+              : `Plano ${plano?.nome.toLowerCase() ?? ''}${
+                  status.expiraEm
+                    ? status.emTeste
+                      ? `. Teste grátis até ${fmtData(status.expiraEm)}.`
+                      : `. Renova em ${fmtData(status.expiraEm)}.`
+                    : '.'
+                }`}
           </Text>
           <View style={styles.beneficios}>
             {status.catalogoModulos.map((m) => (
@@ -199,9 +206,11 @@ export default function Planos() {
               </View>
             ))}
           </View>
-          <TouchableOpacity onPress={cancelar} style={styles.secundario}>
-            <Text style={styles.cancelarTexto}>{modo === 'simulada' ? 'Cancelar assinatura' : 'Gerenciar ou cancelar no Google Play'}</Text>
-          </TouchableOpacity>
+          {!soCortesia && (
+            <TouchableOpacity onPress={cancelar} style={styles.secundario}>
+              <Text style={styles.cancelarTexto}>{modo === 'simulada' ? 'Cancelar assinatura' : 'Gerenciar ou cancelar no Google Play'}</Text>
+            </TouchableOpacity>
+          )}
         </ScrollView>
       </View>
     );

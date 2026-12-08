@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import { AuthService } from '../services/auth.service';
+import { AuthService, ContaBloqueadaError } from '../services/auth.service';
 import { registerSchema, loginSchema, esqueciSenhaSchema, redefinirSenhaSchema } from '../schemas/user.schema';
 import { solicitarRecuperacao, redefinirSenha } from '../services/recuperar-senha.service';
 import { z } from 'zod';
@@ -37,6 +37,10 @@ export class AuthController {
           error: 'Dados inválidos',
           details: error.errors.map(e => ({ field: e.path.join('.'), message: e.message })),
         });
+        return;
+      }
+      if (error instanceof ContaBloqueadaError) {
+        res.status(403).json({ error: error.message, bloqueada: true });
         return;
       }
       // Resposta uniforme: nunca revela se o e-mail existe ou se a senha e que estava errada.

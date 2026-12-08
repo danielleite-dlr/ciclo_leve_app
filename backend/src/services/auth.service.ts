@@ -3,6 +3,13 @@ import { hashPassword, comparePassword } from '../utils/bcrypt';
 import { generateToken, generateRefreshToken } from '../utils/jwt';
 import { User } from '@prisma/client';
 import { avisarAtividade, avisarCadastro } from './alerta.service';
+import { MENSAGEM_BLOQUEIO } from './bloqueio-conta.service';
+
+export class ContaBloqueadaError extends Error {
+  constructor() {
+    super(MENSAGEM_BLOQUEIO);
+  }
+}
 
 export class AuthService {
   async register(data: any) {
@@ -51,6 +58,11 @@ export class AuthService {
 
     if (!isPasswordValid) {
       throw new Error('Credenciais inválidas');
+    }
+
+    // So avisa do bloqueio depois da senha certa: nao revela a terceiros que a conta existe
+    if (user.bloqueadoEm) {
+      throw new ContaBloqueadaError();
     }
 
     // Update last login

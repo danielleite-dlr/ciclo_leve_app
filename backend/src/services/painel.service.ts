@@ -41,17 +41,24 @@ function diaLocal(d: Date) {
   return new Intl.DateTimeFormat('en-CA', { timeZone: FUSO, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
 }
 
+/** Filtro do Prisma para cortesia ativa (mesma regra de cortesiaAtiva). */
+export const cortesiaAtivaWhere = (agora: Date) => ({
+  cortesia: true,
+  OR: [{ cortesiaAte: null }, { cortesiaAte: { gt: agora } }],
+});
+
 export type Metricas = Awaited<ReturnType<typeof calcularMetricas>>;
 
 export async function calcularMetricas(agora = new Date()) {
   const desde = (ms: number) => new Date(agora.getTime() - ms);
   const ativas = { deletedAt: null };
   const acessoDesde = (ms: number) => prisma.user.count({ where: { ...ativas, ultimoAcesso: { gte: desde(ms) } } });
+  const lojaAtiva = { plano: { not: 'FREE' }, OR: [{ planoExpiraEm: null }, { planoExpiraEm: { gt: agora } }] };
   const novasDesde = (ms: number) => prisma.user.count({ where: { ...ativas, createdAt: { gte: desde(ms) } } });
 
   const [
     total, agoraOnline, ultimaHora, ultimas24h, ultimos7d, ultimos30d,
-    novas24h, novas7d, novas30d, premium, emTeste, registros24h, cadastros,
+    novas24h, novas7d, novas30d, premium, emTeste, registros24h, cortesias, cadastros,
   ] = await Promise.all([
     prisma.user.count({ where: ativas }),
     acessoDesde(5 * MIN),
@@ -62,9 +69,10 @@ export async function calcularMetricas(agora = new Date()) {
     novasDesde(DIA),
     novasDesde(7 * DIA),
     novasDesde(30 * DIA),
-    prisma.user.count({ where: { ...ativas, plano: { not: 'FREE' }, OR: [{ planoExpiraEm: null }, { planoExpiraEm: { gt: agora } }] } }),
+    prisma.user.count({ where: { ...ativas, OR: [lojaAtiva, cortesiaAtivaWhere(agora)] } }),
     prisma.user.count({ where: { ...ativas, plano: { not: 'FREE' }, planoEmTeste: true, planoExpiraEm: { gt: agora } } }),
     prisma.registroDiario.count({ where: { createdAt: { gte: desde(DIA) } } }),
+    prisma.user.count({ where: { ...ativas, ...cortesiaAtivaWhere(agora) } }),
     prisma.user.findMany({ where: { ...ativas, createdAt: { gte: desde(14 * DIA) } }, select: { createdAt: true } }),
   ]);
   const testadoras = await calcularTestadoras(agora);
@@ -82,6 +90,7 @@ export async function calcularMetricas(agora = new Date()) {
     acessos: { agoraOnline, ultimaHora, ultimas24h, ultimos7d, ultimos30d },
     novas: { ultimas24h: novas24h, ultimos7d: novas7d, ultimos30d: novas30d },
     premium,
+    cortesias,
     emTeste,
     registros24h,
     cadastrosPorDia: [...porDia].map(([dia, qtd]) => ({ dia, qtd })),

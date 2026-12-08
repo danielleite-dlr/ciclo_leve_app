@@ -53,7 +53,12 @@ api.interceptors.response.use(
           await Promise.allSettled([sairCompras(), limparLembrete(), limparBloqueio()]);
         } finally {
           router.replace('/(auth)/login');
-          Alert.alert('Sessão expirada', 'Por segurança, entre novamente na sua conta.');
+          // Conta suspensa pelo painel admin: mostra o motivo em vez de "sessao expirada"
+          if (error?.response?.data?.bloqueada) {
+            Alert.alert('Conta suspensa', error.response.data.error);
+          } else {
+            Alert.alert('Sessão expirada', 'Por segurança, entre novamente na sua conta.');
+          }
           setTimeout(() => {
             encerrandoSessao = false;
           }, 3000);

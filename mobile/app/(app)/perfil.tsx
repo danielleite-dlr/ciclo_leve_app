@@ -232,7 +232,9 @@ export default function Perfil() {
   const plano = !assinatura.status
     ? (perfil?.user?.plano || 'FREE').toUpperCase() === 'FREE' ? 'Gratuito' : 'Premium'
     : assinatura.status.premium
-      ? assinatura.status.emTeste ? 'Premium (teste)' : 'Premium'
+      ? assinatura.status.cortesia && assinatura.status.plano === 'FREE'
+        ? 'Premium (cortesia)'
+        : assinatura.status.emTeste ? 'Premium (teste)' : 'Premium'
       : 'Gratuito';
 
   return (

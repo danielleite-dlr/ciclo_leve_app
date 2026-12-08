@@ -22,6 +22,8 @@ export type StatusAssinatura = {
   premium: boolean;
   emTeste: boolean;
   expiraEm: string | null;
+  /** premium cortesia dado pelo painel admin (independe da loja); ate nulo = sem prazo */
+  cortesia?: { ate: string | null } | null;
   testeDisponivel: boolean;
   modulos: Record<ModuloId, boolean>;
   planos: PlanoInfo[];

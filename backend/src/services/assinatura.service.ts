@@ -6,12 +6,17 @@ import { consultarPlano, revenuecatConfigurado } from './revenuecat.service';
 // Compra sem loja (so marca o plano no banco). Liberada fora de producao ou com COMPRA_SIMULADA=true.
 const compraSimulada = () => process.env.NODE_ENV !== 'production' || process.env.COMPRA_SIMULADA === 'true';
 
+/** Cortesia ligada e ainda no prazo (sem data = sem prazo). */
+export function cortesiaAtiva(u: { cortesia: boolean; cortesiaAte: Date | null }, agora = new Date()) {
+  return u.cortesia && (!u.cortesiaAte || u.cortesiaAte > agora);
+}
+
 export class AssinaturaService {
   /** Plano vigente. Um plano pago vencido volta para FREE. */
   async status(userId: string) {
     let user = await prisma.user.findUnique({
       where: { id: userId },
-      select: { plano: true, planoExpiraEm: true, planoEmTeste: true, trialUsado: true },
+      select: { plano: true, planoExpiraEm: true, planoEmTeste: true, trialUsado: true, cortesia: true, cortesiaAte: true },
     });
     if (!user) throw new Error('Usuário não encontrado');
 
@@ -19,11 +24,13 @@ export class AssinaturaService {
       user = await prisma.user.update({
         where: { id: userId },
         data: { plano: 'FREE', planoExpiraEm: null, planoEmTeste: false },
-        select: { plano: true, planoExpiraEm: true, planoEmTeste: true, trialUsado: true },
+        select: { plano: true, planoExpiraEm: true, planoEmTeste: true, trialUsado: true, cortesia: true, cortesiaAte: true },
       });
     }
 
-    const premium = user.plano !== 'FREE';
+    // Cortesia do painel admin vale junto com o plano da loja, sem um apagar o outro
+    const cortesia = cortesiaAtiva(user);
+    const premium = user.plano !== 'FREE' || cortesia;
     const modulos = Object.fromEntries(
       MODULOS.map((m) => [m.id, premium || MODULOS_GRATUITOS.includes(m.id)])
     ) as Record<ModuloId, boolean>;
@@ -34,6 +41,7 @@ export class AssinaturaService {
       premium,
       emTeste: user.planoEmTeste,
       expiraEm: user.planoExpiraEm,
+      cortesia: cortesia ? { ate: user.cortesiaAte } : null,
       testeDisponivel: !user.trialUsado,
       modulos,
       planos: PLANOS,

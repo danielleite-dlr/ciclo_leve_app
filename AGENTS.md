@@ -51,6 +51,16 @@ npm install
 npx expo start -c
 ```
 
+### Painel admin
+
+- `https://<api>/api/v1/admin` (pede `ADMIN_USUARIO`/`ADMIN_SENHA` do `.env`; sem elas o painel fica desligado)
+- **Usuárias** (`/admin/usuarias`): busca, filtros, detalhe da conta e ações:
+  - premium **cortesia** (7d / 30d / 3m / 1 ano / sem prazo): campos `cortesia*` separados do plano da loja; o RevenueCat não apaga
+  - bloquear/desbloquear (login → 403; chamadas autenticadas → 401 em até 1 min)
+  - marcar e-mail como verificado; sincronizar com o RevenueCat
+- **Histórico de ações** (`/admin/acoes`): tabela `admin_acoes` com quem, o quê, em quem e quando
+- Sem dados de saúde no painel: só conta, plano, pagamentos, contagens e status dos consentimentos
+
 ### Observações de rede (mobile ↔ backend)
 
 - IPs privados (`192.168.x.x`) não funcionam em 4G/5G.

@@ -3,6 +3,7 @@ import { ptBR } from 'date-fns/locale';
 import api from '@/services/api';
 import { parseDateOnly } from '@/services/cycle';
 import { SINTOMAS_EXTRAS } from '@/constants/sintomas';
+import { LOGO_SVG } from '@/components/Marca';
 
 // Monta o HTML do relatorio para consulta medica (vira PDF com expo-print).
 
@@ -98,6 +99,8 @@ export async function gerarHtmlRelatorio({ meses, incluirIntimos }: { meses: num
   return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8" />
 <style>
   body { font-family: -apple-system, Helvetica, Arial, sans-serif; color: #111813; padding: 28px; font-size: 12px; }
+  .topo { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+  .topo .logo svg { width: 140px; height: auto; display: block; }
   h1 { color: #C85A77; font-size: 22px; margin: 0; }
   .sub { color: #7f7f7f; margin: 4px 0 20px; }
   h2 { font-size: 14px; color: #C85A77; border-bottom: 2px solid #F9DCE4; padding-bottom: 4px; margin-top: 22px; }
@@ -110,7 +113,10 @@ export async function gerarHtmlRelatorio({ meses, incluirIntimos }: { meses: num
   .vazio { color: #999; text-align: center; }
   .rodape { margin-top: 28px; color: #999; font-size: 10px; }
 </style></head><body>
-  <h1>Relatório do ciclo</h1>
+  <div class="topo">
+    <h1>Relatório do ciclo</h1>
+    <div class="logo">${LOGO_SVG}</div>
+  </div>
   <p class="sub">${esc(user.nomeCompleto)} · Período: ${format(desde, 'dd/MM/yyyy')} a ${format(hoje, 'dd/MM/yyyy')} · Gerado em ${format(hoje, "d 'de' MMMM 'de' yyyy", { locale: ptBR })}</p>
 
   <h2>Dados gerais</h2>

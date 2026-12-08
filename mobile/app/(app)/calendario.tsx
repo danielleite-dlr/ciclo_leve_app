@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { useFocusEffect } from 'expo-router';
@@ -32,8 +32,9 @@ import {
   HistoricoMenstrual,
 } from '@/services/cycle';
 import { Padroes, textoJanela } from '@/components/PadroesCiclo';
-import { podeVerFertil } from '@/components/FertilityHero';
+import { getFertilityGoal, podeVerFertil } from '@/components/FertilityHero';
 import { useAssinatura } from '@/contexts/AssinaturaContext';
+import { useQuickLog } from '@/contexts/QuickLogContext';
 
 // Paleta do calendario: menstruacao = rose (cor principal), fertil = verde-agua (cor de apoio).
 const C = {
@@ -62,6 +63,9 @@ export default function Calendario() {
   const [historico, setHistorico] = useState<HistoricoMenstrual[]>([]);
   const [variabilidade, setVariabilidade] = useState<Padroes['variabilidade'] | null>(null);
   const [loading, setLoading] = useState(true);
+  const quickLog = useQuickLog();
+  // Dias (AAAA-MM-DD) do mes visivel com relacao registrada (so para quem quer engravidar)
+  const [diasRelacao, setDiasRelacao] = useState<Set<string>>(new Set());
 
   useFocusEffect(
     useCallback(() => {
@@ -96,6 +100,7 @@ export default function Calendario() {
   const showFertile = podeVerFertil(ciclo, assinatura.temModulo('FERTILIDADE'));
   const fertilBloqueado = temJanelaFertil && !showFertile;
   const isIrregular = previsaoIncerta(ciclo);
+  const mostrarRelacao = getFertilityGoal(ciclo) === 'ENGRAVIDAR';
 
   // Menstruacoes registradas + projecao a partir da ultima
   const hist = useMemo(() => (ciclo ? buildCalendarHistory(ciclo, historico) : null), [ciclo, historico]);
@@ -124,6 +129,41 @@ export default function Calendario() {
     [monthStart.getTime()]
   );
   const padStart = getDay(monthStart);
+
+  // Relacoes do mes visivel: recarrega ao trocar de mes, ao voltar para a tela e quando algo e salvo
+  const [foco, setFoco] = useState(0);
+  useFocusEffect(useCallback(() => setFoco((n) => n + 1), []));
+  const mesKey = format(monthStart, 'yyyy-MM');
+  useEffect(() => {
+    if (!mostrarRelacao) {
+      setDiasRelacao(new Set());
+      return;
+    }
+    let active = true;
+    const inicio = startOfMonth(currentDate);
+    api
+      .get('/fertilidade', {
+        params: { de: format(inicio, 'yyyy-MM-dd'), ate: format(endOfMonth(inicio), 'yyyy-MM-dd') },
+      })
+      .then((res) => {
+        if (!active) return;
+        const lista: any[] = res.data?.data ?? [];
+        setDiasRelacao(
+          new Set(
+            lista
+              .filter((f) => f.relacao === 'PROTEGIDA' || f.relacao === 'SEM_PROTECAO')
+              .map((f) => String(f.data).slice(0, 10))
+          )
+        );
+      })
+      .catch(() => {
+        // sem rede/consentimento: mantem o que ja estava
+      });
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mesKey, mostrarRelacao, quickLog.savedAt, foco]);
 
   // Resumo: proxima menstruacao e proxima (ou atual) janela fertil, a partir de hoje.
   const summary = useMemo(() => {
@@ -265,6 +305,11 @@ export default function Calendario() {
                         </Text>
                       </View>
                       {naJanela(date) ? <View style={styles.janelaDot} /> : null}
+                      {mostrarRelacao && diasRelacao.has(format(date, 'yyyy-MM-dd')) ? (
+                        <View style={styles.relacaoMark} accessibilityLabel="Relação registrada">
+                          <MaterialIcons name="favorite" size={9} color={Colors.primary.DEFAULT} />
+                        </View>
+                      ) : null}
                     </View>
                   );
                 })}
@@ -281,6 +326,7 @@ export default function Calendario() {
                   <LegendItem color={C.fertile} label="Dia mais fértil (ovulação)" />
                 </>
               ) : null}
+              {mostrarRelacao ? <LegendItem relacao label="Relação registrada" /> : null}
               <LegendItem ring label="Hoje" />
             </View>
 
@@ -313,7 +359,9 @@ function LegendItem({
   ring,
   dashed,
   janela,
+  relacao,
 }: {
+  relacao?: boolean;
   color?: string;
   textColor?: string;
   label: string;
@@ -326,9 +374,16 @@ function LegendItem({
       <View
         style={[
           styles.legendDot,
-          ring ? styles.legendRing : dashed ? styles.predictedBubble : janela ? null : { backgroundColor: color },
+          ring
+            ? styles.legendRing
+            : dashed
+              ? styles.predictedBubble
+              : janela || relacao
+                ? null
+                : { backgroundColor: color },
         ]}
       >
+        {relacao ? <MaterialIcons name="favorite" size={14} color={Colors.primary.DEFAULT} /> : null}
         {textColor ? <Text style={{ color: textColor, fontSize: 9, fontWeight: '900' }}>12</Text> : null}
         {janela ? <View style={[styles.janelaDot, styles.janelaDotLegend]} /> : null}
       </View>
@@ -386,6 +441,18 @@ const styles = StyleSheet.create({
     height: 5,
     borderRadius: 3,
     backgroundColor: Colors.primary.DEFAULT,
+  },
+  // Coracao no canto do dia: relacao registrada (objetivo engravidar)
+  relacaoMark: {
+    position: 'absolute',
+    top: 2,
+    right: 4,
+    width: 15,
+    height: 15,
+    borderRadius: 8,
+    backgroundColor: Colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   janelaDotLegend: { position: 'relative', bottom: 0, width: 7, height: 7, borderRadius: 4 },
   todayRing: { borderWidth: 2, borderColor: C.text },

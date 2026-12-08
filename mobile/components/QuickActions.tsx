@@ -51,6 +51,7 @@ export function QuickActions({
   ultimaMenstruacao,
   sintomasFeitos,
   relacaoFeita,
+  relacaoOntem = false,
   testeFeito,
   onMenstruacao,
   onSintomas,
@@ -65,6 +66,8 @@ export function QuickActions({
   ultimaMenstruacao?: string | null;
   sintomasFeitos: boolean;
   relacaoFeita: boolean;
+  /** ha relacao registrada ontem (e nenhuma hoje) */
+  relacaoOntem?: boolean;
   testeFeito: boolean;
   onMenstruacao: () => void;
   onSintomas: () => void;
@@ -99,9 +102,9 @@ export function QuickActions({
         <Action
           icon="favorite-border"
           label="Relação"
-          hint={relacaoFeita ? 'feito hoje' : 'registrar'}
+          hint={relacaoFeita ? 'feito hoje' : relacaoOntem ? 'feito ontem' : 'registrar'}
           onPress={onRelacao}
-          done={relacaoFeita}
+          done={relacaoFeita || relacaoOntem}
           onSheet={surface === 'sheet'}
         />
       ) : null}

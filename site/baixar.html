@@ -40,14 +40,22 @@
     <!-- Android -->
     <div class="bloco" id="android">
       <h2>Android</h2>
-      <p>Baixe o arquivo de instalação e abra no celular.</p>
-      <a class="botao" id="link-apk" href="#">Baixar para Android</a>
-      <div class="versao" id="versao"></div>
-      <ol>
-        <li>Toque em <strong>Baixar para Android</strong> e aguarde o download (cerca de 80 MB).</li>
-        <li>Abra o arquivo baixado. Se o Android pedir, permita instalar apps desta fonte (Chrome ou Arquivos).</li>
-        <li>Toque em <strong>Instalar</strong>. Se aparecer um aviso do Play Protect, toque em “Instalar mesmo assim”: ele aparece porque o app ainda não veio da Google Play.</li>
-      </ol>
+      <!-- Enquanto o app nao esta na loja: APK de testes -->
+      <div id="android-apk">
+        <p>Baixe o arquivo de instalação e abra no celular.</p>
+        <a class="botao" id="link-apk" href="#">Baixar para Android</a>
+        <div class="versao" id="versao"></div>
+        <ol>
+          <li>Toque em <strong>Baixar para Android</strong> e aguarde o download (cerca de 80 MB).</li>
+          <li>Abra o arquivo baixado. Se o Android pedir, permita instalar apps desta fonte (Chrome ou Arquivos).</li>
+          <li>Toque em <strong>Instalar</strong>. Se aparecer um aviso do Play Protect, toque em “Instalar mesmo assim”: ele aparece porque o app ainda não veio da Google Play.</li>
+        </ol>
+      </div>
+      <!-- Com o app na loja: link da Play Store com a origem (UTM) repassada -->
+      <div id="android-play" hidden>
+        <p>Instale pela Google Play. É grátis, e o plano anual tem 7 dias de premium para testar.</p>
+        <a class="botao" id="link-play" href="#" rel="noopener">Baixar na Google Play</a>
+      </div>
     </div>
 
     <!-- iPhone -->
@@ -88,6 +96,36 @@
 
     document.getElementById('link-apk').href = APK.url;
     document.getElementById('versao').textContent = 'Versão ' + APK.versao + ', publicada em ' + APK.data;
+
+    // Google Play. No dia em que o app for aprovado em producao, troque ativo para true:
+    // o botao passa a abrir a loja e some o bloco do APK. Nada mais precisa mudar.
+    var PLAY = { ativo: false, pacote: 'com.cicloleve.app' };
+
+    // Monta o link da Play Store repassando a origem da visita (utm_*) no "referrer".
+    // O Firebase Analytics e o Play Console leem esse referrer na instalacao, entao a
+    // campanha que trouxe a pessoa ate aqui aparece la como campanha da instalacao.
+    // Sem utm na URL da pagina, a origem vira "site / baixar", para nao ficar sem dono.
+    // So utm_* passa (lista fechada), e cada valor e cortado para nao virar lixo no relatorio.
+    function montarLinkPlay(pacote, busca) {
+      var permitidos = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
+      var parametros = new URLSearchParams(busca);
+      var utm = [];
+      permitidos.forEach(function (chave) {
+        var valor = (parametros.get(chave) || '').trim().slice(0, 100);
+        if (valor) utm.push(chave + '=' + valor);
+      });
+      if (!utm.length) utm = ['utm_source=site', 'utm_medium=baixar'];
+      return 'https://play.google.com/store/apps/details?id=' + encodeURIComponent(pacote) +
+        '&referrer=' + encodeURIComponent(utm.join('&'));
+    }
+
+    if (PLAY.ativo) {
+      document.getElementById('link-play').href = montarLinkPlay(PLAY.pacote, location.search);
+      document.getElementById('android-apk').hidden = true;
+      document.getElementById('android-play').hidden = false;
+      document.querySelector('.selo').hidden = true;
+      document.querySelector('.chamada').textContent = 'O CicloLeve está na Google Play. Instale no seu Android e registre como você está hoje.';
+    }
 
     // Mostra primeiro o bloco do aparelho de quem abriu
     var ua = navigator.userAgent;

@@ -5,7 +5,7 @@ import {
   removerCortesia, sincronizarLoja, verificarEmail,
 } from '../services/admin.service';
 import { cortesiaAtiva } from '../services/assinatura.service';
-import { data, dataHora, h, layout, selo } from '../utils/admin-html';
+import { data, dataHora, h, iniciais, layout, selo } from '../utils/admin-html';
 
 // Gestao de contas no painel admin (montado dentro de /admin, que ja exige a senha):
 //   GET  /admin/usuarias            busca e lista
@@ -165,7 +165,8 @@ router.get('/usuarias/:id', async (req: Request, res: Response) => {
 
   res.type('html').send(
     layout(u.nomeCompleto, 'usuarias', `<div class="sub"><a href="${BASE}/usuarias">← Usuárias</a></div>
-<h1>${h(u.nomeCompleto)}</h1><div class="sub">${h(u.email)}</div><div style="margin-top:8px">${selos(u)}</div>
+<div class="card cabeca" style="margin-top:12px"><div class="avatar">${h(iniciais(u.nomeCompleto))}</div>
+<div><h1 style="margin:0">${h(u.nomeCompleto)}</h1><div class="sub">${h(u.email)}</div><div style="margin-top:8px">${selos(u)}</div></div></div>
 ${aviso(req)}
 
 <h2>Conta</h2><div class="card"><dl>

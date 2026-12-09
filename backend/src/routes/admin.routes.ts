@@ -68,7 +68,7 @@ function pagina(m: Metricas) {
         .join('')}</tbody></table>`
     : '';
 
-  return layout('Painel', 'painel', `<h1>Painel CicloLeve</h1><div class="sub">Atualizado em ${hora} · recarrega sozinho a cada minuto</div>
+  return layout('Painel', 'painel', `<h1>Painel de uso</h1><div class="sub">Atualizado em ${hora} · recarrega sozinho a cada minuto</div>
 <h2>Uso do app</h2><div class="grid">
 ${cartao('Agora', m.acessos.agoraOnline, 'últimos 5 min').replace('class="card"', 'class="card destaque"')}
 ${cartao('Última hora', m.acessos.ultimaHora)}

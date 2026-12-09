@@ -18,33 +18,84 @@ export const dataHora = (d: Date | string | null | undefined) =>
 export const data = (d: Date | string | null | undefined) =>
   d ? new Date(d).toLocaleDateString('pt-BR', { timeZone: FUSO }) : '—';
 
+// Mesmo design system do app (mobile/constants/Colors.ts e components/ui): fonte Roboto,
+// fundo rose-claro, cartoes brancos arredondados, botoes em pilula, titulos de secao em caixa alta.
 export const ESTILO = `
-:root{--bg:#faf7f8;--card:#fff;--txt:#2b2230;--sub:#7a6f7e;--acc:#c2185b;--linha:#eee4e8;--ok:#2e7d32;--ruim:#c62828;--aviso:#ef6c00}
-@media (prefers-color-scheme:dark){:root{--bg:#17131a;--card:#221c26;--txt:#f2eaf0;--sub:#a99fae;--acc:#f06292;--linha:#33293a;--ok:#81c784;--ruim:#ef9a9a;--aviso:#ffb74d}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.4 system-ui,-apple-system,sans-serif;padding:20px 16px}
-main{max-width:900px;margin:0 auto}h1{font-size:22px;margin:0 0 4px}h2{font-size:15px;color:var(--sub);font-weight:600;margin:24px 0 10px;text-transform:uppercase;letter-spacing:.04em}
-a{color:var(--acc)}.sub{color:var(--sub);font-size:13px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.card{background:var(--card);border:1px solid var(--linha);border-radius:12px;padding:14px}.t{color:var(--sub);font-size:13px}
-.v{font-size:28px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}.n{color:var(--sub);font-size:12px;margin-top:2px}
-.destaque .v{color:var(--acc)}.chart{background:var(--card);border:1px solid var(--linha);border-radius:12px;padding:14px 10px 8px;display:flex;gap:4px;height:180px;align-items:flex-end}
+:root{
+  --primary:#E37C96;--primary-light:#F9DCE4;--primary-dark:#C85A77;
+  --accent:#14B8A6;--accent-light:#CCF2EC;--accent-dark:#0F766E;
+  --bg:#f6f3f4;--surface:#FFFFFF;--text:#111813;--text-light:#7f7f7f;--border:#e0e0e0;
+  --error:#EF4444;--error-light:#FDE4E4;--error-dark:#B91C1C;--warn-light:#FDF1DC;--warn-dark:#9A5B00;
+  --input-bg:#F9FAFB;--input-border:#E5E7EB;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 Roboto,system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:960px;margin:0 auto;padding:8px 16px 48px}
+a{color:var(--primary-dark);font-weight:700;text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:22px;font-weight:900;margin:8px 0 2px}
+h2{font-size:12px;font-weight:800;color:var(--text-light);text-transform:uppercase;letter-spacing:.06em;margin:28px 4px 10px}
+.sub{color:var(--text-light);font-size:13px}
+
+/* Topo */
+.topo{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+.topo .in{max-width:960px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.topo svg{height:34px;width:auto;display:block}.topo .tag{font-size:11px;font-weight:800;color:var(--primary-dark);background:var(--primary-light);border-radius:999px;padding:3px 10px;text-transform:uppercase;letter-spacing:.05em}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+nav a{color:var(--text);font-weight:700;font-size:14px;padding:8px 14px;border-radius:999px}
+nav a:hover{background:var(--bg);text-decoration:none}nav a.atual{background:var(--primary-light);color:var(--primary-dark)}
+
+/* Cartoes e metricas */
+.card{background:var(--surface);border-radius:20px;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.t{color:var(--text-light);font-size:13px;font-weight:600}
+.v{font-size:28px;font-weight:900;margin-top:2px;font-variant-numeric:tabular-nums}
+.n{color:var(--text-light);font-size:12px;margin-top:2px}
+.destaque{background:var(--primary-light)}.destaque .t,.destaque .n{color:var(--primary-dark)}.destaque .v{color:var(--primary-dark)}
+.chart{background:var(--surface);border-radius:20px;padding:16px 12px 10px;display:flex;gap:4px;height:190px;align-items:flex-end}
 .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
-.bar{width:100%;max-width:28px;background:var(--acc);border-radius:4px 4px 0 0;min-height:2px}.q{font-size:11px;color:var(--sub)}.d{font-size:10px;color:var(--sub);margin-top:4px;white-space:nowrap}
-.tab{width:100%;margin-top:10px;background:var(--card);border:1px solid var(--linha);border-radius:12px;border-collapse:separate;border-spacing:0;overflow:hidden;font-variant-numeric:tabular-nums}
-.tab th,.tab td{padding:9px 14px;text-align:left;border-top:1px solid var(--linha);vertical-align:top}.tab th{border-top:0;color:var(--sub);font-size:13px;font-weight:600}
-.tab.num td+td,.tab.num th+th{text-align:right}.rolar{overflow-x:auto}.rolar .tab{min-width:560px}
-nav{display:flex;gap:16px;margin-bottom:16px;font-size:14px}nav a{text-decoration:none}nav a.atual{font-weight:700;text-decoration:underline}
-.selo{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid currentColor;margin:0 4px 2px 0;white-space:nowrap}
-.selo.ok{color:var(--ok)}.selo.ruim{color:var(--ruim)}.selo.aviso{color:var(--aviso)}.selo.acc{color:var(--acc)}.selo.sub{color:var(--sub)}
-form.busca{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
-input,select,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--linha);border-radius:8px;padding:8px 10px}
-input[type=search],input[type=text]{flex:1;min-width:180px}button{cursor:pointer;font-weight:600}
-button.prim{background:var(--acc);border-color:var(--acc);color:#fff}button.perigo{color:var(--ruim);border-color:var(--ruim)}
-.acoes{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}.acoes form{display:flex;flex-direction:column;gap:8px}
-.acoes .t{font-weight:600;color:var(--txt);font-size:14px}
-.msg{padding:10px 14px;border-radius:10px;margin:12px 0;border:1px solid}.msg.ok{color:var(--ok)}.msg.erro{color:var(--ruim)}
-dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:0}dt{color:var(--sub);font-size:13px}dd{margin:0}
-.pag{display:flex;gap:12px;align-items:center;margin-top:12px;font-size:14px}
+.bar{width:100%;max-width:28px;background:var(--primary);border-radius:6px 6px 0 0;min-height:3px}
+.q{font-size:11px;color:var(--text-light);font-weight:700}.d{font-size:10px;color:var(--text-light);margin-top:4px;white-space:nowrap}
+
+/* Tabelas */
+.tab{width:100%;background:var(--surface);border-radius:20px;border-collapse:separate;border-spacing:0;overflow:hidden;font-variant-numeric:tabular-nums}
+.tab th,.tab td{padding:12px 16px;text-align:left;border-top:1px solid #f0ebed;vertical-align:top}
+.tab th{border-top:0;color:var(--text-light);font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.tab tbody tr:hover td{background:#fcf8f9}
+.tab.num td+td,.tab.num th+th{text-align:right}.tab.num{margin-top:12px}
+.rolar{overflow-x:auto;border-radius:20px}.rolar .tab{min-width:560px}
+
+/* Selos (mesmo estilo dos chips do app) */
+.selo{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;margin:0 4px 4px 0;white-space:nowrap;background:#f0eef0;color:var(--text-light)}
+.selo.acc{background:var(--primary-light);color:var(--primary-dark)}
+.selo.ok{background:var(--accent-light);color:var(--accent-dark)}
+.selo.ruim{background:var(--error-light);color:var(--error-dark)}
+.selo.aviso{background:var(--warn-light);color:var(--warn-dark)}
+
+/* Formularios (Input e Button do app) */
+input,select,button{font:inherit;color:var(--text)}
+input,select{background:var(--input-bg);border:1px solid var(--input-border);border-radius:12px;padding:11px 14px;outline:none}
+input:focus,select:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-light)}
+input[type=search],input[type=text]{flex:1;min-width:180px}
+button{cursor:pointer;font-weight:800;font-size:15px;border-radius:999px;padding:11px 20px;background:var(--surface);border:1px solid var(--border);color:var(--primary-dark)}
+button:hover{background:var(--bg)}
+button.prim{background:var(--primary);border-color:var(--primary);color:#fff}button.prim:hover{background:var(--primary-dark);border-color:var(--primary-dark)}
+button.perigo{color:var(--error);border-color:#f7c4c4}button.perigo:hover{background:var(--error-light)}
+form.busca{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+
+.acoes{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.acoes form{display:flex;flex-direction:column;gap:10px}.acoes form button{margin-top:auto}
+.acoes .t{font-weight:800;color:var(--text);font-size:15px}
+
+.msg{padding:12px 16px;border-radius:16px;margin:16px 0;font-weight:700}
+.msg.ok{background:var(--accent-light);color:var(--accent-dark)}.msg.erro{background:var(--error-light);color:var(--error-dark)}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:10px 20px;margin:0}dt{color:var(--text-light);font-size:13px;font-weight:600}dd{margin:0}
+.pag{display:flex;gap:12px;align-items:center;justify-content:center;margin-top:14px;font-size:14px}
+.cabeca{display:flex;align-items:center;gap:14px}
+.avatar{width:56px;height:56px;border-radius:28px;background:var(--primary-light);color:var(--primary-dark);display:grid;place-items:center;font-size:20px;font-weight:900;flex-shrink:0}
 `;
+
+/** Logo do CicloLeve (mesmo SVG de mobile/components/Marca.tsx). */
+const LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="38 274 536 244"><g> <g> <polygon fill="#F2BDCD" points="185.23,275.37 189.5,313.72 237.66,303.98 "/> <polygon fill="#EF7496" points="185.39,275.37 198.32,390.23 133.62,371.79 148.92,291.08 "/> <polygon fill="#DC5279" points="140.84,335.54 134.13,373.09 84.52,357.92 38.95,298.78 "/> <polygon fill="#15A99D" points="198.32,390.23 114.94,413.12 41.89,345.52 "/> <polygon fill="#F4BDCD" points="198.32,390.23 89.89,516.63 114.94,413.12 "/> </g> <g> <path fill="#DC5278" d="M240.9,363.76c0-28,21.49-47.66,50.78-47.66c17.84,0,31.9,6.51,40.89,18.23l-19.4,17.32 c-5.34-6.77-11.72-10.68-19.92-10.68c-12.76,0-21.36,8.85-21.36,22.79c0,13.93,8.59,22.79,21.36,22.79 c8.2,0,14.58-3.91,19.92-10.68l19.4,17.32c-8.99,11.72-23.05,18.23-40.89,18.23C262.38,411.42,240.9,391.76,240.9,363.76z"/> <path fill="#DC5278" d="M334.64,317.4c0-8.46,6.9-14.97,17.71-14.97c10.81,0,17.71,5.99,17.71,14.45c0,8.99-6.9,15.5-17.71,15.5 C341.55,332.38,334.64,325.87,334.64,317.4z M337.64,338.11h29.43v71.23h-29.43V338.11z"/> <path fill="#DC5278" d="M373.44,373.66c0-21.62,17.45-36.85,42.06-36.85c17.32,0,30.34,7.94,35.03,21.1l-22.79,11.2 c-3-6.64-7.29-9.38-12.37-9.38c-6.64,0-12.11,4.69-12.11,13.93c0,9.37,5.47,14.06,12.11,14.06c5.08,0,9.38-2.73,12.37-9.38 l22.79,11.2c-4.69,13.15-17.71,21.1-35.03,21.1C390.89,410.64,373.44,395.4,373.44,373.66z"/> <path fill="#DC5278" d="M454.43,312.72h29.43v96.62h-29.43V312.72z"/> <path fill="#DC5278" d="M490.23,373.66c0-21.62,17.32-36.85,41.41-36.85c24.22,0,41.41,15.24,41.41,36.85 c0,21.62-17.19,36.98-41.41,36.98C507.55,410.64,490.23,395.27,490.23,373.66z M543.23,373.66c0-9.25-5.08-13.93-11.59-13.93 s-11.59,4.69-11.59,13.93c0,9.25,5.08,14.06,11.59,14.06S543.23,382.9,543.23,373.66z"/> </g> <g> <path fill="#EE7496" d="M254.57,412.23h13.02v79.82h49.35v11.33h-62.37V412.23z"/> <path fill="#EE7496" d="M388.43,473.04h-55.99c1.56,12.11,11.33,20.18,25,20.18c8.07,0,14.84-2.73,19.92-8.33l6.9,8.07 c-6.25,7.29-15.76,11.2-27.22,11.2c-22.27,0-37.11-14.71-37.11-35.29c0-20.44,14.71-35.16,34.64-35.16 c19.92,0,34.12,14.32,34.12,35.55C388.69,470.31,388.56,471.87,388.43,473.04z M332.43,464.06h44.27 c-1.3-11.59-10.03-19.79-22.14-19.79C342.59,444.26,333.74,452.34,332.43,464.06z"/> <path fill="#EE7496" d="M462.9,434.37l-30.21,69.01h-12.76l-30.21-69.01h13.02l23.7,55.34l24.22-55.34H462.9z"/> <path fill="#EE7496" d="M531.91,473.04h-55.99c1.56,12.11,11.33,20.18,25,20.18c8.07,0,14.85-2.73,19.92-8.33l6.9,8.07 c-6.25,7.29-15.76,11.2-27.22,11.2c-22.27,0-37.11-14.71-37.11-35.29c0-20.44,14.71-35.16,34.64-35.16 c19.92,0,34.12,14.32,34.12,35.55C532.17,470.31,532.04,471.87,531.91,473.04z M475.92,464.06h44.27 c-1.3-11.59-10.03-19.79-22.14-19.79C486.08,444.26,477.22,452.34,475.92,464.06z"/> </g> </g></svg>`;
 
 const MENU = [
   { href: '/api/v1/admin', nome: 'Painel', id: 'painel' },
@@ -57,10 +108,18 @@ export function layout(titulo: string, atual: string, corpo: string, opts: { atu
   const nav = MENU.map((m) => `<a href="${m.href}"${m.id === atual ? ' class="atual"' : ''}>${m.nome}</a>`).join('');
   return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">${opts.atualizar ? `<meta http-equiv="refresh" content="${opts.atualizar}">` : ''}
-<meta name="robots" content="noindex"><title>${h(titulo)} · CicloLeve</title>
-<style>${ESTILO}</style></head><body><main><nav>${nav}</nav>
+<meta name="robots" content="noindex"><meta name="theme-color" content="#E37C96"><title>${h(titulo)} · Admin CicloLeve</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;600;700;800;900&display=swap">
+<style>${ESTILO}</style></head><body>
+<header class="topo"><div class="in"><a href="/api/v1/admin" aria-label="CicloLeve">${LOGO_SVG}</a><span class="tag">Admin</span><nav>${nav}</nav></div></header>
+<main>
 ${corpo}
 </main></body></html>`;
 }
+
+/** Iniciais para o avatar (como no Perfil do app). */
+export const iniciais = (nome: string) =>
+  nome.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]!.toUpperCase()).join('') || '?';
 
 export const selo = (texto: string, tipo: 'ok' | 'ruim' | 'aviso' | 'acc' | 'sub' = 'sub') => `<span class="selo ${tipo}">${h(texto)}</span>`;

@@ -343,6 +343,28 @@ export default function Home() {
           onTeste={() => quickLog.start('teste')}
         />
 
+        {/* Sem registro hoje: convite no lugar do "Hoje para voce", que so existe depois de registrar.
+            Espera a primeira carga para nao aparecer e desaparecer para quem ja registrou. */}
+        {quickLog.carregado && !hojeParaVoce ? (
+          <TouchableOpacity
+            style={[styles.todayCard, styles.registreCard]}
+            onPress={() => quickLog.start('sintomas')}
+            activeOpacity={0.85}
+          >
+            <View style={[styles.todayIcon, styles.registreIcon]}>
+              <MaterialIcons name="add" size={22} color={Colors.onPrimary} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.todayLabel, styles.registreLabel]}>COMO VOCÊ ESTÁ HOJE?</Text>
+              <Text style={styles.todayTitle}>Faça o registro de hoje</Text>
+              <Text style={styles.todayText}>
+                Inchaço, fome, humor e sono em menos de um minuto. A dica de hoje sai daí.
+              </Text>
+            </View>
+            <MaterialIcons name="chevron-right" size={22} color={Colors.primary.dark} />
+          </TouchableOpacity>
+        ) : null}
+
         {/* Hoje para voce: resumo do feedback do registro de hoje */}
         {hojeParaVoce ? (
           <TouchableOpacity style={styles.todayCard} onPress={abrirDica} activeOpacity={0.85}>
@@ -758,6 +780,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  // Convite do registro do dia: mesmo cartao, um pouco mais forte que o "Hoje para voce"
+  registreCard: { backgroundColor: Colors.primary.light, borderColor: Colors.primary.DEFAULT },
+  registreIcon: { backgroundColor: Colors.primary.DEFAULT },
+  registreLabel: { color: Colors.primary.dark },
   todayLabel: { fontSize: 11, fontWeight: '900', letterSpacing: 1.1, color: Colors.primary.dark },
   todayTitle: { fontSize: 17, fontWeight: '900', color: Colors.text, marginTop: 2 },
   todayText: { fontSize: 13, color: '#4B5563', marginTop: 2, lineHeight: 18 },

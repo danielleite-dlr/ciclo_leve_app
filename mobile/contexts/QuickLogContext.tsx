@@ -39,6 +39,8 @@ type Status = {
 };
 
 type QuickLogContextValue = Status & {
+  /** false ate a primeira carga responder: evita mostrar "ainda nao registrou" sem saber */
+  carregado: boolean;
   start: (action: QuickLogAction) => void;
   openMenu: () => void;
   refresh: () => Promise<void>;
@@ -71,6 +73,7 @@ type Sheet = 'menu' | 'menstruacao' | 'editarMenstruacao' | 'consentimento' | 'r
 export function QuickLogProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [status, setStatus] = useState<Status>(STATUS_INICIAL);
+  const [carregado, setCarregado] = useState(false);
   const [sheet, setSheet] = useState<Sheet>(null);
   const [savedAt, setSavedAt] = useState(0);
   const aposConsentimento = useRef<'relacao' | 'teste' | null>(null);
@@ -121,6 +124,7 @@ export function QuickLogProvider({ children }: { children: ReactNode }) {
         relacaoOntem: !fert?.relacao && !!fertOntem?.relacao,
         testeFeito: !!(fert?.testeOvulacao || fert?.testeGravidez),
       });
+      setCarregado(true);
     } catch {
       // sem rede/sessao: mantem o ultimo status
     }
@@ -175,8 +179,8 @@ export function QuickLogProvider({ children }: { children: ReactNode }) {
   }, [refresh]);
 
   const value = useMemo(
-    () => ({ ...status, start, openMenu, refresh, savedAt, notifySaved: salvo }),
-    [status, start, openMenu, refresh, savedAt, salvo]
+    () => ({ ...status, carregado, start, openMenu, refresh, savedAt, notifySaved: salvo }),
+    [status, carregado, start, openMenu, refresh, savedAt, salvo]
   );
 
   return (

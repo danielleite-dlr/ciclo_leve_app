@@ -6,6 +6,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/Colors';
 import { gerarDica } from '@/services/dicaDoDia';
+import { pedirAvaliacaoSePuder } from '@/services/avaliacao';
 
 const PRIMARY = Colors.primary.DEFAULT;
 const BG = Colors.background;
@@ -39,6 +40,13 @@ export default function DicaDoDiaScreen() {
     }),
     [fome, humor, inchaco, sono]
   );
+
+  // Fim do registro com a dica na tela: e o melhor momento para pedir a avaliacao na loja.
+  // A janela e do sistema e sobe por cima da Home; se a loja nao mostrar, ninguem percebe.
+  const concluir = () => {
+    router.replace('/(app)/home');
+    pedirAvaliacaoSePuder().catch(() => null);
+  };
 
   return (
     <View style={styles.screen}>
@@ -86,7 +94,7 @@ export default function DicaDoDiaScreen() {
 
       {/* Footer */}
       <View style={styles.footer} pointerEvents="box-none">
-        <TouchableOpacity style={styles.btn} onPress={() => router.replace('/(app)/home')}>
+        <TouchableOpacity style={styles.btn} onPress={concluir}>
           <MaterialIcons name="check" size={22} color={Colors.onPrimary} />
           <Text style={styles.btnText}>Entendi</Text>
         </TouchableOpacity>

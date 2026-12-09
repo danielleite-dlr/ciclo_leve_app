@@ -21,19 +21,21 @@ interface ResumoBruto {
 interface CoorteBruta {
   coorte: Date;
   tamanho: number;
-  semanasCompletas: number;
 }
 
 interface CelulaBruta {
   coorte: Date;
   semana: number;
+  elegiveis: number;
   ativas: number;
 }
 
 export interface Celula {
   semana: number;
   ativas: number;
-  /** false quando a coorte ainda nao teve tempo de chegar nessa semana */
+  /** quantas da coorte ja viveram essa semana inteira (base da porcentagem) */
+  elegiveis: number;
+  /** false quando ninguem da coorte completou essa semana ainda */
   disponivel: boolean;
 }
 
@@ -83,27 +85,35 @@ export async function calcularRetencao(agora = new Date()) {
              COUNT(*) FILTER (WHERE dia_cadastro <= CURRENT_DATE - 59 AND d30)::int AS "ativ30"
         FROM por_usuaria`,
 
-    // Uma linha por semana de cadastro. "semanasCompletas" usa o cadastro mais recente da
-    // coorte: so marcamos a semana N quando todas ja tiveram N semanas inteiras.
     prisma.$queryRaw<CoorteBruta[]>`
       WITH base AS (
-        SELECT u.created_at::date AS dia_cadastro, date_trunc('week', u.created_at)::date AS coorte
+        SELECT date_trunc('week', u.created_at)::date AS coorte
           FROM users u WHERE u.deleted_at IS NULL
       )
-      SELECT coorte, COUNT(*)::int AS tamanho,
-             FLOOR((CURRENT_DATE - MAX(dia_cadastro))/7.0)::int AS "semanasCompletas"
+      SELECT coorte, COUNT(*)::int AS tamanho
         FROM base GROUP BY coorte ORDER BY coorte DESC LIMIT 12`,
 
+    // Cada celula tem a propria base: so entram as que ja viveram aquela semana inteira.
+    // Usar uma base unica por coorte (quem cadastrou por ultimo) apagaria a coluna toda
+    // por causa de quem entrou no fim da semana, escondendo registros que existem.
     prisma.$queryRaw<CelulaBruta[]>`
       WITH base AS (
         SELECT u.id, u.created_at::date AS dia_cadastro, date_trunc('week', u.created_at)::date AS coorte
           FROM users u WHERE u.deleted_at IS NULL
+      ), grade AS (
+        SELECT b.coorte, b.id, b.dia_cadastro, s.semana
+          -- ::int e obrigatorio: como parametro do Prisma o numero chega bigint, e
+          -- "date + bigint" nao existe no Postgres (date + int existe).
+          FROM base b CROSS JOIN generate_series(0, ${MAX_SEMANAS - 1}::int) AS s(semana)
+         WHERE (CURRENT_DATE - b.dia_cadastro) >= s.semana * 7 + 6
       )
-      SELECT b.coorte, FLOOR((r.data_registro - b.dia_cadastro)/7.0)::int AS semana,
-             COUNT(DISTINCT b.id)::int AS ativas
-        FROM base b JOIN registros_diarios r ON r.user_id = b.id
-       WHERE r.data_registro >= b.dia_cadastro
-       GROUP BY 1, 2`,
+      SELECT g.coorte, g.semana, COUNT(*)::int AS elegiveis,
+             COUNT(*) FILTER (WHERE EXISTS (
+               SELECT 1 FROM registros_diarios r
+                WHERE r.user_id = g.id
+                  AND r.data_registro >= g.dia_cadastro + g.semana * 7
+                  AND r.data_registro <= g.dia_cadastro + g.semana * 7 + 6))::int AS ativas
+        FROM grade g GROUP BY 1, 2`,
 
     // Movimento das assinaturas, dos eventos que o webhook do RevenueCat grava
     prisma.$queryRaw<MesAssinatura[]>`
@@ -117,24 +127,28 @@ export async function calcularRetencao(agora = new Date()) {
        GROUP BY 1 ORDER BY 1 DESC LIMIT 12`,
   ]);
 
-  const porCoorte = new Map<string, Map<number, number>>();
+  const porCoorte = new Map<string, Map<number, CelulaBruta>>();
   for (const c of celulas) {
     const chave = diaISO(c.coorte);
     if (!porCoorte.has(chave)) porCoorte.set(chave, new Map());
-    porCoorte.get(chave)!.set(c.semana, c.ativas);
+    porCoorte.get(chave)!.set(c.semana, c);
   }
 
   const coortes: Coorte[] = coortesBrutas.map((c) => {
     const chave = diaISO(c.coorte);
-    const ativas = porCoorte.get(chave) ?? new Map<number, number>();
+    const doBanco = porCoorte.get(chave) ?? new Map<number, CelulaBruta>();
     return {
       coorte: chave,
       tamanho: c.tamanho,
-      semanas: Array.from({ length: MAX_SEMANAS }, (_, semana) => ({
-        semana,
-        ativas: ativas.get(semana) ?? 0,
-        disponivel: semana <= c.semanasCompletas,
-      })),
+      semanas: Array.from({ length: MAX_SEMANAS }, (_, semana) => {
+        const celula = doBanco.get(semana);
+        return {
+          semana,
+          ativas: celula?.ativas ?? 0,
+          elegiveis: celula?.elegiveis ?? 0,
+          disponivel: (celula?.elegiveis ?? 0) > 0,
+        };
+      }),
     };
   });
 

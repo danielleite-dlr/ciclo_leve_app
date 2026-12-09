@@ -10,13 +10,15 @@ const basic = `Basic ${Buffer.from('dona:senha-longa').toString('base64')}`;
 
 const RESUMO = [{ eleg1: 21, ativ1: 2, eleg7: 5, ativ7: 1, eleg30: 0, ativ30: 0 }];
 const COORTES = [
-  { coorte: new Date('2026-11-23T00:00:00Z'), tamanho: 6, semanasCompletas: 1 },
-  { coorte: new Date('2026-11-16T00:00:00Z'), tamanho: 2, semanasCompletas: 2 },
+  { coorte: new Date('2026-11-23T00:00:00Z'), tamanho: 6 },
+  { coorte: new Date('2026-11-16T00:00:00Z'), tamanho: 2 },
 ];
+// A semana 1 de 23/11 tem base menor que a coorte: metade ainda nao viveu a semana inteira
 const CELULAS = [
-  { coorte: new Date('2026-11-23T00:00:00Z'), semana: 0, ativas: 3 },
-  { coorte: new Date('2026-11-23T00:00:00Z'), semana: 1, ativas: 1 },
-  { coorte: new Date('2026-11-16T00:00:00Z'), semana: 0, ativas: 2 },
+  { coorte: new Date('2026-11-23T00:00:00Z'), semana: 0, elegiveis: 6, ativas: 3 },
+  { coorte: new Date('2026-11-23T00:00:00Z'), semana: 1, elegiveis: 3, ativas: 1 },
+  { coorte: new Date('2026-11-16T00:00:00Z'), semana: 0, elegiveis: 2, ativas: 2 },
+  { coorte: new Date('2026-11-16T00:00:00Z'), semana: 1, elegiveis: 2, ativas: 0 },
 ];
 const ASSINATURAS = [{ mes: '2026-12', novas: 2, renovacoes: 0, cancelamentos: 1, expiracoes: 0 }];
 
@@ -57,18 +59,24 @@ describe('calcularRetencao', () => {
     const nov23 = r.coortes.find((c) => c.coorte === '2026-11-23')!;
     expect(nov23.tamanho).toBe(6);
     expect(nov23.semanas).toHaveLength(MAX_SEMANAS);
-    expect(nov23.semanas[0]).toEqual({ semana: 0, ativas: 3, disponivel: true });
-    expect(nov23.semanas[1]).toEqual({ semana: 1, ativas: 1, disponivel: true });
-    // Semana sem registro vira zero, e nao buraco
-    expect(nov23.semanas[2]).toEqual({ semana: 2, ativas: 0, disponivel: false });
+    expect(nov23.semanas[0]).toEqual({ semana: 0, ativas: 3, elegiveis: 6, disponivel: true });
+    // Base menor que a coorte: a porcentagem sai sobre quem ja viveu a semana (1 de 3, nao 1 de 6)
+    expect(nov23.semanas[1]).toEqual({ semana: 1, ativas: 1, elegiveis: 3, disponivel: true });
   });
 
-  it('marca como indisponivel a semana que a coorte ainda nao viveu', async () => {
+  it('semana que ninguem completou fica indisponivel, sem virar 0%', async () => {
+    respostasPadrao();
+    const r = await calcularRetencao(AGORA);
+    const nov23 = r.coortes.find((c) => c.coorte === '2026-11-23')!;
+    expect(nov23.semanas[2]).toEqual({ semana: 2, ativas: 0, elegiveis: 0, disponivel: false });
+    expect(nov23.semanas.filter((s) => s.disponivel).map((s) => s.semana)).toEqual([0, 1]);
+  });
+
+  it('semana vivida sem nenhum registro e 0%, nao traco', async () => {
     respostasPadrao();
     const r = await calcularRetencao(AGORA);
     const nov16 = r.coortes.find((c) => c.coorte === '2026-11-16')!;
-    // semanasCompletas = 2: semanas 0 a 2 disponiveis, o resto nao
-    expect(nov16.semanas.filter((s) => s.disponivel).map((s) => s.semana)).toEqual([0, 1, 2]);
+    expect(nov16.semanas[1]).toEqual({ semana: 1, ativas: 0, elegiveis: 2, disponivel: true });
   });
 
   it('banco vazio nao quebra', async () => {

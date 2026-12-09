@@ -196,8 +196,16 @@ https://play.google.com/store/apps/details?id=com.cicloleve.app&referrer=utm_sou
 
 O Firebase Analytics no Android lê o referrer da Play Store sozinho: instalações e
 eventos (`first_open`, `sign_up`) aparecem por campanha sem código novo. O Play Console
-também mostra aquisições por canal com UTM. O site deve repassar os parâmetros UTM do
-link recebido para o botão da Play Store [melhoria pequena em `site/baixar.html`].
+também mostra aquisições por canal com UTM. A página `site/baixar.html` repassa os
+`utm_*` da própria URL para o `referrer` do link da Play (só esses parâmetros, cortados a
+100 caracteres); sem UTM na URL, marca `utm_source=site&utm_medium=baixar`. O link da
+Play fica atrás de `PLAY.ativo` no script da página: ligar no dia da aprovação em
+produção.
+
+Então, para divulgar, basta mandar as pessoas para a página com os UTMs:
+`https://appcicloleve.atimoscrm.com.br/baixar.html?utm_source=influ&utm_medium=bio&utm_campaign=influ-nome`.
+Vantagem sobre o link direto da Play: funciona também para quem abre no computador
+(QR code mantém a URL com UTM) e para quem está no iPhone (vê o aviso).
 
 ### 6.2 O que olhar, com que frequência
 
@@ -261,7 +269,7 @@ médias do CicloLeve.
 - [ ] Meta Business Suite: página, Instagram profissional, conta de anúncios, método de pagamento
 - [ ] Conta demo com dados fictícios e cortesia sem prazo (também serve para o Google)
 - [ ] Padrão de UTM da seção 6.1 documentado e 1 link por canal gerado
-- [ ] `site/baixar.html` repassando UTM para a Play Store
+- [x] `site/baixar.html` repassando UTM para a Play Store (falta só ligar `PLAY.ativo` na aprovação)
 - [ ] 12 criativos da matriz (seção 5) prontos e nomeados
 - [ ] Institucional 60 s + 2 cortes de 30 s
 - [ ] 10 a 15 influenciadoras abordadas; 5 com acesso em mãos

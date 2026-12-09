@@ -780,8 +780,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  // Convite do registro do dia: mesmo cartao, um pouco mais forte que o "Hoje para voce"
-  registreCard: { backgroundColor: Colors.primary.light, borderColor: Colors.primary.DEFAULT },
+  // Convite do registro do dia: cartao branco com borda e circulo rose cheios. A tela ao redor
+  // e rose claro (periodo fertil, fase), entao o branco e o que destaca; mais rosa sumiria no meio.
+  registreCard: { borderColor: Colors.primary.DEFAULT, borderWidth: 2 },
   registreIcon: { backgroundColor: Colors.primary.DEFAULT },
   registreLabel: { color: Colors.primary.dark },
   todayLabel: { fontSize: 11, fontWeight: '900', letterSpacing: 1.1, color: Colors.primary.dark },

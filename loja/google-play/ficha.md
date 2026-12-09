@@ -7,25 +7,26 @@ Textos e respostas para copiar no Play Console. Os arquivos de imagem estão nes
 **Nome do app** (até 30 caracteres)
 
 ```
-CicloLeve: Diário Menstrual
+CicloLeve Calendário Menstrual
 ```
 
 **Descrição curta** (até 80 caracteres)
 
 ```
-Acompanhe seu ciclo e período fértil e receba dicas para o que você sente hoje.
+Calendário menstrual: previsão da menstruação, período fértil e dica do dia.
 ```
 
 **Descrição completa** (até 4.000 caracteres)
 
 ```
-O CicloLeve acompanha o seu ciclo menstrual e transforma o que você registra em dicas práticas para o dia.
+O CicloLeve é o calendário do seu ciclo menstrual: ele prevê a próxima menstruação e o período fértil e transforma o que você registra em dicas práticas para o dia.
 
 Tudo começa com uma pergunta simples: como você está hoje? Em menos de um minuto você registra inchaço, fome, humor e sono. O app junta isso com a fase do ciclo e mostra o que fazer e o que evitar naquele dia.
 
 PREVISÃO DO CICLO
 • Próxima menstruação, fase atual e dia do ciclo
 • Calendário com a menstruação registrada, a prevista e o período fértil
+• Veja a janela em que a menstruação é esperada e saiba se ela está atrasada
 • A previsão melhora a cada menstruação que você registra, inclusive em ciclos irregulares
 
 PERÍODO FÉRTIL
@@ -73,6 +74,10 @@ Termos de Uso: https://appcicloleve.atimoscrm.com.br/termos
 | Capturas de tela do telefone | `prints/01.png` a `prints/05.png` | 2 a 8 imagens, proporção 9:16 |
 
 Ordem sugerida das capturas: 01 dias férteis, 02 calendário, 03 registro, 04 dicas do dia, 05 insights.
+
+As imagens ainda são prints puros, sem texto. As frases sugeridas para cada uma (e a
+ideia de começar pelo calendário) estão em `aso.md`; as duas primeiras são as únicas
+que a maioria vê sem rolar a página.
 
 ## Categoria e contato (Presença na loja > Configurações da loja)
 

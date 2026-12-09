@@ -106,10 +106,15 @@ ranking da loja.
 
 ## Checklist
 
-- [ ] Trocar o título para `CicloLeve Calendário Menstrual`
-- [ ] Trocar a descrição curta
-- [ ] Ajustar as duas primeiras linhas da descrição completa ("calendário")
-- [ ] Incluir "menstruação atrasada" uma vez na descrição completa
+Aplicado em `ficha.md` (falta copiar para a Play Console):
+
+- [x] Título para `CicloLeve Calendário Menstrual` (30/30)
+- [x] Descrição curta (76/80)
+- [x] Primeira linha da descrição completa com "calendário"
+- [x] "menstruação atrasada" uma vez na descrição completa (bloco PREVISÃO DO CICLO)
+
+Ainda aberto:
+
 - [ ] Colocar texto nas capturas de tela (pelo menos nas duas primeiras)
 - [ ] Avaliar começar as capturas pelo calendário
-- [ ] Atualizar `ficha.md` com o que for aprovado
+- [ ] Colar os textos novos na Play Console

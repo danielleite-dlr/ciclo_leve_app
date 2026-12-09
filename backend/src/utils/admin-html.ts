@@ -99,6 +99,7 @@ const LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="38 274 536 24
 
 const MENU = [
   { href: '/api/v1/admin', nome: 'Painel', id: 'painel' },
+  { href: '/api/v1/admin/funil', nome: 'Funil', id: 'funil' },
   { href: '/api/v1/admin/usuarias', nome: 'Usuárias', id: 'usuarias' },
   { href: '/api/v1/admin/acoes', nome: 'Histórico de ações', id: 'acoes' },
 ];

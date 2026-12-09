@@ -1,6 +1,8 @@
 // Pecas de HTML do painel admin (paginas geradas no servidor, sem JavaScript:
 // a CSP do helmet bloqueia script inline, entao tudo e link e formulario).
 
+import { FonteContagem, SEM_ORIGEM } from '../services/origem.service';
+
 /** Escapa texto para HTML, inclusive dentro de atributos. */
 export const h = (s: unknown) =>
   String(s ?? '')
@@ -125,3 +127,22 @@ export const iniciais = (nome: string) =>
   nome.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]!.toUpperCase()).join('') || '?';
 
 export const selo = (texto: string, tipo: 'ok' | 'ruim' | 'aviso' | 'acc' | 'sub' = 'sub') => `<span class="selo ${tipo}">${h(texto)}</span>`;
+
+/**
+ * Seletor "origem da instalacao" (utm_source) usado no Funil e na Retencao.
+ * Enquanto nenhuma conta tiver origem (so a build nova da loja envia), explica em vez de filtrar.
+ */
+export function seletorOrigem(acao: string, fontes: FonteContagem[], atual: string | undefined) {
+  const comFonte = fontes.filter((f) => f.fonte !== null);
+  const semOrigem = fontes.find((f) => f.fonte === null);
+  if (!comFonte.length) {
+    return `<p class="sub">Origem da instalação: nenhuma conta com origem ainda. Ela passa a aparecer quando a build nova da loja enviar o <code>utm_*</code> do link da Play no cadastro.</p>`;
+  }
+  const op = (valor: string, rotulo: string) =>
+    `<option value="${h(valor)}"${valor === (atual ?? '') ? ' selected' : ''}>${h(rotulo)}</option>`;
+  return `<form class="busca" method="get" action="${h(acao)}"><select name="origem" aria-label="Origem da instalação">${op('', 'Todas as origens')}${comFonte
+    .map((f) => op(f.fonte!, `${f.fonte} (${f.cadastros})`))
+    .join('')}${semOrigem ? op(SEM_ORIGEM, `Sem origem (${semOrigem.cadastros})`) : ''}</select><button class="prim" type="submit">Filtrar</button>${
+    atual ? `<a class="sub" href="${h(acao)}">limpar</a>` : ''
+  }</form>`;
+}

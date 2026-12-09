@@ -9,6 +9,7 @@ import api, { mensagemErro } from '@/services/api';
 import { setToken } from '@/services/storage';
 import { getFertilityStatus, hasFertileWindow, parseDateOnly } from '@/services/cycle';
 import { salvarLembrete } from '@/services/lembrete';
+import { origemParaCadastro } from '@/services/origem';
 import { Colors } from '@/constants/Colors';
 import { abrirLink, LINKS } from '@/constants/links';
 import { AVISO_MEDICO } from '@/constants/avisos';
@@ -176,6 +177,8 @@ export default function Passos() {
         email: email.trim().toLowerCase(),
         senha,
         consentimentoLgpd: true,
+        // De onde veio a instalacao (utm do link da Play), quando o app conseguiu ler
+        origem: await origemParaCadastro(),
       });
       await setToken(data.token);
       await api.put('/perfil/ciclo', payloadCiclo());

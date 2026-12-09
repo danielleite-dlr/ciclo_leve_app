@@ -32,7 +32,7 @@ só com orgânico e influenciadoras, e a mídia paga espera a próxima rodada de
 | Ter 16 | Checklist final de `acesso-producao.md`; conta demo testada no login | Gravar 6 virais (ideias 1, 3, 4, 8, 11, 12 de `videos.md`); legendar |
 | **Qua 17** | **Solicitar acesso à produção** (12 testadoras ainda dentro) | Fechar com 5 influenciadoras: acesso + briefing; combinar postagem para a semana da aprovação |
 | Qui 18 | Acompanhar revisão do Google (pode levar dias) | Agendar os 6 virais (1 por dia útil a partir da aprovação); perfil do Instagram com bio, link e destaques |
-| Sex 19 | Backlog pequeno: origem (utm) no cadastro para o painel filtrar por canal | Planilha de medição pronta (campanhas, influenciadoras, semanal) |
+| Sex 19 | Conferir no Admin › Funil que a build nova já envia origem (tabela "Por origem da instalação") | Planilha de medição pronta (campanhas, influenciadoras, semanal) |
 | 20 a 22 | Se aprovado: publicar em produção; ligar `PLAY.ativo` em `site/baixar.html` e rodar `deploy/atualizar-site.sh`; monitorar Crashlytics e nota | Se aprovado: ligar orgânico (virais) e avisar influenciadoras; mídia paga ainda não |
 
 ## 23/12 a 04/01 · entre o Natal e a volta

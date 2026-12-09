@@ -88,6 +88,7 @@ export async function detalheUsuaria(id: string) {
       plano: true, planoExpiraEm: true, planoEmTeste: true, trialUsado: true,
       cortesia: true, cortesiaAte: true, cortesiaMotivo: true,
       bloqueadoEm: true, bloqueioMotivo: true,
+      origemFonte: true, origemMeio: true, origemCampanha: true, origemConteudo: true,
       consentimentoLgpd: true, consentimentoData: true,
       consentimentoSaudeSexual: true, consentimentoSaudeSexualData: true,
       perfilCiclo: { select: { id: true } },

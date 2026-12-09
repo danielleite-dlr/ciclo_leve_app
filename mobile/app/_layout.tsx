@@ -9,6 +9,7 @@ import { AppLock } from '@/components/AppLock';
 import { AssinaturaProvider } from '@/contexts/AssinaturaContext';
 import { iniciarMonitoramento, registrarTela } from '@/services/monitoramento';
 import { avisarAbertura } from '@/services/instalacao';
+import { carregarOrigem } from '@/services/origem';
 import { aplicarOtaNaPrimeiraAbertura } from '@/services/atualizacao';
 import '../global.css';
 
@@ -29,7 +30,10 @@ export default function RootLayout() {
   }, []);
   // Primeira abertura depois de instalar ou atualizar (depois do OTA, para nao avisar duas vezes)
   useEffect(() => {
-    if (otaPronto) avisarAbertura();
+    if (!otaPronto) return;
+    avisarAbertura();
+    // Le de onde veio a instalacao (utm da Play) para mandar no cadastro
+    carregarOrigem();
   }, [otaPronto]);
   // Roboto embutida (ver components/ui/Text.tsx). Vem do proprio app, carrega em milissegundos.
   // Se falhar, segue com a fonte do sistema em vez de travar a abertura.

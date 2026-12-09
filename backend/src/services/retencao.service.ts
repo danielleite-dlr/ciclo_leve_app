@@ -1,7 +1,9 @@
 import { prisma } from '../config/database';
+import { condicaoOrigemSql } from './origem.service';
 
 // Retencao do painel admin: quem volta depois de se cadastrar e como as assinaturas
 // se movimentam mes a mes. So contagens: nenhum dado de saude.
+// Aceita um filtro por origem da instalacao (utm_source), para comparar canais.
 //
 // O sinal de atividade sao os registros diarios, nao o ultimo acesso: `users.ultimo_acesso`
 // e sobrescrito a cada acesso e nao guarda historico, enquanto registros_diarios tem uma
@@ -58,13 +60,14 @@ export type Retencao = Awaited<ReturnType<typeof calcularRetencao>>;
 
 const diaISO = (d: Date) => d.toISOString().slice(0, 10);
 
-export async function calcularRetencao(agora = new Date()) {
+export async function calcularRetencao(agora = new Date(), origem?: string) {
+  const filtro = condicaoOrigemSql(origem);
   const [[resumo], coortesBrutas, celulas, assinaturas] = await Promise.all([
     // Voltou no dia seguinte, esteve ativa na semana 2 e no mes 2. Cada uma conta so
     // quem ja teve tempo de chegar la (por isso o "elegiveis" de cada faixa).
     prisma.$queryRaw<ResumoBruto[]>`
       WITH base AS (
-        SELECT u.id, u.created_at::date AS dia_cadastro FROM users u WHERE u.deleted_at IS NULL
+        SELECT u.id, u.created_at::date AS dia_cadastro FROM users u WHERE u.deleted_at IS NULL ${filtro}
       ), reg AS (
         SELECT b.id, (r.data_registro - b.dia_cadastro) AS dia
           FROM base b JOIN registros_diarios r ON r.user_id = b.id
@@ -88,7 +91,7 @@ export async function calcularRetencao(agora = new Date()) {
     prisma.$queryRaw<CoorteBruta[]>`
       WITH base AS (
         SELECT date_trunc('week', u.created_at)::date AS coorte
-          FROM users u WHERE u.deleted_at IS NULL
+          FROM users u WHERE u.deleted_at IS NULL ${filtro}
       )
       SELECT coorte, COUNT(*)::int AS tamanho
         FROM base GROUP BY coorte ORDER BY coorte DESC LIMIT 12`,
@@ -99,7 +102,7 @@ export async function calcularRetencao(agora = new Date()) {
     prisma.$queryRaw<CelulaBruta[]>`
       WITH base AS (
         SELECT u.id, u.created_at::date AS dia_cadastro, date_trunc('week', u.created_at)::date AS coorte
-          FROM users u WHERE u.deleted_at IS NULL
+          FROM users u WHERE u.deleted_at IS NULL ${filtro}
       ), grade AS (
         SELECT b.coorte, b.id, b.dia_cadastro, s.semana
           -- ::int e obrigatorio: como parametro do Prisma o numero chega bigint, e
@@ -154,6 +157,7 @@ export async function calcularRetencao(agora = new Date()) {
 
   const r = resumo ?? { eleg1: 0, ativ1: 0, eleg7: 0, ativ7: 0, eleg30: 0, ativ30: 0 };
   return {
+    origem: origem ?? null,
     resumo: {
       dia1: { elegiveis: r.eleg1, ativas: r.ativ1 },
       semana2: { elegiveis: r.eleg7, ativas: r.ativ7 },

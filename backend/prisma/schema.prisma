@@ -41,7 +41,15 @@ model User {
   // Bloqueio pelo painel admin: login e chamadas autenticadas sao recusados
   bloqueadoEm    DateTime? @map("bloqueado_em") @db.Timestamp
   bloqueioMotivo String?   @map("bloqueio_motivo") @db.VarChar(200)
-  
+
+  // Origem da instalacao (utm_* do referrer da Play Store, lido pelo app e enviado no
+  // cadastro). Serve para o painel comparar canais de divulgacao. Nao e dado de saude.
+  origemFonte    String?   @map("origem_fonte") @db.VarChar(100)
+  origemMeio     String?   @map("origem_meio") @db.VarChar(100)
+  origemCampanha String?   @map("origem_campanha") @db.VarChar(100)
+  origemConteudo String?   @map("origem_conteudo") @db.VarChar(100)
+  origemBruta    String?   @map("origem_bruta") @db.VarChar(500)
+
   // LGPD
   consentimentoLgpd Boolean   @default(false) @map("consentimento_lgpd")
   consentimentoData DateTime? @map("consentimento_data") @db.Timestamp
@@ -70,6 +78,7 @@ model User {
   @@index([email])
   @@index([plano, planoExpiraEm])
   @@index([ultimoAcesso])
+  @@index([origemFonte])
 }
 
 // 2. PERFIL_CICLO

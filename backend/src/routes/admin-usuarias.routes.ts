@@ -174,6 +174,11 @@ ${aviso(req)}
 <dt>Último login</dt><dd>${dataHora(u.ultimoLogin)}</dd>
 <dt>Último uso do app</dt><dd>${dataHora(u.ultimoAcesso)}</dd>
 <dt>E-mail verificado</dt><dd>${sim(u.emailVerificado)}</dd>
+<dt>Origem</dt><dd>${
+      u.origemFonte || u.origemCampanha
+        ? h([u.origemFonte, u.origemMeio, u.origemCampanha, u.origemConteudo].filter(Boolean).join(' · '))
+        : '<span class="sub">sem origem registrada</span>'
+    }</dd>
 <dt>Perfil do ciclo</dt><dd>${u.perfilCiclo ? 'Preenchido' : selo('Não preenchido', 'aviso')}</dd>
 <dt>Uso</dt><dd>${u._count.registrosDiarios} registros diários · ${u._count.historicoMenstrual} ciclos no histórico${u.ultimoRegistroEm ? ` · último registro em ${dataHora(u.ultimoRegistroEm)}` : ''}</dd>
 ${u.bloqueadoEm ? `<dt>Bloqueada em</dt><dd>${dataHora(u.bloqueadoEm)} · ${h(u.bloqueioMotivo ?? '')}</dd>` : ''}

@@ -8,6 +8,8 @@ export const registerSchema = z.object({
     message: 'Data de nascimento inválida',
   }).transform((val) => new Date(val)).optional(),
   consentimentoLgpd: z.boolean().optional(),
+  // De onde veio a instalacao: o referrer da Play Store como o app leu (utm_*), sem interpretar
+  origem: z.object({ referrer: z.string().max(500).nullable().optional() }).optional(),
 });
 
 export const loginSchema = z.object({

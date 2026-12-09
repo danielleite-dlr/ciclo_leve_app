@@ -41,8 +41,9 @@ function linhaCoorte(c: Coorte) {
   const celulas = c.semanas
     .map((s) => {
       if (!s.disponivel) return '<td class="vazia">—</td>';
-      const p = pct(s.ativas, c.tamanho);
-      return `<td${fundo(p)}>${p}%<span class="n"> · ${num(s.ativas)}</span></td>`;
+      const p = pct(s.ativas, s.elegiveis);
+      const titulo = `${num(s.ativas)} de ${num(s.elegiveis)} que já viveram a semana ${s.semana}`;
+      return `<td${fundo(p)} title="${h(titulo)}">${p}%<span class="n"> · ${num(s.ativas)}/${num(s.elegiveis)}</span></td>`;
     })
     .join('');
   return `<tr><th scope="row">${h(rotuloCoorte(c.coorte))}</th><td>${num(c.tamanho)}</td>${celulas}</tr>`;
@@ -82,9 +83,9 @@ ${cartao('No mês 2', d.resumo.mes2.ativas, d.resumo.mes2.elegiveis, 'quem já t
 
 <h2>Coortes por semana de cadastro</h2>
 <div class="rolar"><table class="tab coortes"><thead><tr><th>Cadastrou em</th><th>Contas</th>${colunas}</tr></thead><tbody>${linhas}</tbody></table></div>
-<p class="legenda">Cada linha acompanha quem se cadastrou naquela semana; a porcentagem é sobre o tamanho da coorte.
-A "Sem 0" é a semana do próprio cadastro. O traço aparece quando a coorte ainda não teve tempo de chegar
-àquela semana.<br>
+<p class="legenda">Cada linha acompanha quem se cadastrou naquela semana, e a "Sem 0" é a semana do próprio cadastro.
+A porcentagem de cada célula é sobre quem já viveu aquela semana inteira (o "x/y" ao lado), não sobre a coorte toda:
+quem se cadastrou ontem não derruba a semana 4. O traço aparece enquanto ninguém da coorte completou a semana.<br>
 <b>O que olhar:</b> não o número de uma célula, e sim se a linha para de cair. Uma curva que estabiliza
 significa que esse grupo fica — é a sua base pagante. Uma curva que vai a zero significa que divulgação
 traria gente para um balde furado.</p>

@@ -70,23 +70,32 @@ app não faz e que contradiz o próprio aviso: risco desnecessário na revisão.
 
 ## 4. Capturas de tela
 
-As **duas primeiras** são as únicas que a maioria vê sem rolar a página, e hoje
-são prints puros, sem texto. Quem está decidindo entre cinco apps parecidos lê o
-texto antes de interpretar a tela.
+As cinco capturas **já estão prontas e boas**: frase grande no topo, mockup do
+aparelho e fundo rosa da marca. Não há trabalho de imagem a fazer.
 
-Sugestão de frase curta em cima de cada imagem (fonte grande, 3 a 6 palavras):
-
-| Print | Imagem atual | Frase sugerida |
+| Print | Tela | Frase atual |
 |---|---|---|
-| 01 | dias férteis | Seus dias férteis em destaque |
-| 02 | calendário | Saiba quando vem a próxima |
-| 03 | registro | Menos de um minuto por dia |
-| 04 | dicas do dia | O que fazer e evitar hoje |
+| 01 | dias férteis | Saiba os seus dias férteis |
+| 02 | calendário | Acompanhe o ciclo no calendário |
+| 03 | registro | Registre como você está em 1 minuto |
+| 04 | dicas do dia | Dicas do dia para o que você sente |
 | 05 | insights | Entenda os seus padrões |
 
-Vale também considerar trocar a ordem e começar pelo **calendário**: é a tela que
-a pessoa espera ver num "calendário menstrual" e confirma na hora que o app é o
-que ela procura.
+As legendas não entram na busca (são imagens, não texto indexado): elas servem
+para converter quem já chegou na página. Nesse papel estão cumprindo bem.
+
+### O que vale mudar: a ordem
+
+Começar pela **02 (calendário)** em vez da 01. Dois motivos:
+
+- O título agora é "CicloLeve Calendário Menstrual". A primeira captura é o que
+  confirma a promessa do título, e hoje ela mostra fertilidade, não calendário.
+- A 01 abre com "sua chance de engravidar está alta", o que faz o app parecer
+  só para quem quer engravidar. O app atende as duas intenções, e o calendário
+  é a tela que fala com todas.
+
+Ordem sugerida: **02, 01, 03, 04, 05** (muda só o arranjo na Play Console, sem
+mexer nos arquivos).
 
 ## 5. Outros sinais que a Play Store usa
 
@@ -115,6 +124,7 @@ Aplicado em `ficha.md` (falta copiar para a Play Console):
 
 Ainda aberto:
 
-- [ ] Colocar texto nas capturas de tela (pelo menos nas duas primeiras)
-- [ ] Avaliar começar as capturas pelo calendário
+- [ ] Colocar o calendário (02) como primeira captura na Play Console
 - [ ] Colar os textos novos na Play Console
+
+As capturas já têm texto e não precisam ser refeitas.

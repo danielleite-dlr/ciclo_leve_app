@@ -73,11 +73,12 @@ Termos de Uso: https://appcicloleve.atimoscrm.com.br/termos
 | Imagem de destaque | `destaque-1024x500.png` | 1024 × 500 |
 | Capturas de tela do telefone | `prints/01.png` a `prints/05.png` | 2 a 8 imagens, proporção 9:16 |
 
-Ordem sugerida das capturas: 01 dias férteis, 02 calendário, 03 registro, 04 dicas do dia, 05 insights.
+As capturas já vêm com a frase de destaque no topo e o mockup do aparelho.
 
-As imagens ainda são prints puros, sem texto. As frases sugeridas para cada uma (e a
-ideia de começar pelo calendário) estão em `aso.md`; as duas primeiras são as únicas
-que a maioria vê sem rolar a página.
+Ordem sugerida: **02 calendário, 01 dias férteis, 03 registro, 04 dicas do dia, 05 insights**.
+O calendário vem primeiro porque é a tela que confirma o título ("Calendário Menstrual")
+e fala com quem quer engravidar e com quem quer evitar; a 01 abre falando em chance de
+engravidar. O porquê está em `aso.md`.
 
 ## Categoria e contato (Presença na loja > Configurações da loja)
 

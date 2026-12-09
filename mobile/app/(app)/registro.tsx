@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
 import { format, isToday } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -14,6 +14,7 @@ import { useDiaAtual } from '@/hooks/useDiaAtual';
 import { SINTOMAS, SINTOMAS_EXTRAS, SintomaExtraKey, SintomaKey } from '@/constants/sintomas';
 import { Roda, faixa } from '@/components/onboarding/ui';
 import { atualizarLembrete } from '@/services/lembrete';
+import { contarRegistro } from '@/services/avaliacao';
 
 type SymptomKey = SintomaKey;
 
@@ -97,6 +98,9 @@ function SymptomSlider({
 
 export default function Registro() {
   const router = useRouter();
+  // primeiro=1: chegou aqui logo depois do cadastro, sem Home atras para voltar
+  const { primeiro } = useLocalSearchParams<{ primeiro?: string }>();
+  const oPrimeiro = primeiro === '1';
   const [loading, setLoading] = useState(false);
 
   const hoje = useDiaAtual();
@@ -184,6 +188,8 @@ export default function Registro() {
       });
       // Sintomas de hoje registrados: o lembrete de hoje nao precisa mais tocar
       atualizarLembrete(true);
+      // Conta para o pedido de avaliacao na loja (so no aparelho). Falha aqui nao atrapalha.
+      contarRegistro().catch(() => null);
       // App Saude (se ativado). Falha aqui nao atrapalha o registro.
       enviarSintomasSaude(new Date(), values).catch(() => null);
 
@@ -212,8 +218,11 @@ export default function Registro() {
     <View style={styles.screen}>
       {/* Top bar */}
       <View style={styles.topBar}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-          <MaterialIcons name="arrow-back" size={24} color={Colors.text} />
+        <TouchableOpacity
+          onPress={() => (oPrimeiro || !router.canGoBack() ? router.replace('/(app)/home') : router.back())}
+          style={styles.backBtn}
+        >
+          <MaterialIcons name={oPrimeiro ? 'close' : 'arrow-back'} size={24} color={Colors.text} />
         </TouchableOpacity>
         <Text style={styles.topTitle}>Registro Diário</Text>
         <View style={{ width: 40 }} />
@@ -225,7 +234,9 @@ export default function Registro() {
           <Text style={styles.todayTag}>{todayLabel}</Text>
           <Text style={styles.h1}>Como você está se sentindo?</Text>
           <Text style={styles.desc}>
-            Arraste cada barra até o que mais combina com o seu dia. As dicas de hoje partem dessas respostas.
+            {oPrimeiro
+              ? 'Este é o seu primeiro registro e leva menos de um minuto. Arraste cada barra até o que mais combina com o seu dia: a dica de hoje sai daqui.'
+              : 'Arraste cada barra até o que mais combina com o seu dia. As dicas de hoje partem dessas respostas.'}
           </Text>
         </View>
 

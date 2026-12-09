@@ -9,6 +9,7 @@ import { sairCompras } from '@/services/compras';
 import { useAssinatura } from '@/contexts/AssinaturaContext';
 import { limparLembrete } from '@/services/lembrete';
 import { limparBloqueio } from '@/services/bloqueio';
+import { limparAvaliacao } from '@/services/avaliacao';
 import { Colors } from '@/constants/Colors';
 import { ScreenHeader } from '@/components/ScreenHeader';
 
@@ -33,6 +34,7 @@ export default function ExcluirConta() {
             await sairCompras();
             await limparLembrete();
             await limparBloqueio();
+            await limparAvaliacao();
             setSenha('');
             router.replace('/(auth)/login');
             Alert.alert('Conta excluída', 'Seus dados foram apagados.');

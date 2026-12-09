@@ -71,7 +71,10 @@ export default function Planos() {
   }, [status, escolhido]);
 
   const sair = () => {
-    if (doOnboarding || !router.canGoBack()) router.replace('/(app)/home');
+    // Vindo do cadastro, o que faz o app valer e o primeiro registro: leva direto para ele
+    // em vez de soltar na Home (metade das novas contas nunca registrava).
+    if (doOnboarding) router.replace({ pathname: '/(app)/registro', params: { primeiro: '1' } });
+    else if (!router.canGoBack()) router.replace('/(app)/home');
     else router.back();
   };
 

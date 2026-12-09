@@ -24,6 +24,7 @@ router.post('/revenuecat', async (req: Request, res: Response) => {
       select: { id: true },
     });
     for (const u of usuarias) await assinaturaService.sincronizar(u.id);
+    await gravarEventoLoja(evento, usuarias[0]?.id ?? null);
     res.json({ ok: true });
   } catch (error: any) {
     console.error('[webhook revenuecat]', error?.message);
@@ -31,5 +32,33 @@ router.post('/revenuecat', async (req: Request, res: Response) => {
     res.status(500).json({ error: 'Falha ao processar' });
   }
 });
+
+/**
+ * Guarda o evento da loja em eventos_analytics para o funil do admin (historico de
+ * compras, renovacoes e cancelamentos, que o sincronizar nao preserva). Nunca falha
+ * o webhook: sem o registro, o estado da assinatura ja foi sincronizado.
+ */
+async function gravarEventoLoja(evento: Record<string, any>, userId: string | null) {
+  try {
+    await prisma.eventosAnalytics.create({
+      data: {
+        userId,
+        evento: `loja_${String(evento.type ?? 'desconhecido').toLowerCase()}`,
+        categoria: 'loja',
+        plataforma: typeof evento.store === 'string' ? evento.store.toLowerCase() : null,
+        propriedades: {
+          produto: evento.product_id ?? null,
+          periodo: evento.period_type ?? null, // TRIAL, NORMAL ou INTRO
+          ambiente: evento.environment ?? null, // SANDBOX ou PRODUCTION
+          precoLocal: evento.price_in_purchased_currency ?? null,
+          moeda: evento.currency ?? null,
+          motivoCancelamento: evento.cancel_reason ?? null,
+        },
+      },
+    });
+  } catch (error: any) {
+    console.error('[webhook revenuecat] evento nao gravado:', error?.message);
+  }
+}
 
 export { router as webhookRoutes };

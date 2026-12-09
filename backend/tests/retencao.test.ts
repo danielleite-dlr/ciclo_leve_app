@@ -22,13 +22,19 @@ const CELULAS = [
 ];
 const ASSINATURAS = [{ mes: '2026-12', novas: 2, renovacoes: 0, cancelamentos: 1, expiracoes: 0 }];
 
-/** As quatro consultas do servico, na ordem do Promise.all. */
-const respostasPadrao = () =>
-  db.$queryRaw
+/**
+ * As quatro consultas do servico, na ordem do Promise.all. A rota faz uma quinta (as fontes do
+ * seletor): so entra na fila quando o teste passa `fontes`, senao sobraria para o teste seguinte.
+ */
+const respostasPadrao = (fontes?: unknown[]) => {
+  const fila = db.$queryRaw
     .mockResolvedValueOnce(RESUMO)
     .mockResolvedValueOnce(COORTES)
     .mockResolvedValueOnce(CELULAS)
     .mockResolvedValueOnce(ASSINATURAS);
+  if (fontes) fila.mockResolvedValueOnce(fontes);
+  return fila;
+};
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -111,6 +117,25 @@ describe('GET /api/v1/admin/retencao', () => {
     expect(r.body.resumo.dia1.elegiveis).toBe(21);
     expect(r.body.coortes).toHaveLength(2);
     expect(r.body.assinaturas[0].mes).toBe('2026-12');
+  });
+
+  it('?origem=influ filtra as consultas e mostra o seletor com a fonte escolhida', async () => {
+    respostasPadrao([{ fonte: null, cadastros: 21 }, { fonte: 'influ', cadastros: 3 }]);
+    const r = await request(app).get('/api/v1/admin/retencao?origem=influ').set('Authorization', basic);
+    expect(r.status).toBe(200);
+    expect(r.text).toContain('origem: influ');
+    expect(r.text).toContain('<option value="influ" selected>influ (3)</option>');
+    expect(r.text).toContain('não filtram por origem');
+    // as tres consultas de usuarias levam o filtro (o Prisma.sql aninhado carrega o valor)
+    const comFiltro = db.$queryRaw.mock.calls.filter((c: any[]) => JSON.stringify(c.slice(1)).includes('influ'));
+    expect(comFiltro).toHaveLength(3);
+  });
+
+  it('sem nenhuma conta com origem, explica em vez de mostrar o seletor', async () => {
+    respostasPadrao([{ fonte: null, cadastros: 21 }]);
+    const r = await request(app).get('/api/v1/admin/retencao').set('Authorization', basic);
+    expect(r.text).toContain('nenhuma conta com origem ainda');
+    expect(r.text).not.toContain('name="origem"');
   });
 
   it('sem eventos da loja explica que a tabela se preenche sozinha', async () => {

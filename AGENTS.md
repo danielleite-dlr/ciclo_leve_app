@@ -59,6 +59,7 @@ npx expo start -c
   - bloquear/desbloquear (login → 403; chamadas autenticadas → 401 em até 1 min)
   - marcar e-mail como verificado; sincronizar com o RevenueCat
 - **Histórico de ações** (`/admin/acoes`): tabela `admin_acoes` com quem, o quê, em quem e quando
+- **Funil** (`/admin/funil`) e **Retenção** (`/admin/retencao`): aceitam `?origem=<utm_source>` (ou `origem=sem`) para comparar canais de divulgação. A origem vem do referrer da Play Store (`utm_*` do link em `site/baixar.html`), lido pelo app e enviado no cadastro (`users.origem_*`)
 - Sem dados de saúde no painel: só conta, plano, pagamentos, contagens e status dos consentimentos
 
 ### Observações de rede (mobile ↔ backend)

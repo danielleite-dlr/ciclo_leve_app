@@ -1,17 +1,20 @@
 import { Router } from 'express';
 import { calcularRetencao, Coorte, MAX_SEMANAS, pct, Retencao } from '../services/retencao.service';
-import { dataHora, h, layout } from '../utils/admin-html';
+import { filtroOrigem, FonteContagem, listarFontes } from '../services/origem.service';
+import { dataHora, h, layout, seletorOrigem } from '../utils/admin-html';
 
 // Retencao: GET /api/v1/admin/retencao (a senha e exigida no admin.routes).
 // Mostra quem volta depois de se cadastrar (coortes por semana) e o movimento
-// das assinaturas mes a mes.
+// das assinaturas mes a mes. ?origem=<utm_source> (ou "sem") restringe a um canal.
 
 const router = Router();
+const CAMINHO = '/api/v1/admin/retencao';
 
 router.get('/retencao', async (req, res) => {
-  const dados = await calcularRetencao();
+  const origem = filtroOrigem(req.query.origem);
+  const [dados, fontes] = await Promise.all([calcularRetencao(new Date(), origem), listarFontes()]);
   if (req.query.formato === 'json') return res.json(dados);
-  res.type('html').send(pagina(dados));
+  res.type('html').send(pagina(dados, fontes));
 });
 
 const num = (n: number) => n.toLocaleString('pt-BR');
@@ -57,7 +60,8 @@ const ESTILO = `<style>
 .legenda{color:var(--text-light);font-size:13px;margin:10px 4px 0}
 </style>`;
 
-function pagina(d: Retencao) {
+function pagina(d: Retencao, fontes: FonteContagem[]) {
+  const rotuloOrigem = d.origem ? ` · origem: ${d.origem === 'sem' ? 'sem origem' : d.origem}` : '';
   const colunas = Array.from({ length: MAX_SEMANAS }, (_, i) => `<th>Sem ${i}</th>`).join('');
   const linhas = d.coortes.length
     ? d.coortes.map(linhaCoorte).join('')
@@ -73,7 +77,8 @@ function pagina(d: Retencao) {
     'Retenção',
     'retencao',
     `${ESTILO}<h1>Retenção</h1>
-<div class="sub">Atualizado em ${dataHora(d.geradoEm)} · "ativa" = fez um registro diário no período</div>
+<div class="sub">Atualizado em ${dataHora(d.geradoEm)} · "ativa" = fez um registro diário no período${h(rotuloOrigem)}</div>
+${seletorOrigem(CAMINHO, fontes, d.origem ?? undefined)}
 
 <h2>Voltam depois de se cadastrar</h2><div class="grid">
 ${cartao('No dia seguinte', d.resumo.dia1.ativas, d.resumo.dia1.elegiveis, 'quem já tem 1+ dia de conta')}
@@ -91,6 +96,7 @@ significa que esse grupo fica — é a sua base pagante. Uma curva que vai a zer
 traria gente para um balde furado.</p>
 
 <h2>Assinaturas mês a mês</h2>
+${d.origem ? '<p class="sub">Os eventos da loja não filtram por origem: é o movimento geral do webhook.</p>' : ''}
 ${assinaturas}
 `,
     { atualizar: 300 }

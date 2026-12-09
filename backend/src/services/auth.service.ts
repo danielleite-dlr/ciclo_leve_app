@@ -4,6 +4,7 @@ import { generateToken, generateRefreshToken } from '../utils/jwt';
 import { User } from '@prisma/client';
 import { avisarAtividade, avisarCadastro } from './alerta.service';
 import { MENSAGEM_BLOQUEIO } from './bloqueio-conta.service';
+import { colunasOrigem, interpretarReferrer } from './origem.service';
 
 export class ContaBloqueadaError extends Error {
   constructor() {
@@ -13,7 +14,7 @@ export class ContaBloqueadaError extends Error {
 
 export class AuthService {
   async register(data: any) {
-    const { nome, email, senha, dataNascimento, consentimentoLgpd } = data;
+    const { nome, email, senha, dataNascimento, consentimentoLgpd, origem } = data;
 
     const existingUser = await prisma.user.findUnique({
       where: { email },
@@ -34,6 +35,8 @@ export class AuthService {
         // Aceite dos Termos e da Politica de Privacidade na criacao da conta
         consentimentoLgpd: !!consentimentoLgpd,
         consentimentoData: consentimentoLgpd ? new Date() : null,
+        // Origem da instalacao (utm_* da Play), para o painel comparar canais de divulgacao
+        ...colunasOrigem(interpretarReferrer(origem?.referrer)),
       },
     });
 

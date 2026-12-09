@@ -1,17 +1,21 @@
 import { Router } from 'express';
-import { calcularFunil, EtapasCoorte, Funil, pct } from '../services/funil.service';
-import { dataHora, h, layout } from '../utils/admin-html';
+import { calcularFunil, EtapasCoorte, EtapasOrigem, Funil, pct } from '../services/funil.service';
+import { filtroOrigem, FonteContagem, listarFontes } from '../services/origem.service';
+import { dataHora, h, layout, seletorOrigem } from '../utils/admin-html';
 
 // Funil de conversao: GET /api/v1/admin/funil (a senha e exigida no admin.routes).
 // Mostra, por coorte de cadastro, quantas chegaram a cada etapa ate virar pagante,
 // e os eventos de assinatura enviados pelo RevenueCat (webhook).
+// ?origem=<utm_source> (ou "sem") restringe a quem veio daquele canal.
 
 const router = Router();
+const CAMINHO = '/api/v1/admin/funil';
 
 router.get('/funil', async (req, res) => {
-  const funil = await calcularFunil();
+  const origem = filtroOrigem(req.query.origem);
+  const [funil, fontes] = await Promise.all([calcularFunil(new Date(), origem), listarFontes()]);
   if (req.query.formato === 'json') return res.json(funil);
-  res.type('html').send(pagina(funil));
+  res.type('html').send(pagina(funil, fontes));
 });
 
 const num = (n: number) => n.toLocaleString('pt-BR');
@@ -79,7 +83,15 @@ function cartao(titulo: string, valor: number, nota = '', destaque = false) {
   return `<div class="card${destaque ? ' destaque' : ''}"><div class="t">${h(titulo)}</div><div class="v">${num(valor)}</div>${nota ? `<div class="n">${h(nota)}</div>` : ''}</div>`;
 }
 
-function pagina(f: Funil) {
+/** Tabela "por origem": cada linha e uma fonte/meio/campanha, com a taxa sobre os cadastros da linha. */
+function linhaOrigem(o: EtapasOrigem) {
+  const taxa = (n: number) => `${num(n)} <span class="n">· ${pct(n, o.cadastros)}%</span>`;
+  const sem = '<span class="sub">—</span>';
+  return `<tr><td>${o.fonte ? h(o.fonte) : '<span class="sub">sem origem</span>'}</td><td>${o.meio ? h(o.meio) : sem}</td><td>${o.campanha ? h(o.campanha) : sem}</td>` +
+    `<td>${num(o.cadastros)}</td><td>${taxa(o.fezRegistro)}</td><td>${taxa(o.iniciouTeste)}</td><td>${taxa(o.pagante)}</td></tr>`;
+}
+
+function pagina(f: Funil, fontes: FonteContagem[]) {
   const linhas = ETAPAS.map(
     (e) =>
       `<tr><td>${h(e.nome)}${e.nota ? ` <span class="n">(${h(e.nota)})</span>` : ''}</td>` +
@@ -100,11 +112,22 @@ function pagina(f: Funil) {
         .join('')}</tbody></table></div>`
     : '';
 
+  const comOrigem = f.porOrigem.some((o) => o.fonte !== null);
+  const porOrigem = comOrigem
+    ? `<div class="rolar"><table class="tab num"><thead><tr><th>Fonte</th><th>Meio</th><th>Campanha</th><th>Cadastros</th><th>1º registro</th><th>Teste grátis</th><th>Pagante</th></tr></thead><tbody>${f.porOrigem
+        .map(linhaOrigem)
+        .join('')}</tbody></table></div>
+<p class="sub">Desde o início; a porcentagem é sobre os cadastros da linha. Use para comparar orgânico, anúncio e influenciadora antes de aumentar o gasto em um canal.</p>`
+    : '';
+
+  const rotuloOrigem = f.origem ? ` · origem: ${f.origem === 'sem' ? 'sem origem' : f.origem}` : '';
+
   return layout(
     'Funil',
     'funil',
     `${ESTILO_FUNIL}<h1>Funil de conversão</h1>
-<div class="sub">Atualizado em ${dataHora(f.geradoEm)} · do cadastro até a assinatura paga · cortesias não contam como pagantes</div>
+<div class="sub">Atualizado em ${dataHora(f.geradoEm)} · do cadastro até a assinatura paga · cortesias não contam como pagantes${h(rotuloOrigem)}</div>
+${seletorOrigem(CAMINHO, fontes, f.origem ?? undefined)}
 <h2>Assinaturas agora</h2><div class="grid">
 ${cartao('Pagantes', f.assinaturas.pagantes, 'plano da loja fora do teste', true)}
 ${cartao('Em teste grátis', f.assinaturas.emTeste)}
@@ -115,6 +138,8 @@ ${cartao('Testou e não assina', f.assinaturas.testouSemAssinar, 'não converteu
 <h2>Por coorte de cadastro</h2>
 <div class="rolar"><table class="tab num"><thead><tr><th>Etapa</th><th>Últimos 7 dias</th><th>Últimos 30 dias</th><th>Desde o início</th></tr></thead><tbody>${linhas}</tbody></table></div>
 <p class="sub">Cada coluna acompanha só quem se cadastrou naquele período; a porcentagem é sobre os cadastros da coluna (retenção é sobre quem já tem 7+ dias de conta).</p>
+${comOrigem ? '<h2>Por origem da instalação</h2>' : ''}
+${porOrigem}
 <h2>Eventos da loja (30 dias)</h2>
 ${eventos30d}
 ${ultimos}

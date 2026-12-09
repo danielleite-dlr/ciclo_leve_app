@@ -218,11 +218,18 @@ Vantagem sobre o link direto da Play: funciona também para quem abre no computa
 | Semanal | Firebase | `first_open` e `sign_up` por utm_campaign → inst→cad por canal |
 | Mensal | Planilha | CAC por pagante, receita líquida, decisão de fase |
 
-### 6.3 Melhoria do painel para a fase 1 (backlog, pequena)
+### 6.3 Origem no painel
 
-Guardar a origem (utm_source/utm_campaign) no cadastro da usuária, lida do referrer do
-Play no primeiro acesso, para o Funil e a Retenção poderem filtrar por canal. Sem
-isso, a comparação orgânico × pago × influenciadora fica só no Firebase.
+O app lê o referrer da Play na primeira abertura e manda no cadastro; o painel guarda
+fonte, meio, campanha e conteúdo em cada conta. Com isso:
+
+- **Funil** e **Retenção** têm um seletor "origem" no topo (todas, cada fonte, sem origem)
+- o Funil mostra a tabela "Por origem da instalação": cadastros, 1º registro, teste e
+  pagante por fonte / meio / campanha, para comparar orgânico × pago × influenciadora
+- o detalhe da conta em Usuárias mostra a origem
+
+Vale a partir da **próxima build nativa** (a leitura do referrer é código nativo; a
+build atual das testadoras não envia origem, e essas contas aparecem como "sem origem").
 
 ### 6.4 Dados de saúde e plataformas de anúncio (não negociável)
 

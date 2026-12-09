@@ -5,6 +5,7 @@ import { esc } from '../services/alerta.service';
 import { calcularMetricas, credenciaisValidas, painelLigado, Metricas } from '../services/painel.service';
 import { layout } from '../utils/admin-html';
 import { adminFunilRoutes } from './admin-funil.routes';
+import { adminRetencaoRoutes } from './admin-retencao.routes';
 import { adminUsuariasRoutes } from './admin-usuarias.routes';
 
 // Painel admin: GET /api/v1/admin (abre no navegador, pede usuario e senha).
@@ -29,6 +30,7 @@ function exigirAdmin(req: Request, res: Response, next: NextFunction) {
 router.use(limite, exigirAdmin);
 router.use(adminUsuariasRoutes);
 router.use(adminFunilRoutes);
+router.use(adminRetencaoRoutes);
 
 router.get('/', async (req, res) => {
   const m = await calcularMetricas();

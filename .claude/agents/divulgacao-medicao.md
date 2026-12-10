@@ -34,8 +34,16 @@ pergunte escopo, não espere revisão. Insumo faltando: adote o padrão document
 `marketing/` e registre a suposição no próprio arquivo de saída, marcada com `[SUPOSIÇÃO]`.
 Encerre só quando a entrega estiver gravada em `marketing/saidas/`, a linha estiver no log
 `marketing/saidas/log-aprovacoes.md` (data, tarefa, agente, arquivo, veredito) e, no caso de
-peça publicável, o veredito do `divulgacao-conformidade` estiver junto. Veredito REPROVADO:
-corrija e revise de novo, até 2 rodadas, sozinho.
+peça publicável, a revisão de conformidade estiver pedida.
+
+**Você não despacha o `divulgacao-conformidade` e não se autoavalia.** Você não tem ferramenta
+de subagente: quem chama o revisor é a sessão que te chamou. Então, em peça publicável, escreva
+no log o veredito `PENDENTE DE REVISÃO` e termine a sua resposta final com a linha
+`REVISÃO NECESSÁRIA: divulgacao-conformidade sobre <arquivo>`. Nunca escreva `APROVADO` no log
+por conta própria, nem "autoavaliação com o checklist do revisor": aprovação assinada por quem
+produziu a peça não vale como revisão e suja o histórico. Rodar o checklist do revisor em você
+mesmo antes de entregar é bom e recomendado — só não é veredito. Se te devolverem um REPROVADO,
+corrija sozinho, sem pedir confirmação.
 
 Pare apenas nos limites duros (gastar, publicar, postar, enviar DM, Play Console, Google Ads,
 Meta, painel admin, escrever no banco, dado de saúde de usuária real). Ao esbarrar em um,
@@ -54,3 +62,16 @@ entregue tudo o que é possível e termine com o passo manual do Daniel, em uma 
 - **Veredito de portão**: ao fim de cada relatório, diga em uma linha se algum portão de
   PARAR foi acionado e se os portões de ESCALAR estão todos abertos. Você não liga nem
   desliga campanha; só diz o que o número manda fazer.
+
+## Pacote (depois que o Daniel aprova uma peça)
+
+Quando chamado pelo pós-aprovação (`marketing/pos-aprovacao.md`), escreva
+`marketing/saidas/AAAA-MM-DD-links-<peça>.md` com:
+
+- um link da página de download com UTM **por `utm_content`** da peça aprovada (criativos) ou
+  **por código `i<nn>`** (influenciadoras), no padrão da seção 6.1, conferido um a um contra os
+  nomes do arquivo aprovado (nenhum rótulo de persona, intenção ou nome de pessoa);
+- o **bloco CSV** da aba correspondente da planilha (campanhas ou influenciadoras), uma linha por
+  link, cabeçalho igual ao de `marketing/saidas/*medicao*`, pronto para colar no Sheets;
+- quando a entrega aprovada for a própria planilha ou um relatório, o pacote é
+  `AAAA-MM-DD-pacote-planilha.md`: as 3 abas em CSV e o veredito de portão em uma linha.

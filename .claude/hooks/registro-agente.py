@@ -138,16 +138,94 @@ def envia_entrega(raiz, agente, caminho_arquivo):
     if not rel.startswith("marketing/saidas/"):
         return
     nome = os.path.basename(rel)
-    if rel.startswith("marketing/saidas/relatorios/") or nome.startswith("atividade."):
+    if rel.startswith("marketing/saidas/relatorios/") or nome.startswith("atividade.") or nome == "log-aprovacoes.md":
         return
     try:
         with open(caminho_arquivo, encoding="utf-8") as f:
-            texto = f.read(200_000)
+            texto = f.read(80_000)
     except Exception:
         return
     if not texto.strip():
         return
     manda(raiz, "/entrega", {"agente": agente, "arquivo": rel, "texto": texto})
+
+
+def varre_saidas(raiz, pasta, dados, agente):
+    """Manda para o quadro todo arquivo de marketing/saidas/ que mudou desde a ultima volta.
+
+    Vigiar os tools Write/Edit nao basta: quem grava por shell (`sed`, `python`, heredoc)
+    nao passa por eles, e a entrega ficava invisivel no painel. O mtime nao se importa com
+    qual ferramenta escreveu.
+    """
+    vistos = dados.get("mtimes") or {}
+    agora_vistos = {}
+    mudados = []
+    try:
+        nomes = os.listdir(pasta)
+    except Exception:
+        return
+    for nome in nomes:
+        if not nome.endswith(".md"):
+            continue
+        cheio = os.path.join(pasta, nome)
+        try:
+            if not os.path.isfile(cheio):
+                continue
+            m = int(os.path.getmtime(cheio))
+        except Exception:
+            continue
+        agora_vistos[nome] = m
+        if vistos.get(nome) != m:
+            mudados.append(cheio)
+    dados["mtimes"] = agora_vistos
+    # Primeira volta da sessao: so aprende o estado, nao reenvia a pasta inteira.
+    if not vistos:
+        return
+    for cheio in mudados:
+        envia_entrega(raiz, agente, cheio)
+
+
+ABANDONO_MIN = 120
+
+
+def fecha_abandonados(raiz, pasta, dados, eventos, agora):
+    """Agente com `inicio` ha mais de ABANDONO_MIN minutos e sem `fim`: a sessao caiu ou foi
+    interrompida, e ele ficaria para sempre em "Rodando" no quadro (e cada ferramenta da sessao
+    principal viraria "passo" dele). Fecha com um `fim` explicito, aqui e na API."""
+    ultimo = {}
+    for e in eventos:
+        if e.get("tipo") in ("inicio", "fim"):
+            ultimo[e.get("agente")] = e
+    fechou = False
+    for agente, e in ultimo.items():
+        if e.get("tipo") != "inicio":
+            continue
+        try:
+            inicio = datetime.fromisoformat(e.get("quando"))
+        except Exception:
+            continue
+        if (agora - inicio).total_seconds() < ABANDONO_MIN * 60:
+            continue
+        detalhe = f"encerrado automaticamente: {ABANDONO_MIN} min sem TERMINOU (sessao interrompida?)"
+        eventos.append({"quando": agora.isoformat(timespec="seconds"), "tipo": "fim", "agente": agente, "tarefa": detalhe})
+        anota_log(pasta, "TERMINOU", agente, detalhe)
+        envia(raiz, agente, "fim", detalhe)
+        fechou = True
+    if fechou:
+        dados["eventos"] = eventos[-LIMITE_EVENTOS:]
+    return fechou
+
+
+def raiz_do_git(caminho):
+    """Sobe ate a pasta que tem .git (ou .claude); sem achar, devolve o proprio caminho."""
+    atual = os.path.abspath(caminho)
+    while True:
+        if os.path.isdir(os.path.join(atual, ".git")) or os.path.isdir(os.path.join(atual, ".claude")):
+            return atual
+        pai = os.path.dirname(atual)
+        if pai == atual:
+            return os.path.abspath(caminho)
+        atual = pai
 
 
 def anota_log(pasta, rotulo, agente, detalhe):
@@ -183,7 +261,9 @@ def main():
 
     evento = d.get("hook_event_name")
     tool = d.get("tool_name") or ""
-    raiz = d.get("cwd") or os.getcwd()
+    # A raiz do projeto, nao o cwd: a sessao principal troca de pasta (backend/, deploy/) e o
+    # cwd do hook acompanha; sem isto, nascem backend/marketing/saidas/ e afins.
+    raiz = os.environ.get("CLAUDE_PROJECT_DIR") or raiz_do_git(d.get("cwd") or os.getcwd())
     pasta = os.path.join(raiz, PASTA)
     caminho = os.path.join(pasta, "atividade.json")
     try:
@@ -195,6 +275,7 @@ def main():
     eventos = dados.get("eventos") if isinstance(dados.get("eventos"), list) else []
     entrada = d.get("tool_input") or {}
     agora = datetime.now()
+    fecha_abandonados(raiz, pasta, dados, eventos, agora)
 
     # --- um agente comeca ---
     if tool == "Task" and evento == "PreToolUse":
@@ -202,7 +283,9 @@ def main():
         tarefa = str(entrada.get("description") or entrada.get("prompt") or "")[:90].replace("\n", " ").strip()
         eventos.append({"quando": agora.isoformat(timespec="seconds"), "tipo": "inicio", "agente": agente, "tarefa": tarefa})
         anota_log(pasta, "COMECOU", agente, tarefa)
-        grava_estado(caminho, {"atualizado": agora.isoformat(timespec="seconds"), "eventos": eventos[-LIMITE_EVENTOS:]})
+        dados["atualizado"] = agora.isoformat(timespec="seconds")
+        dados["eventos"] = eventos[-LIMITE_EVENTOS:]
+        grava_estado(caminho, dados)  # dados, nao dicionario novo: preserva o mapa de mtimes
         envia(raiz, agente, "inicio", tarefa)
         return
 
@@ -214,7 +297,9 @@ def main():
         detalhe = f"relatorio em relatorios/{arquivo}" if arquivo else "sem relatorio"
         eventos.append({"quando": agora.isoformat(timespec="seconds"), "tipo": "fim", "agente": agente, "tarefa": detalhe})
         anota_log(pasta, "TERMINOU", agente, detalhe)
-        grava_estado(caminho, {"atualizado": agora.isoformat(timespec="seconds"), "eventos": eventos[-LIMITE_EVENTOS:]})
+        dados["atualizado"] = agora.isoformat(timespec="seconds")
+        dados["eventos"] = eventos[-LIMITE_EVENTOS:]
+        grava_estado(caminho, dados)  # dados, nao dicionario novo: preserva o mapa de mtimes
         if texto.strip():
             envia(raiz, agente, "relatorio", texto[:TAMANHO_RELATORIO])
         envia(raiz, agente, "fim", detalhe)
@@ -224,8 +309,16 @@ def main():
     if evento == "PostToolUse":
         abertos = agentes_abertos(eventos)
         if not abertos:
+            # Sem agente aberto (sessao principal, ou agente retomado por mensagem, que nao
+            # passa pelo Task e por isso nao registra `inicio`): o passo nao vai para o quadro,
+            # mas a entrega vai — o arquivo em marketing/saidas/ existe, gravou quem gravou.
+            # Agente vazio: a API mantem o nome que o cartao ja tinha.
+            varre_saidas(raiz, pasta, dados, "")
+            grava_estado(caminho, dados)
             return
-        agente = abertos[-1]
+        # O payload do hook nao diz qual agente chamou a ferramenta. Com um so aberto a
+        # resposta e certa; com varios, nao da para saber, e dizer um nome seria mentira.
+        agente = abertos[0] if len(abertos) == 1 else f"{len(abertos)} agentes em paralelo"
         passo = descreve_passo(tool, entrada)
         dados["passo"] = {"quando": agora.isoformat(timespec="seconds"), "agente": agente, "texto": passo}
         dados["eventos"] = eventos[-LIMITE_EVENTOS:]
@@ -245,11 +338,11 @@ def main():
         if manda_passo:
             envia(raiz, agente, "passo", passo)
 
-        if tool in ("Write", "Edit", "MultiEdit", "NotebookEdit"):
-            alvo = entrada.get("file_path") or entrada.get("notebook_path")
-            if alvo:
-                caminho_alvo = alvo if os.path.isabs(str(alvo)) else os.path.join(raiz, str(alvo))
-                envia_entrega(raiz, agente, caminho_alvo)
+        # No cartao, nome so quando ele e certo: com varios agentes abertos, "N agentes em
+        # paralelo" serve de legenda do passo, nunca de autor da entrega. Vazio = a API
+        # mantem o nome que o cartao ja tinha.
+        varre_saidas(raiz, pasta, dados, agente if len(abertos) == 1 else "")
+        grava_estado(caminho, dados)
 
 
 main()

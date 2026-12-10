@@ -5,6 +5,7 @@ import {
   AgenteAtivo,
   decidir,
   decisoesPendentes,
+  ehDerivada,
   EventoAgente,
   ingestaoLigada,
   listarEntregas,
@@ -71,19 +72,27 @@ adminDivulgacaoIngestao.post('/divulgacao/atividade', (req, res) => {
   res.status(204).end();
 });
 
-adminDivulgacaoIngestao.post('/divulgacao/entrega', express.json({ limit: '1mb' }), async (req, res) => {
-  if (!exigirToken(req, res)) return;
-  const corpo = (req.body ?? {}) as { agente?: unknown; arquivo?: unknown; texto?: unknown };
-  const arquivo = typeof corpo.arquivo === 'string' ? corpo.arquivo.trim() : '';
-  const texto = typeof corpo.texto === 'string' ? corpo.texto : '';
-  if (!arquivo || !texto.trim()) return res.status(400).json({ error: 'Informe arquivo e texto' });
-  const e = await registrarEntrega({
-    agente: typeof corpo.agente === 'string' ? corpo.agente : 'agente',
-    arquivo,
-    texto,
-  });
-  res.status(201).json({ id: e.id, status: e.status });
-});
+adminDivulgacaoIngestao.post(
+  '/divulgacao/entrega',
+  express.json({ limit: '1mb' }),
+  (erro: Error & { type?: string }, _req: Request, res: Response, proximo: express.NextFunction) =>
+    erro?.type === 'entity.too.large'
+      ? res.status(413).json({ error: 'Arquivo grande demais: o limite é 1 MB' })
+      : proximo(erro),
+  async (req: Request, res: Response) => {
+    if (!exigirToken(req, res)) return;
+    const corpo = (req.body ?? {}) as { agente?: unknown; arquivo?: unknown; texto?: unknown };
+    const arquivo = typeof corpo.arquivo === 'string' ? corpo.arquivo.trim() : '';
+    const texto = typeof corpo.texto === 'string' ? corpo.texto : '';
+    if (!arquivo || !texto.trim()) return res.status(400).json({ error: 'Informe arquivo e texto' });
+    const e = await registrarEntrega({
+      agente: typeof corpo.agente === 'string' ? corpo.agente : 'agente',
+      arquivo,
+      texto,
+    });
+    res.status(201).json({ id: e.id, status: e.status });
+  },
+);
 
 adminDivulgacaoIngestao.get('/divulgacao/decisoes', async (req, res) => {
   if (!exigirToken(req, res)) return;
@@ -111,7 +120,17 @@ adminDivulgacaoIngestao.post('/divulgacao/decisoes/:id/aplicada', async (req, re
 
 export const adminDivulgacaoRoutes = Router();
 
-adminDivulgacaoRoutes.use('/divulgacao', express.urlencoded({ extended: false, limit: '200kb' }));
+// O formulario de decisao devolve o texto inteiro da entrega na textarea, e com acento o
+// url-encode quase triplica o tamanho (um arquivo de 54 kB vira ~75 kB). O limite acompanha o
+// da ingestao; acima dele, 413 com recado legivel em vez de 500.
+adminDivulgacaoRoutes.use('/divulgacao', express.urlencoded({ extended: false, limit: '1mb' }));
+adminDivulgacaoRoutes.use(
+  '/divulgacao',
+  (erro: Error & { type?: string }, _req: Request, res: Response, proximo: express.NextFunction) =>
+    erro?.type === 'entity.too.large'
+      ? res.status(413).send('Entrega grande demais para salvar pelo painel: o limite é 1 MB.')
+      : proximo(erro),
+);
 
 /** Botao Copiar: a CSP do helmet nao deixa script inline, entao vem deste arquivo. */
 adminDivulgacaoRoutes.get('/divulgacao/painel.js', (_req, res) => {
@@ -185,11 +204,13 @@ const SELO_STATUS: Record<string, [string, 'ok' | 'ruim' | 'aviso' | 'acc' | 'su
 function cartao(e: Entrega) {
   const [texto, tipo] = SELO_STATUS[e.status] ?? ['—', 'sub'];
   const espera = e.aplicada ? '' : '<div class="n">aguardando o computador aplicar</div>';
+  // Pacote/kit/links: saiu sozinho depois da aprovacao, nao pede clique
+  const derivada = ehDerivada(e.arquivo) ? ` ${selo('derivada', 'sub')}` : '';
   return `<a class="kcard" href="${BASE}/entrega/${e.id}">
 <div class="ktit">${h(e.titulo)}</div>
 <div class="kmeta">${h(e.agente)} · ${h(dia(e.recebidaEm))} ${h(hora(e.recebidaEm))}</div>
 <div class="kmeta"><code>${h(e.arquivo)}</code></div>
-<div>${selo(texto, tipo)}</div>${espera}</a>`;
+<div>${selo(texto, tipo)}${derivada}</div>${espera}</a>`;
 }
 
 function cartaoAgente(a: AgenteAtivo) {

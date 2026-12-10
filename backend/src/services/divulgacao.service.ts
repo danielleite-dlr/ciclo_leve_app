@@ -114,18 +114,34 @@ function tituloDoTexto(arquivo: string, texto: string) {
   return (linha || arquivo.split('/').pop() || arquivo).slice(0, 160);
 }
 
+/**
+ * Pacote, kit ou links: arquivo que os agentes derivam de uma entrega JA aprovada
+ * (marketing/pos-aprovacao.md). Nao pede decisao: entra direto em Aprovadas, marcado.
+ */
+export const ehDerivada = (arquivo: string) => /-(pacote|kit|links)-/.test(arquivo);
+
+export const COMENTARIO_DERIVADA = 'Derivada: gerada depois da sua aprovação, não pede decisão.';
+
 /** Chega do hook quando o agente escreve em marketing/saidas/. Conteudo novo volta a ser pendente. */
 export async function registrarEntrega(e: { agente: string; arquivo: string; texto: string }) {
   const arquivo = e.arquivo.slice(0, 200);
-  const texto = e.texto.slice(0, TAMANHO_ENTREGA);
+  const derivada = ehDerivada(arquivo);
+  const texto = comFimDeLinhaDoArquivo(e.texto).slice(0, TAMANHO_ENTREGA);
   const atual = await prisma.divulgacaoEntrega.findUnique({ where: { arquivo } });
-  const mudou = !atual || atual.texto !== texto;
+  // Diferenca so de fim de linha nao e conteudo novo: um texto que voltou do navegador fica
+  // gravado em CRLF, e comparar cru jogaria fora uma decisao ja tomada neste cartao.
+  const mudou = !atual || comFimDeLinhaDoArquivo(atual.texto) !== texto;
   const dados = {
-    agente: e.agente.slice(0, 60),
+    // Agente vazio (hook sem `inicio` registrado): mantem o nome que o cartao ja tinha.
+    agente: (e.agente.trim() || atual?.agente || 'agente').slice(0, 60),
     titulo: tituloDoTexto(arquivo, texto),
     texto,
     recebidaEm: new Date(),
-    ...(mudou ? { status: 'pendente', comentario: '', aplicada: true, decididaEm: null } : {}),
+    ...(mudou
+      ? derivada
+        ? { status: 'aprovada', comentario: COMENTARIO_DERIVADA, aplicada: true, decididaEm: new Date() }
+        : { status: 'pendente', comentario: '', aplicada: true, decididaEm: null }
+      : {}),
   };
   return prisma.divulgacaoEntrega.upsert({ where: { arquivo }, create: { arquivo, ...dados }, update: dados });
 }
@@ -136,13 +152,22 @@ export const listarEntregas = (limite = 60) =>
 export const acharEntrega = (id: string) =>
   prisma.divulgacaoEntrega.findUnique({ where: { id } }).catch(() => null);
 
+/**
+ * Fim de linha do jeito que o arquivo e gravado no disco.
+ *
+ * O HTML manda toda `textarea` com CRLF, mesmo quando nada foi editado. Sem normalizar, todo
+ * "aprovar" parecia uma edicao do Daniel e o /decisoes reescreveria o arquivo inteiro em CRLF.
+ */
+const comFimDeLinhaDoArquivo = (t: string) => t.replace(/\r\n/g, '\n');
+
 /** Decisao tomada no painel. `texto` diferente = o Daniel editou. */
 export async function decidir(id: string, dados: { status: StatusEntrega; comentario?: string; texto?: string }) {
   const atual = await acharEntrega(id);
   if (!atual) return null;
+  const enviado = typeof dados.texto === 'string' ? comFimDeLinhaDoArquivo(dados.texto) : undefined;
   const texto =
-    typeof dados.texto === 'string' && dados.texto.trim() && dados.texto !== atual.texto
-      ? dados.texto.slice(0, TAMANHO_ENTREGA)
+    typeof enviado === 'string' && enviado.trim() && enviado !== atual.texto
+      ? enviado.slice(0, TAMANHO_ENTREGA)
       : atual.texto;
   return prisma.divulgacaoEntrega.update({
     where: { id },

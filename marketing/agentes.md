@@ -39,14 +39,39 @@ https://apicicloleve.atimoscrm.com.br/api/v1/admin/divulgacao — quatro colunas
 Clicando no cartão você lê o conteúdo inteiro, **copia**, **edita** no próprio campo,
 escreve um comentário e decide: **Aprovar**, **Salvar alteração** ou **Reprovar**.
 
-A decisão fica guardada no banco e volta para cá com o comando `/decisoes`:
+A decisão fica guardada no banco e volta para cá com o comando `/decisoes` (ou sozinha, pelo
+vigia da VPS, ver abaixo):
 
-- aprovada → registra no `log-aprovacoes.md`
-- alterada → grava o texto que você editou por cima do arquivo
+- aprovada → conformidade fechada + **pacote** com tudo que não precisa de você (seção seguinte)
+- alterada → grava o texto que você editou por cima do arquivo e segue como aprovada
 - reprovada → chama o agente dono para refazer seguindo o seu comentário
 
 O quadro sobrevive a reinício da API (tabela `divulgacao_entregas`). Já a faixa de
 atividade ao vivo (quem está rodando, passos, relatórios) fica em memória e zera.
+
+## Depois que você aprova: roda sozinho
+
+Aprovar não encerra o trabalho do agente; encerra o seu. O contrato está em
+`marketing/pos-aprovacao.md`. Em resumo, para cada cartão que você aprova (ou edita e salva):
+
+1. A conformidade fecha primeiro: se a versão aprovada não tem veredito do
+   `divulgacao-conformidade`, ele roda; reprovou, o dono corrige (até 2 rodadas).
+2. Os agentes geram o **pacote** em paralelo, sem voltar para você: kit de produção (prompt do
+   avatar, folha de montagem, legenda por plataforma, configurações de upload), links com UTM e
+   CSV da planilha, pacote de envio por criadora (DM, link, cortesia, follow-ups), ou pacote
+   Play Console (campo por campo).
+3. O pacote entra no quadro já na coluna **Aprovadas**, com o selo "derivada", e começa pela
+   lista numerada do que só você faz: conta, upload, gravação, dinheiro, conversa.
+
+Você não precisa mais digitar `/decisoes`: o vigia da VPS (`deploy/decisoes-watch.sh`, timer
+`cicloleve-decisoes.timer`, a cada 5 min) vê a decisão no quadro e roda o `/decisoes` sozinho,
+em modo headless. Ele só gasta quando há decisão pendente, nunca roda dois ao mesmo tempo, e
+escreve `VIGIA` no `atividade.log` e o relatório em `marketing/saidas/relatorios/`. Para
+desligar: `systemctl disable --now cicloleve-decisoes.timer`.
+
+O que continua manual, e por quê, está na tabela do fim de `pos-aprovacao.md`. A próxima
+fronteira é a geração do vídeo pela API da ferramenta de avatar: com a chave, vira passo do
+agente.
 
 ## Como saber se um agente está trabalhando
 
@@ -98,4 +123,4 @@ Task), não pelo agente. Ou seja: o registro não depende da boa vontade do mode
 - Entrar no Play Console, no Google Ads, na Meta ou no painel admin
 - Escrever no banco (medição é `SELECT` apenas)
 - Ler ou exportar dado de saúde de usuária real para qualquer peça de divulgação
-- Executar tarefa sem você escrever `APROVADO`
+- Executar tarefa sem você escrever `APROVADO` ou aprovar no quadro (o pós-aprovação só roda sobre o que você já aprovou)

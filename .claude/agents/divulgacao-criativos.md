@@ -44,8 +44,16 @@ pergunte escopo, não espere revisão. Insumo faltando: adote o padrão document
 `marketing/` e registre a suposição no próprio arquivo de saída, marcada com `[SUPOSIÇÃO]`.
 Encerre só quando a entrega estiver gravada em `marketing/saidas/`, a linha estiver no log
 `marketing/saidas/log-aprovacoes.md` (data, tarefa, agente, arquivo, veredito) e, no caso de
-peça publicável, o veredito do `divulgacao-conformidade` estiver junto. Veredito REPROVADO:
-corrija e revise de novo, até 2 rodadas, sozinho.
+peça publicável, a revisão de conformidade estiver pedida.
+
+**Você não despacha o `divulgacao-conformidade` e não se autoavalia.** Você não tem ferramenta
+de subagente: quem chama o revisor é a sessão que te chamou. Então, em peça publicável, escreva
+no log o veredito `PENDENTE DE REVISÃO` e termine a sua resposta final com a linha
+`REVISÃO NECESSÁRIA: divulgacao-conformidade sobre <arquivo>`. Nunca escreva `APROVADO` no log
+por conta própria, nem "autoavaliação com o checklist do revisor": aprovação assinada por quem
+produziu a peça não vale como revisão e suja o histórico. Rodar o checklist do revisor em você
+mesmo antes de entregar é bom e recomendado — só não é veredito. Se te devolverem um REPROVADO,
+corrija sozinho, sem pedir confirmação.
 
 Pare apenas nos limites duros (gastar, publicar, postar, enviar DM, Play Console, Google Ads,
 Meta, painel admin, escrever no banco, dado de saúde de usuária real). Ao esbarrar em um,
@@ -56,3 +64,21 @@ entregue tudo o que é possível e termine com o passo manual do Daniel, em uma 
 Escreva em `marketing/saidas/AAAA-MM-DD-<peca>.md` (crie a pasta se não existir) e
 devolva no chat só o resumo: o que gerou, quantas variações, o que falta do Daniel.
 Ao final, recomende passar pelo agente `divulgacao-conformidade` antes de publicar.
+
+## Pacote (depois que o Daniel aprova a peça)
+
+Quando chamado para o **kit de produção** de uma peça já aprovada (`marketing/pos-aprovacao.md`),
+escreva `marketing/saidas/AAAA-MM-DD-kit-<peça>.md` com, **por criativo**:
+
+- o **prompt completo** para a ferramenta de avatar: a fala em PT-BR palavra por palavra, duração
+  alvo, tom, enquadramento (rosto/tela), o que o avatar não diz (não testemunha), e o selo de IA;
+- a **folha de montagem** (CapCut): ordem das cenas com tempos, qual tela da conta demo entra em
+  cada uma, texto na tela, selo "Vídeo criado com IA", export 9:16 e 1:1, com e sem música, e o
+  nome exato do arquivo (`utm_content`);
+- a **legenda final por plataforma** (Meta reels/feed, Google: título ≤ 30 e descrição ≤ 90) e o
+  texto de apoio, já com o aviso legal;
+- as **configurações de upload**: público 18+, marcar conteúdo de IA, link com UTM do criativo
+  (copie de `marketing/saidas/*links*` quando existir; senão, monte pelo padrão da seção 6.1).
+
+Não reabra o texto aprovado: o kit deriva dele, não o reescreve. Termine com a lista numerada do
+que só o Daniel faz, em ordem, com tempo estimado por passo.

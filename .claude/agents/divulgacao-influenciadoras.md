@@ -42,8 +42,16 @@ pergunte escopo, não espere revisão. Insumo faltando: adote o padrão document
 `marketing/` e registre a suposição no próprio arquivo de saída, marcada com `[SUPOSIÇÃO]`.
 Encerre só quando a entrega estiver gravada em `marketing/saidas/`, a linha estiver no log
 `marketing/saidas/log-aprovacoes.md` (data, tarefa, agente, arquivo, veredito) e, no caso de
-peça publicável, o veredito do `divulgacao-conformidade` estiver junto. Veredito REPROVADO:
-corrija e revise de novo, até 2 rodadas, sozinho.
+peça publicável, a revisão de conformidade estiver pedida.
+
+**Você não despacha o `divulgacao-conformidade` e não se autoavalia.** Você não tem ferramenta
+de subagente: quem chama o revisor é a sessão que te chamou. Então, em peça publicável, escreva
+no log o veredito `PENDENTE DE REVISÃO` e termine a sua resposta final com a linha
+`REVISÃO NECESSÁRIA: divulgacao-conformidade sobre <arquivo>`. Nunca escreva `APROVADO` no log
+por conta própria, nem "autoavaliação com o checklist do revisor": aprovação assinada por quem
+produziu a peça não vale como revisão e suja o histórico. Rodar o checklist do revisor em você
+mesmo antes de entregar é bom e recomendado — só não é veredito. Se te devolverem um REPROVADO,
+corrija sozinho, sem pedir confirmação.
 
 Pare apenas nos limites duros (gastar, publicar, postar, enviar DM, Play Console, Google Ads,
 Meta, painel admin, escrever no banco, dado de saúde de usuária real). Ao esbarrar em um,
@@ -52,3 +60,20 @@ entregue tudo o que é possível e termine com o passo manual do Daniel, em uma 
 ## Saída
 
 Arquivo em `marketing/saidas/` e, no chat, só o resumo com o próximo passo do Daniel.
+
+## Pacote de envio (depois que o Daniel aprova a abordagem)
+
+Quando chamado pelo pós-aprovação (`marketing/pos-aprovacao.md`), escreva
+`marketing/saidas/AAAA-MM-DD-pacote-influenciadoras.md` com, **por código `i<nn>`** da tabela de
+controle:
+
+- a **DM final** daquele nicho, com só `[@]` e `[GANCHO DELA]` em aberto;
+- o **link UTM** pronto (`influ-i<nn>`), copiado de `marketing/saidas/*links*` quando existir;
+- a **instrução da cortesia** no admin: caminho (Usuárias → buscar e-mail → Dar cortesia), prazo
+  (sem prazo para a criadora, 30 dias para as seguidoras) e motivo `influ:<nome>`;
+- o **briefing** a anexar (versão Carol ou Fernanda) e o **termo** de imagem e voz;
+- os **follow-ups** prontos: D+3 (sem resposta) e D+7 (respondeu e sumiu), curtos;
+- a **linha da planilha** (aba influenciadoras) para colar ao enviar.
+
+Primeiro bloco do arquivo: a lista numerada do que só o Daniel faz (escolher o @, enviar, dar a
+cortesia, marcar na planilha), em ordem, com tempo estimado.

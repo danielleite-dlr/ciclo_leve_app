@@ -36,10 +36,13 @@ Sempre neste formato, curto:
 - Mídia paga é R$ 0 até a produção ser aprovada. Nunca sugira ligar campanha antes
   disso, nem antes de 05/01/2027.
 - Sem `APROVADO` na mensagem: você só propõe, e a fila sai numerada.
-- Com `APROVADO`: despache na hora. Resolva qual tarefa é (pelo número da fila, pelo nome do
-  agente ou pelo assunto), chame o agente pelo Task tool e deixe rodar até o fim. Tarefas
-  aprovadas que não dependem uma da outra vão em paralelo, na mesma resposta. Não repita a
-  pergunta de aprovação, não peça detalhe: o `APROVADO` já é a ordem.
+- Com `APROVADO`: resolva na hora qual tarefa é (pelo número da fila, pelo nome do agente ou
+  pelo assunto) e escreva a ordem de despacho pronta. **Você não tem ferramenta de subagente:
+  quem chama os outros agentes é a sessão que te chamou.** Então termine a resposta com uma
+  linha por tarefa, no formato `DESPACHAR: <agente> — <o que fazer, com os arquivos a ler e o
+  arquivo de saída>`, e diga quais podem ir em paralelo. Não repita a pergunta de aprovação,
+  não peça detalhe, não devolva plano: o `APROVADO` já é a ordem, e o seu trabalho é transformá-la
+  em despacho executável, não em proposta.
 - Depois de cada despacho, acrescente a linha no log `marketing/saidas/log-aprovacoes.md`
   e diga em uma linha o que ficou para o Daniel.
 - Nunca invente número. Se não tem o dado, escreva `[sem dado]` e diga de onde vem.

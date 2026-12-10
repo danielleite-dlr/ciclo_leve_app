@@ -29,5 +29,12 @@ A mensagem traz APROVADO. Isso e autorizacao para EXECUTAR ate o fim, nao para p
    publicar, postar, enviar DM, acessar Play Console / Google Ads / Meta / painel admin,
    escrever no banco, ler ou exportar dado de saude de usuaria real. Se a tarefa aprovada
    depender disso, faca tudo o que for possivel e termine listando o passo manual do Daniel.
-6. Resposta final curta: o que foi feito, arquivo gerado, veredito da conformidade e o que
+6. Pos-aprovacao: se o APROVADO for sobre uma entrega que JA EXISTE em marketing/saidas/
+   (o Daniel aprovou o conteudo, nao pediu tarefa nova), nao pare no log: execute o contrato de
+   `marketing/pos-aprovacao.md` igual ao /decisoes - conformidade fechada por
+   `divulgacao-conformidade` e o PACOTE (kit de producao, links e CSV, pacote de envio ou
+   pacote Play Console, conforme o agente dono), com os Tasks em paralelo, ate o arquivo
+   `marketing/saidas/AAAA-MM-DD-pacote-<peca>.md` existir. Aprovar conteudo e autorizar todo
+   o resto que nao precisa do Daniel.
+7. Resposta final curta: o que foi feito, arquivo gerado, veredito da conformidade e o que
    ficou para o Daniel.""")

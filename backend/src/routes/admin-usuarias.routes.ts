@@ -14,7 +14,10 @@ import { data, dataHora, h, iniciais, layout, selo } from '../utils/admin-html';
 //   GET  /admin/acoes               historico de tudo o que foi feito no painel
 
 const router = Router();
-router.use(express.urlencoded({ extended: false, limit: '10kb' }));
+// Com escopo no proprio caminho: sem o '/usuarias' este parser pegaria o corpo de todo POST
+// em /admin/* (os routers sao montados em serie) e o limite de 10 kB valeria para rotas de
+// outro router, como a decisao do quadro de divulgacao, que manda o arquivo inteiro.
+router.use('/usuarias', express.urlencoded({ extended: false, limit: '10kb' }));
 
 const BASE = '/api/v1/admin';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

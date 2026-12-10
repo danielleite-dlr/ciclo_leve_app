@@ -1,0 +1,10 @@
+[Unit]
+Description=CicloLeve: aplica as decisoes do quadro de divulgacao (roda /decisoes quando ha decisao nova)
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/root/ciclo_leve_app
+ExecStart=/root/ciclo_leve_app/deploy/decisoes-watch.sh
+Environment=HOME=/root
+Nice=10

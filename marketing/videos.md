@@ -152,7 +152,12 @@ antes dos 3 s em orgânico.
 
 - Pasta: `marketing/videos/` (fora do git se os arquivos passarem de alguns MB;
   usar Drive e deixar aqui só os roteiros) [AJUSTAR]
-- Nome de arquivo: `[tipo]_[persona]_[gancho]_[versao].mp4` (ex.: `ugc-ia_carol_atraso_v2.mp4`)
+- Nome de arquivo: `[tipo]_[persona em codigo]_[gancho em codigo]_[versao].mp4`
+  (ex.: `ugc-ia_p2_g12_v2.mp4`). Persona e gancho vao em codigo, nunca em claro: o nome
+  do arquivo viaja para o `utm_content`, que o app grava em `users.origem_*` por conta
+  (plano-de-midia.md 6.3 e 6.4). `carol`, `fernanda`, `tentante`, `atraso` e `fertil`
+  no link etiquetariam cada usuaria com uma inferencia de saude. A traducao de cada
+  codigo fica na matriz de criativos e na planilha de medicao
 - Música: só biblioteca livre ou do próprio Meta/TikTok; se vai virar anúncio, exportar
   também sem música
 - Legendas embutidas (CapCut), fonte grande, cor da marca para destaque

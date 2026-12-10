@@ -191,8 +191,28 @@ https://play.google.com/store/apps/details?id=com.cicloleve.app&referrer=utm_sou
 |---|---|
 | utm_source | google, meta, tiktok, influ, site, whatsapp, organico |
 | utm_medium | cpc, cpi, reels, stories, bio, post |
-| utm_campaign | fase1-carol, fase1-fernanda, influ-{nome}, lancamento |
-| utm_content | nome do criativo (ex.: ugc-ia_carol_atraso_v2) |
+| utm_campaign | fase1-p1, fase1-p2, influ-i{nn}, lancamento |
+| utm_content | nome do arquivo do criativo, em código (ex.: ugc-ia_p1_g01_v1) |
+| utm_term | não usar (nunca `{keyword}` do Google Ads) |
+
+**O rótulo não pode ir no link.** O `utm_*` não é só nome de relatório: o referrer da Play é
+lido pelo app e gravado **por conta** em `users.origem_fonte / origem_meio / origem_campanha /
+origem_conteudo` (6.3), e o mesmo valor aparece no Google Ads, na Meta e no Firebase. Um
+`utm_campaign=fase1-fernanda` ("persona tentante") ou um `utm_content` com sintoma
+("menstruacao-atrasada"), fertilidade ("dias-ferteis") ou `utm_term` com a palavra-chave
+buscada guardaria uma **inferência de saúde sobre pessoa identificável** — proibido em 6.4
+("nem como evento personalizado, nem como nome de público") e em AGENTS.md ("Sem dados de
+saúde no painel"). Mesma regra para nome de pessoa: `influ-i{nn}` em vez do @ da criadora.
+
+Então o link leva **código** e a tradução fica em arquivo de marketing, sem vínculo com conta:
+
+| Código | Significa | Onde está a tradução |
+|---|---|---|
+| `p1` / `p2` | persona do gancho | `marketing/saidas/2026-12-10-matriz-12-criativos.md` seção 0 |
+| `g{nn}` | gancho da seção 3.1 | mesma tabela |
+| `v1`..`v4` | abertura (rosto/tela) × CTA | mesma tabela |
+| `i{nn}` | criadora | `marketing/saidas/influenciadoras-controle.md` (linha `nn`) |
+| `viral_v{nn}` | vídeo orgânico | `marketing/videos.md` seção 3 (número da ideia) |
 
 O Firebase Analytics no Android lê o referrer da Play Store sozinho: instalações e
 eventos (`first_open`, `sign_up`) aparecem por campanha sem código novo. O Play Console
@@ -203,7 +223,7 @@ Play fica atrás de `PLAY.ativo` no script da página: ligar no dia da aprovaç�
 produção.
 
 Então, para divulgar, basta mandar as pessoas para a página com os UTMs:
-`https://appcicloleve.atimoscrm.com.br/baixar.html?utm_source=influ&utm_medium=bio&utm_campaign=influ-nome`.
+`https://appcicloleve.atimoscrm.com.br/baixar.html?utm_source=influ&utm_medium=bio&utm_campaign=influ-i01`.
 Vantagem sobre o link direto da Play: funciona também para quem abre no computador
 (QR code mantém a URL com UTM) e para quem está no iPhone (vê o aviso).
 

@@ -27,7 +27,12 @@ const corsOptions =
 app.use(helmet());
 app.use(cors(corsOptions));
 app.use(compression());
-app.use(express.json());
+// A entrega do quadro de divulgacao pode passar de 100 kB (um arquivo inteiro de marketing),
+// entao ela tem o proprio parser, com limite maior, na rota. As demais seguem no padrao.
+const ENTREGA_DIVULGACAO = '/api/v1/admin/divulgacao/entrega';
+app.use((req, res, next) =>
+  req.path === ENTREGA_DIVULGACAO ? next() : express.json()(req, res, next),
+);
 
 // Docs (Swagger): expostas apenas fora de producao para nao entregar o mapa da API.
 if (process.env.NODE_ENV !== 'production') {

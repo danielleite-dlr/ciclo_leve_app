@@ -74,6 +74,32 @@ nav a:hover{background:var(--bg);text-decoration:none}nav a.atual{background:var
 .selo.aviso{background:var(--warn-light);color:var(--warn-dark)}
 
 /* Formularios (Input e Button do app) */
+
+/* Quadro (colunas tipo kanban) */
+.kboard{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:start}
+.kcol{background:#efeced;border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.kcolt{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--text-light);padding:2px 4px}
+.kponto{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.kqtd{margin-left:auto;background:var(--surface);border-radius:999px;padding:1px 9px;font-size:12px;color:var(--text-light)}
+.kcard{display:block;background:var(--surface);border-radius:16px;padding:12px 14px;text-decoration:none;color:var(--text);font-weight:400}
+.kcard:hover{box-shadow:0 2px 10px rgba(0,0,0,.07);text-decoration:none}
+.kcard.rodando{border-left:4px solid var(--primary)}
+.ktit{font-weight:800;font-size:14px;line-height:1.35;margin-bottom:4px}
+.kmeta{font-size:12px;color:var(--text-light);line-height:1.5;word-break:break-word}
+.kmeta code{font-size:11px}
+.kvazio{font-size:12.5px;color:var(--text-light);padding:10px 4px}
+@media (max-width:860px){.kboard{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.kboard{grid-template-columns:1fr}}
+
+/* Cartao aberto: conteudo, edicao e decisao */
+.ta{width:100%;background:var(--surface);border:1px solid var(--input-border);border-radius:16px;padding:14px;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--text);resize:vertical}
+.ta.baixa{font-family:Roboto,system-ui,sans-serif;font-size:14px}
+.rot{display:block;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--text-light);margin:16px 4px 8px}
+.linha-acoes{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
+.botao-link{display:inline-flex;align-items:center;font-weight:800;font-size:15px;border-radius:999px;padding:11px 20px;background:var(--surface);border:1px solid var(--border);color:var(--primary-dark);text-decoration:none}
+.botao-link:hover{background:var(--bg);text-decoration:none}
+.pre{white-space:pre-wrap;word-break:break-word;font:13px/1.6 Roboto,system-ui,sans-serif;margin:10px 0 0}
+
 input,select,button{font:inherit;color:var(--text)}
 input,select{background:var(--input-bg);border:1px solid var(--input-border);border-radius:12px;padding:11px 14px;outline:none}
 input:focus,select:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-light)}
@@ -105,6 +131,7 @@ const MENU = [
   { href: '/api/v1/admin/retencao', nome: 'Retenção', id: 'retencao' },
   { href: '/api/v1/admin/usuarias', nome: 'Usuárias', id: 'usuarias' },
   { href: '/api/v1/admin/acoes', nome: 'Histórico de ações', id: 'acoes' },
+  { href: '/api/v1/admin/divulgacao', nome: 'Divulgação', id: 'divulgacao' },
 ];
 
 /** Pagina completa do painel com menu. `atualizar` (segundos) recarrega sozinha. */

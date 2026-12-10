@@ -59,6 +59,14 @@ npx expo start -c
   - bloquear/desbloquear (login → 403; chamadas autenticadas → 401 em até 1 min)
   - marcar e-mail como verificado; sincronizar com o RevenueCat
 - **Histórico de ações** (`/admin/acoes`): tabela `admin_acoes` com quem, o quê, em quem e quando
+- **Divulgação** (`/admin/divulgacao`): quadro de trabalho dos agentes do Claude Code, em
+  quatro colunas (Rodando, Em revisão, Devolvidas, Aprovadas). O cartão abre com o conteúdo
+  inteiro da entrega: copiar, editar, comentar e decidir (aprovar, salvar alteração,
+  reprovar). As entregas ficam na tabela `divulgacao_entregas`; a atividade ao vivo (passos
+  e relatórios) fica em memória. O comando `/decisoes`, no Claude Code, busca o que foi
+  decidido e aplica. Alimentado pelo hook `.claude/hooks/registro-agente.py`,
+  que faz `POST /admin/divulgacao/atividade` com `x-divulgacao-token` (`DIVULGACAO_TOKEN` do `.env`).
+  A lista fica na memória da API e zera quando ela reinicia
 - **Funil** (`/admin/funil`) e **Retenção** (`/admin/retencao`): aceitam `?origem=<utm_source>` (ou `origem=sem`) para comparar canais de divulgação. A origem vem do referrer da Play Store (`utm_*` do link em `site/baixar.html`), lido pelo app e enviado no cadastro (`users.origem_*`)
 - Sem dados de saúde no painel: só conta, plano, pagamentos, contagens e status dos consentimentos
 

@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Divulgação do CicloLeve</title>
+<meta name="claude:search" content="Painel de divulgação do aplicativo CicloLeve, no formato de uma agência de marketing interna: o que fazer hoje, o funil atual contra os portões de escala, a linha do tempo das fases até fevereiro e um quadro de 26 ações divididas por frente, cada uma com dono e botão de aprovação que copia o comando do agente responsável, que roda sozinho ao receber a palavra APROVADO, com log de atividade para acompanhar. Funciona como quadro de campanha, plano de mídia visual e painel de aprovação de tarefas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Design system do CicloLeve: tokens iguais aos de mobile/constants/Colors.ts,
+   mobile/tailwind.config.js e site/estilo.css. Nunito como no site, Caveat na nota à mão.
+   Tema único claro, porque o app e o site não têm tema escuro.
+   Layout: coluna de 1120px (--largura do site); painéis em grid que colapsa em 1 no celular. */
+:root{
+  color-scheme: light;
+  /* --- tokens do DS --- */
+  --rosa:#e37c96;
+  --rosa-forte:#d9667f;
+  --rosa-escuro:#c85a77;
+  --rosa-claro:#f9dce4;
+  --rosa-fundo:#fdf0f4;
+  --verde:#14b8a6;
+  --verde-escuro:#0f766e;
+  --verde-claro:#ccf2ec;
+  --secundaria:#db2777;
+  --fundo:#ffffff;
+  --cinza-fundo:#f6f3f4;
+  --texto:#1b1d1c;
+  --texto-suave:#5b605e;
+  --borda:#efe3e7;
+  --borda-forte:#e4d6db;
+  --erro:#ef4444;
+  --largura:1120px;
+  --sombra:0 18px 40px -18px rgba(150,70,95,.35);
+  --sombra-leve:0 8px 24px -18px rgba(150,70,95,.4);
+  /* --- fora do DS: o DS só define sucesso e erro, e o painel precisa de um estado intermediário --- */
+  --atencao:#a85f12;
+  --erro-texto:#c13a2c;
+  /* --- raios do DS: 999 pílula, 24 cartão grande, 20 cartão, 16 bloco, 12 item --- */
+  --r-cartao:24px;
+  --r-bloco:20px;
+  --r-item:16px;
+  --r-mini:12px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--cinza-fundo); color:var(--texto);
+  font-family:'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size:15px; line-height:1.6; -webkit-font-smoothing:antialiased;
+}
+.pagina{max-width:var(--largura); margin:0 auto; padding:28px 20px 72px; display:flex; flex-direction:column; gap:24px}
+h1,h2,h3{margin:0; text-wrap:balance}
+h1{font-size:clamp(30px,4vw,42px); font-weight:900; line-height:1.08; letter-spacing:-.5px}
+h1 em{font-style:normal; color:var(--rosa)}
+h2{font-size:22px; font-weight:900; letter-spacing:-.2px}
+h3{font-size:16px; font-weight:800}
+p{margin:0}
+.eyebrow{font-size:12px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--rosa-escuro)}
+.sub{color:var(--texto-suave); max-width:62ch; font-size:16px}
+a{color:var(--rosa-escuro)}
+.num{font-variant-numeric:tabular-nums}
+.mao{font-family:'Caveat', cursive; font-size:22px; color:var(--verde-escuro); line-height:1.1;
+  transform:rotate(-2deg); display:inline-block}
+
+/* topo */
+.topo{display:flex; gap:24px; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; padding-top:6px}
+.marca{display:flex; gap:14px; align-items:center; margin-bottom:8px}
+.marca svg{flex:none}
+.topo-dir{display:flex; flex-direction:column; align-items:flex-end; gap:8px}
+.selo{display:inline-flex; align-items:center; gap:8px; font-weight:800; font-size:14px; color:var(--texto);
+  background:var(--fundo); border:1px solid var(--borda); border-radius:999px; padding:8px 16px; box-shadow:var(--sombra-leve)}
+.selo .ponto{width:8px; height:8px; border-radius:50%; background:var(--verde); box-shadow:0 0 0 4px var(--verde-claro); flex:none}
+.data{font-size:13px; color:var(--texto-suave); font-weight:600}
+
+/* ao vivo */
+.aovivo{background:var(--fundo); border:1px solid var(--borda); border-left:5px solid var(--borda-forte);
+  border-radius:var(--r-bloco); padding:16px 20px; box-shadow:var(--sombra-leve);
+  display:grid; grid-template-columns:1fr auto; gap:10px 20px; align-items:center}
+.aovivo.trabalhando{border-left-color:var(--rosa); background:linear-gradient(90deg,var(--rosa-fundo),var(--fundo) 40%)}
+.aovivo.parado{border-left-color:var(--verde)}
+.aovivo.offline{border-left-color:var(--borda-forte)}
+.aovivo-estado{display:flex; gap:13px; align-items:center; min-width:0}
+.pulso{width:12px; height:12px; border-radius:50%; background:var(--texto-suave); flex:none;
+  box-shadow:0 0 0 4px var(--cinza-fundo)}
+.aovivo.trabalhando .pulso{background:var(--rosa); box-shadow:0 0 0 4px var(--rosa-claro); animation:bate 1.4s ease-in-out infinite}
+.aovivo.parado .pulso{background:var(--verde); box-shadow:0 0 0 4px var(--verde-claro)}
+@keyframes bate{0%,100%{transform:scale(1); opacity:1} 50%{transform:scale(1.35); opacity:.55}}
+@media (prefers-reduced-motion: reduce){.aovivo.trabalhando .pulso{animation:none}}
+.aovivo-tit{font-size:15px; font-weight:800; line-height:1.3}
+.aovivo-sub{font-size:13px; color:var(--texto-suave); line-height:1.45}
+.aovivo-sub code{background:var(--cinza-fundo); border-radius:6px; padding:1px 6px; font-size:12px}
+.aovivo-lista{grid-column:1/-1; list-style:none; margin:0; padding:12px 0 0; border-top:1px solid var(--borda);
+  display:flex; flex-direction:column; gap:5px; font-size:12.5px; color:var(--texto-suave)}
+.aovivo-lista li{display:flex; gap:10px; align-items:baseline; flex-wrap:wrap}
+.aovivo-lista .hr{font-variant-numeric:tabular-nums; font-weight:700; color:var(--texto); min-width:42px}
+.aovivo-lista .ag{font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:11.5px; color:var(--rosa-escuro)}
+.aovivo-lista .ev{font-weight:800; font-size:11px; letter-spacing:.04em; border-radius:999px; padding:2px 8px}
+.aovivo-lista .ev.inicio{background:var(--rosa-claro); color:var(--rosa-escuro)}
+.aovivo-lista .ev.fim{background:var(--verde-claro); color:var(--verde-escuro)}
+.aovivo-pe{grid-column:1/-1; font-size:12px; color:var(--texto-suave)}
+
+/* tiles */
+.tiles{display:grid; grid-template-columns:repeat(4,1fr); gap:14px}
+.tile{background:var(--fundo); border:1px solid var(--borda); border-radius:var(--r-bloco); padding:18px 20px;
+  box-shadow:var(--sombra-leve); display:flex; flex-direction:column; gap:3px; position:relative; overflow:hidden}
+.tile .rot{font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--texto-suave); font-weight:800}
+.tile .valor{font-size:32px; font-weight:900; line-height:1.1; letter-spacing:-.5px; font-variant-numeric:tabular-nums}
+.tile .pe{font-size:13px; color:var(--texto-suave); line-height:1.4}
+.tile::before{content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--borda-forte)}
+.tile.t-rosa::before{background:var(--rosa)}
+.tile.t-verde::before{background:var(--verde)}
+.tile.t-atencao::before{background:var(--atencao)}
+.tile.t-secundaria::before{background:var(--secundaria)}
+
+/* painéis */
+.painel{background:var(--fundo); border:1px solid var(--borda); border-radius:var(--r-cartao);
+  padding:24px; box-shadow:var(--sombra-leve)}
+.painel-cabeca{display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap}
+.painel-cabeca .nota{font-size:13px; color:var(--texto-suave)}
+.duas{display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:start}
+.sete-cinco{display:grid; grid-template-columns:1.35fr 1fr; gap:16px; align-items:start}
+
+/* hoje */
+.hoje{background:linear-gradient(180deg,var(--rosa-fundo) 0%, var(--fundo) 60%)}
+.lista-hoje{list-style:none; margin:16px 0 0; padding:0; display:flex; flex-direction:column; gap:10px}
+.lista-hoje li{display:flex; gap:14px; align-items:flex-start; background:var(--fundo);
+  border:1px solid var(--borda); border-radius:var(--r-item); padding:14px 16px}
+.ordem{font-size:18px; font-weight:900; color:var(--rosa); min-width:18px; font-variant-numeric:tabular-nums; line-height:1.3}
+.lista-hoje .txt{display:flex; flex-direction:column; gap:2px}
+.lista-hoje .txt b{font-weight:800}
+.lista-hoje .txt span{font-size:13.5px; color:var(--texto-suave); line-height:1.5}
+.amanha{margin-top:16px; font-size:13.5px; color:var(--texto-suave); border-top:1px solid var(--borda); padding-top:14px}
+.amanha b{color:var(--texto); font-weight:800}
+
+/* funil */
+.funil{display:flex; flex-direction:column; gap:10px; margin-top:18px}
+.etapa{display:grid; grid-template-columns:136px 1fr 70px; gap:12px; align-items:center}
+.etapa .vlr{font-size:13.5px; font-weight:800; text-align:right; font-variant-numeric:tabular-nums}
+.etapa .vlr.zerado{color:var(--erro-texto)}
+.etapa .nome{font-size:13.5px; color:var(--texto-suave); font-weight:600}
+.trilha{position:relative; height:28px; background:var(--cinza-fundo); border-radius:999px; display:flex; align-items:center}
+.barra{height:28px; border-radius:999px; background:var(--rosa); display:block}
+.etapa:nth-child(1) .barra{background:var(--rosa-claro)}
+.etapa:nth-child(2) .barra{background:#f2bfcf}
+.etapa:nth-child(3) .barra{background:var(--rosa)}
+.etapa:nth-child(4) .barra{background:var(--rosa-escuro)}
+.zero{width:4px; height:28px; background:var(--erro); border-radius:999px}
+.tabela-funil{width:100%; border-collapse:collapse; font-size:13.5px; margin-top:14px}
+.tabela-funil th,.tabela-funil td{text-align:left; padding:8px 10px; border-bottom:1px solid var(--borda)}
+.tabela-funil th{font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--texto-suave); font-weight:800}
+.tabela-funil td.n{text-align:right; font-variant-numeric:tabular-nums}
+[hidden]{display:none !important}
+.link-seta{background:none; border:none; padding:0; font:inherit; font-weight:800; font-size:14px;
+  color:var(--verde-escuro); cursor:pointer}
+.link-seta::after{content:' →'}
+
+/* portões */
+.portoes{list-style:none; margin:16px 0 0; padding:0; display:flex; flex-direction:column; gap:12px}
+.portoes li{display:grid; grid-template-columns:1fr auto; gap:3px 12px}
+.portoes .met{font-size:14px; font-weight:800}
+.portoes .val{font-size:13px; color:var(--texto-suave); font-variant-numeric:tabular-nums}
+.medidor{grid-column:1/-1; height:7px; background:var(--cinza-fundo); border-radius:999px; overflow:hidden; margin-top:3px}
+.medidor i{display:block; height:7px; border-radius:999px; background:var(--verde)}
+.chip{display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:800; border-radius:999px;
+  padding:4px 10px; white-space:nowrap}
+.chip.bom{background:var(--verde-claro); color:var(--verde-escuro)}
+.chip.atencao{background:#fdf0e3; color:var(--atencao)}
+.chip.grave{background:var(--rosa-claro); color:var(--erro-texto)}
+.chip.neutro{background:var(--cinza-fundo); color:var(--texto-suave)}
+
+/* economia */
+.conta{display:flex; flex-direction:column; gap:10px; margin-top:16px}
+.conta-linha{display:flex; justify-content:space-between; gap:10px; font-size:14px; padding-bottom:9px;
+  border-bottom:1px solid var(--borda)}
+.conta-linha b{font-variant-numeric:tabular-nums; font-weight:800}
+.conta-conclusao{background:var(--rosa-fundo); border-radius:var(--r-item); padding:14px 16px; font-size:14px; line-height:1.5}
+.conta-conclusao b{font-weight:800; color:var(--rosa-escuro)}
+.decisoes{list-style:none; margin:16px 0 0; padding:0; display:flex; flex-direction:column; gap:14px}
+.decisoes li{display:flex; gap:12px; align-items:flex-start}
+.quando{font-size:14px; font-weight:800; background:var(--verde-claro); color:var(--verde-escuro);
+  border-radius:var(--r-mini); padding:6px 10px; min-width:64px; text-align:center; font-variant-numeric:tabular-nums; line-height:1.25}
+.decisoes .txt{font-size:14px}
+.decisoes .txt b{font-weight:800}
+.decisoes .txt span{display:block; color:var(--texto-suave); font-size:13px; margin-top:2px; line-height:1.5}
+
+/* linha do tempo */
+.tempo{display:flex; gap:10px; margin-top:18px}
+.fase{flex:var(--f,1); background:var(--cinza-fundo); border-radius:var(--r-bloco); padding:16px; border:1px solid transparent;
+  display:flex; flex-direction:column; gap:4px; min-width:0}
+.fase.agora{background:var(--rosa-fundo); border-color:var(--rosa-claro)}
+.fase .per{font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--texto-suave); font-weight:800}
+.fase .nom{font-size:17px; font-weight:900; letter-spacing:-.2px}
+.fase .mid{font-size:13px; color:var(--rosa-escuro); font-weight:800; font-variant-numeric:tabular-nums}
+.fase .nota{font-size:13px; color:var(--texto-suave); line-height:1.45}
+.marcos{display:flex; gap:18px; flex-wrap:wrap; margin-top:16px; font-size:13px; color:var(--texto-suave)}
+.marcos span{display:inline-flex; gap:8px; align-items:center}
+.marcos i{width:8px; height:8px; border-radius:50%; background:var(--verde); box-shadow:0 0 0 4px var(--verde-claro);
+  display:inline-block; flex:none}
+
+/* quadro */
+.barra-ferramentas{display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap; margin-top:12px}
+.filtros{display:flex; gap:4px; background:var(--fundo); padding:4px; border-radius:999px; border:1px solid var(--borda)}
+.filtros button{background:none; border:none; font:inherit; font-size:14px; font-weight:800; color:var(--texto-suave);
+  padding:7px 16px; border-radius:999px; cursor:pointer}
+.filtros button[aria-pressed="true"]{background:var(--rosa); color:#fff}
+.progresso-geral{display:flex; align-items:center; gap:10px; font-size:13.5px; color:var(--texto-suave); font-weight:700}
+.progresso-geral .trilho{width:150px; height:8px; background:var(--fundo); border:1px solid var(--borda);
+  border-radius:999px; overflow:hidden}
+.progresso-geral .trilho i{display:block; height:8px; background:var(--rosa); border-radius:999px}
+.quadro{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:16px}
+.coluna{background:var(--fundo); border:1px solid var(--borda); border-radius:var(--r-cartao); padding:18px;
+  box-shadow:var(--sombra-leve); display:flex; flex-direction:column; gap:12px}
+.coluna-cabeca{display:flex; flex-direction:column; gap:2px; padding-bottom:12px; border-bottom:1px solid var(--borda)}
+.coluna-cabeca .linha{display:flex; justify-content:space-between; align-items:center; gap:8px}
+.coluna-cabeca .conta-tarefas{font-size:12.5px; color:var(--texto-suave); font-variant-numeric:tabular-nums; font-weight:800}
+.coluna-cabeca .dono-agente{font-size:12.5px; color:var(--verde-escuro); font-weight:800}
+.tarefas{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px}
+.tarefa{border:1px solid var(--borda); border-radius:var(--r-item); padding:13px 14px; display:flex; flex-direction:column;
+  gap:8px; background:var(--fundo)}
+.tarefa.feita{background:var(--cinza-fundo)}
+.tarefa.feita .tit{text-decoration:line-through; color:var(--texto-suave)}
+.tarefa-topo{display:flex; gap:10px; align-items:flex-start}
+.tarefa input[type="checkbox"]{margin:3px 0 0; width:17px; height:17px; accent-color:var(--rosa); flex:none; cursor:pointer}
+.tarefa .tit{font-size:14px; font-weight:800; line-height:1.35; cursor:pointer}
+.tarefa .det{font-size:13px; color:var(--texto-suave); line-height:1.45; margin-top:2px}
+.tarefa-pe{display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:space-between}
+.metas{display:flex; gap:7px; align-items:center; flex-wrap:wrap}
+.pz{font-size:12.5px; font-weight:800; color:var(--texto-suave); font-variant-numeric:tabular-nums}
+.pz.hoje-pz{color:var(--erro-texto)}
+.dono{font-size:11.5px; font-weight:800; letter-spacing:.02em; border-radius:999px; padding:3px 10px}
+.dono.voce{background:var(--verde-claro); color:var(--verde-escuro)}
+.dono.agente{background:var(--rosa-claro); color:var(--rosa-escuro)}
+.dono.dupla{background:#fce7f3; color:var(--secundaria)}
+.btn-aprovar{background:var(--rosa); color:#fff; border:none; border-radius:999px; padding:7px 18px;
+  font:inherit; font-size:13px; font-weight:800; cursor:pointer; transition:background .2s}
+.btn-aprovar:hover{background:var(--rosa-forte)}
+.btn-aprovar.ja{background:var(--verde-claro); color:var(--verde-escuro)}
+.comando{background:var(--cinza-fundo); border-radius:var(--r-mini); padding:11px 12px; font-size:12.5px;
+  font-family:ui-monospace, SFMono-Regular, Menlo, monospace; color:var(--texto-suave); word-break:break-word; line-height:1.5}
+.comando .cab{display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:7px;
+  font-family:'Nunito', sans-serif; font-size:11.5px; text-transform:uppercase; letter-spacing:.07em;
+  color:var(--verde-escuro); font-weight:800}
+.btn-copiar{background:var(--fundo); border:1px solid var(--borda-forte); color:var(--texto-suave); border-radius:999px;
+  padding:4px 12px; font:inherit; font-family:'Nunito', sans-serif; font-size:12px; font-weight:800; cursor:pointer}
+.btn-copiar:hover{color:var(--rosa-escuro); border-color:var(--rosa-claro)}
+
+/* agentes */
+.grade-agentes{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:18px}
+.cartao-agente{border:1px solid var(--borda); border-radius:var(--r-bloco); padding:16px; background:var(--fundo);
+  display:flex; flex-direction:column; gap:8px}
+.cartao-agente .nm{font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12.5px;
+  color:var(--rosa-escuro); font-weight:700}
+.cartao-agente .fz{font-size:13.5px; line-height:1.5}
+.cartao-agente .pre{font-size:13px; color:var(--texto-suave); border-top:1px solid var(--borda); padding-top:8px; margin-top:auto}
+.como-rodar{display:flex; flex-direction:column; gap:9px; margin-top:18px; font-size:13.5px; color:var(--texto-suave)}
+.como-rodar code{background:var(--cinza-fundo); border-radius:999px; padding:3px 10px; font-size:12.5px; color:var(--texto)}
+
+/* regras */
+.regras ol{margin:16px 0 0; padding-left:22px; display:flex; flex-direction:column; gap:9px; font-size:14px; line-height:1.5}
+.regras li::marker{color:var(--rosa); font-weight:900}
+.regras code{background:var(--cinza-fundo); border-radius:6px; padding:1px 6px; font-size:12.5px}
+.rodape{font-size:13px; color:var(--texto-suave); border-top:1px solid var(--borda-forte); padding-top:18px;
+  display:flex; flex-direction:column; gap:6px}
+.rodape code{font-size:12px}
+
+:focus-visible{outline:2px solid var(--rosa-escuro); outline-offset:2px; border-radius:4px}
+@media (prefers-reduced-motion: reduce){*{transition:none !important; animation:none !important}}
+@media (max-width:980px){
+  .tiles{grid-template-columns:repeat(2,1fr)}
+  .quadro,.grade-agentes{grid-template-columns:repeat(2,1fr)}
+  .duas,.sete-cinco{grid-template-columns:1fr}
+  .tempo{flex-direction:column}
+}
+@media (max-width:620px){
+  .tiles,.quadro,.grade-agentes{grid-template-columns:1fr}
+  .etapa{grid-template-columns:92px 1fr 64px}
+  .topo-dir{align-items:flex-start}
+}
+</style>
+</head>
+<body>
+<div class="pagina">
+
+  <header class="topo">
+    <div>
+      <div class="marca">
+        <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true">
+          <circle cx="19" cy="19" r="18" fill="none" stroke="var(--borda-forte)" stroke-width="1.5"></circle>
+          <path d="M19 4a15 15 0 0 1 0 30" fill="none" stroke="var(--rosa)" stroke-width="3" stroke-linecap="round"></path>
+          <circle cx="19" cy="19" r="5" fill="var(--teal)"></circle>
+        </svg>
+        <div>
+          <p class="eyebrow">Frente de divulgação · agência interna</p>
+          <h1>Divulgação do <em>CicloLeve</em></h1>
+        </div>
+      </div>
+      <p class="sub">O que fazer, em que ordem, com que número decidindo. Mídia paga segue em R$ 0 até a produção ser aprovada: nesta fase o trabalho é preparar.</p>
+    </div>
+    <div class="topo-dir">
+      <span class="selo"><span class="ponto"></span>Fase 0 · Preparar · R$ 0 em mídia</span>
+      <p class="data num">Quarta, 10 de dezembro de 2026 · dia 7 do teste fechado</p>
+    </div>
+  </header>
+
+  <section class="aovivo offline" id="aovivo" aria-live="polite">
+    <div class="aovivo-estado">
+      <span class="pulso" id="pulso"></span>
+      <div>
+        <p class="aovivo-tit" id="aovivoTit">Procurando os agentes…</p>
+        <p class="aovivo-sub" id="aovivoSub">Lendo <code>marketing/saidas/atividade.json</code></p>
+      </div>
+    </div>
+    <p class="aovivo-pe" id="aovivoPe"></p>
+    <ol class="aovivo-lista" id="aovivoLista"></ol>
+  </section>
+
+  <section class="tiles" aria-label="Situação de hoje">
+    <div class="tile t-rosa">
+      <span class="rot">Pedido de produção</span>
+      <span class="valor num">7 dias</span>
+      <span class="pe">Quarta 17/12, com 12 testadoras dentro</span>
+    </div>
+    <div class="tile t-secundaria">
+      <span class="rot">Primeira mídia paga</span>
+      <span class="valor num">26 dias</span>
+      <span class="pe">05/01/2027, depois do CPM alto das festas</span>
+    </div>
+    <div class="tile t-atencao">
+      <span class="rot">Checklist da fase 0</span>
+      <span class="valor num">1 de 12</span>
+      <span class="pe">Feito: repasse de UTM em baixar.html</span>
+    </div>
+    <div class="tile t-verde">
+      <span class="rot">Pagantes</span>
+      <span class="valor num">0 de 21</span>
+      <span class="pe">4 testes grátis iniciados, nenhum convertido</span>
+    </div>
+  </section>
+
+  <section class="painel hoje" aria-labelledby="h-hoje">
+    <div class="painel-cabeca">
+      <h2 id="h-hoje">Hoje, quarta 10/12</h2>
+      <span class="nota">Três coisas. O resto do dia é frente de produto.</span>
+    </div>
+    <ol class="lista-hoje">
+      <li><span class="ordem num">1</span><span class="txt"><b>Criar a conta de demonstração com dados fictícios</b><span>Cortesia sem prazo pelo admin. Toda gravação de tela e todo print de anúncio saem dela, nunca de conta real. Sem ela, nenhum criativo pode ser gravado.</span></span></li>
+      <li><span class="ordem num">2</span><span class="txt"><b>Gravar as 6 telas base</b><span>Calendário, registro, dica do dia, fertilidade, histórico, relatório. É o material de todos os 12 criativos e dos 6 virais.</span></span></li>
+      <li><span class="ordem num">3</span><span class="txt"><b>Colar os textos novos da ficha e reordenar as capturas</b><span>Print 02 em primeiro lugar no Play Console. Cinco minutos, e muda o que a pessoa vê antes de instalar.</span></span></li>
+    </ol>
+    <p class="amanha"><b>Amanhã (11/12):</b> abrir Google Ads vinculado ao Play e ao Firebase, Meta Business Suite com método de pagamento, e marcar <code>sign_up</code> como conversão. Os links com UTM um agente já entrega hoje, se você aprovar no quadro abaixo.</p>
+  </section>
+
+  <div class="sete-cinco">
+    <section class="painel" aria-labelledby="h-funil">
+      <div class="painel-cabeca">
+        <h2 id="h-funil">Funil real</h2>
+        <span class="nota">Painel admin, coorte “tudo”, 09/12/2026</span>
+      </div>
+      <div class="funil" role="img" aria-label="Funil: 21 cadastros, 21 onboarding do ciclo, 10 primeiros registros, 4 testes grátis, 0 pagantes.">
+        <div class="etapa"><span class="nome">Cadastro</span><div class="trilha"><span class="barra" style="width:100%"></span></div><span class="vlr num">21</span></div>
+        <div class="etapa"><span class="nome">Onboarding do ciclo</span><div class="trilha"><span class="barra" style="width:100%"></span></div><span class="vlr num">21 · 100%</span></div>
+        <div class="etapa"><span class="nome">1º registro diário</span><div class="trilha"><span class="barra" style="width:47.6%"></span></div><span class="vlr num">10 · 48%</span></div>
+        <div class="etapa"><span class="nome">Teste grátis</span><div class="trilha"><span class="barra" style="width:19%"></span></div><span class="vlr num">4 · 19%</span></div>
+        <div class="etapa"><span class="nome">Pagante</span><div class="trilha"><span class="zero"></span></div><span class="vlr num zerado">0 · 0%</span></div>
+      </div>
+      <p class="nota" style="margin-top:12px">Falta a etapa instalação → cadastro: vem do Play Console cruzado com os cadastros. Suposição em uso: 60%.</p>
+      <button class="link-seta" type="button" id="btnTabela" aria-expanded="false" aria-controls="tabFunil">Ver como tabela</button>
+      <table class="tabela-funil" id="tabFunil" hidden>
+        <caption class="nota" style="text-align:left; padding:6px 0">Mesmos números em tabela</caption>
+        <thead><tr><th scope="col">Etapa</th><th scope="col" class="n">Nº</th><th scope="col" class="n">Do cadastro</th></tr></thead>
+        <tbody>
+          <tr><td>Cadastro</td><td class="n">21</td><td class="n">—</td></tr>
+          <tr><td>Onboarding do ciclo</td><td class="n">21</td><td class="n">100%</td></tr>
+          <tr><td>1º registro diário</td><td class="n">10</td><td class="n">48%</td></tr>
+          <tr><td>Teste grátis</td><td class="n">4</td><td class="n">19%</td></tr>
+          <tr><td>Pagante</td><td class="n">0</td><td class="n">0%</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="painel" aria-labelledby="h-portoes">
+      <div class="painel-cabeca">
+        <h2 id="h-portoes">Portões da fase 2</h2>
+        <span class="nota">Todos juntos, ou não escala</span>
+      </div>
+      <ul class="portoes">
+        <li><span class="met">D1 (voltou no dia seguinte)</span><span class="chip grave">▼ longe</span><span class="val">hoje ~10% (2 de 21) · portão ≥ 25%</span><span class="medidor"><i style="width:40%"></i></span></li>
+        <li><span class="met">Semana 1 ativa</span><span class="chip atencao">● perto</span><span class="val">hoje 0 a 33% por coorte · portão ≥ 15%</span><span class="medidor"><i style="width:60%"></i></span></li>
+        <li><span class="met">Cadastro → teste</span><span class="chip atencao">● perto</span><span class="val">hoje 19% · portão ≥ 25%</span><span class="medidor"><i style="width:76%"></i></span></li>
+        <li><span class="met">Teste → pagante</span><span class="chip grave">▼ longe</span><span class="val">hoje 0 de 4 · portão ≥ 30% com 20+ testes</span><span class="medidor"><i style="width:2%"></i></span></li>
+        <li><span class="met">CAC por pagante</span><span class="chip neutro">— sem dado</span><span class="val">portão ≤ R$ 60</span><span class="medidor"><i style="width:0"></i></span></li>
+        <li><span class="met">Nota na Play</span><span class="chip neutro">— sem dado</span><span class="val">portão ≥ 4,3 com 30+ avaliações</span><span class="medidor"><i style="width:0"></i></span></li>
+      </ul>
+    </section>
+  </div>
+
+  <div class="duas">
+    <section class="painel" aria-labelledby="h-conta">
+      <div class="painel-cabeca">
+        <h2 id="h-conta">Quanto vale uma instalação</h2>
+        <span class="nota">Plano de mídia, seção 1</span>
+      </div>
+      <div class="conta">
+        <div class="conta-linha"><span>Anual R$ 89,90, menos 15% do Play</span><b class="num">R$ 76,42</b></div>
+        <div class="conta-linha"><span>60% instala→cadastra × 19% testa × 35% paga</span><b class="num">R$ 3,05</b></div>
+        <div class="conta-linha"><span>Custo de mercado por instalação no Android, Brasil</span><b class="num">R$ 2 a R$ 8</b></div>
+        <p class="conta-conclusao"><b>Comprar instalação em escala hoje perde dinheiro.</b> O que muda a conta é cadastro→teste e teste→pagante, que são produto. Crescimento desta fase vem de orgânico, influenciadoras, ASO e indicação, que custam tempo e cortesia.</p>
+      </div>
+    </section>
+
+    <section class="painel" aria-labelledby="h-decisoes">
+      <div class="painel-cabeca">
+        <h2 id="h-decisoes">Decisões com data marcada</h2>
+        <span class="nota">Cada uma tem um número que decide</span>
+      </div>
+      <ul class="decisoes">
+        <li><span class="quando num">Sáb<br>13/12</span><span class="txt"><b>A ativação funcionou?</b><span>Coorte de 07/12 em Admin › Retenção, a primeira com o fluxo novo. D1 ≥ 20% → fase 1 como planejada. Perto de 10% → fase 1 só com orgânico e influenciadoras, e a mídia paga espera a próxima rodada de produto.</span></span></li>
+        <li><span class="quando num">Qua<br>17/12</span><span class="txt"><b>Pedir acesso à produção</b><span>14 dias de teste fechado completos, 12 testadoras dentro. É o que destrava publicar, ligar PLAY.ativo e começar o orgânico.</span></span></li>
+        <li><span class="quando num">Seg<br>01/02</span><span class="txt"><b>Escalar ou voltar para produto</b><span>Fim das 4 semanas de laboratório. Portões todos abertos → fase 2 com 50 a 70% da receita líquida em mídia. Qualquer portão de parada acionado → volta para produto com orgânico rodando.</span></span></li>
+      </ul>
+    </section>
+  </div>
+
+  <section class="painel" aria-labelledby="h-tempo">
+    <div class="painel-cabeca">
+      <h2 id="h-tempo">Linha do tempo</h2>
+      <span class="nota">Orçamento total da fase 1: R$ 2.400 a R$ 4.000</span>
+    </div>
+    <div class="tempo">
+      <div class="fase agora" style="--f:1.1">
+        <span class="per">09 a 17/12 · agora</span>
+        <span class="nom">0 · Preparar</span>
+        <span class="mid">R$ 0 em mídia</span>
+        <span class="pe nota">Contas, rastreamento, conta demo, 12 criativos, 10+ influenciadoras abordadas, 6 virais gravados</span>
+      </div>
+      <div class="fase" style="--f:.8">
+        <span class="per">23/12 a 04/01</span>
+        <span class="nom">Ponte das festas</span>
+        <span class="mid">R$ 0 em mídia</span>
+        <span class="pe nota">Virais rodando, influenciadoras postando, campanhas montadas e pausadas</span>
+      </div>
+      <div class="fase" style="--f:1.2">
+        <span class="per">05/01 a 01/02</span>
+        <span class="nom">1 · Lançar e aprender</span>
+        <span class="mid">Google R$ 50/dia · Meta R$ 30/dia</span>
+        <span class="pe nota">12 criativos em teste, 7 dias sem mexer, leitura de inst→cad e cad→teste por canal</span>
+      </div>
+      <div class="fase" style="--f:.9">
+        <span class="per">a partir de 02/02</span>
+        <span class="nom">2 · Escalar</span>
+        <span class="mid">50 a 70% da receita líquida</span>
+        <span class="pe nota">Só com todos os portões abertos. Dobrar o que funcionou, TikTok, influenciadoras médias</span>
+      </div>
+    </div>
+    <div class="marcos">
+      <span><i></i> Pausar criativo: CTR &lt; 0,8% ou CPI &gt; R$ 8 após R$ 150 gastos</span>
+      <span><i></i> Parar a mídia: cad→teste &lt; 20%, D1 &lt; 15% nas coortes pagas ou desinstalação em 7 dias &gt; 50%</span>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-quadro">
+    <div class="painel-cabeca">
+      <h2 id="h-quadro">Quadro de ações até 17/12</h2>
+      <span class="nota">Aprovar copia o comando. Colado aqui, a palavra APROVADO faz o agente rodar sozinho até o fim.</span>
+    </div>
+    <div class="barra-ferramentas">
+      <div class="filtros" role="group" aria-label="Filtrar por dono">
+        <button type="button" data-filtro="todos" aria-pressed="true">Tudo</button>
+        <button type="button" data-filtro="voce" aria-pressed="false">Suas mãos</button>
+        <button type="button" data-filtro="agente" aria-pressed="false">Agentes</button>
+      </div>
+      <div class="progresso-geral"><span id="txtProgresso" class="num">0 de 26 feitas</span><span class="trilho"><i id="barProgresso" style="width:0"></i></span></div>
+    </div>
+    <div class="quadro" id="quadro"></div>
+  </section>
+
+  <section class="painel" aria-labelledby="h-agentes">
+    <div class="painel-cabeca">
+      <h2 id="h-agentes">Os seis agentes</h2>
+      <span class="nota">Já instalados em <code>.claude/agents/</code></span>
+    </div>
+    <div class="grade-agentes">
+      <div class="cartao-agente"><span class="nm">divulgacao-gerente</span><span class="fz">Monta o dia e a semana, aponta o atrasado, diz qual número decide a próxima virada e numera a fila. Com APROVADO, despacha os outros agentes na hora, em paralelo quando dá.</span><span class="pre">De você: escrever APROVADO.</span></div>
+      <div class="cartao-agente"><span class="nm">divulgacao-criativos</span><span class="fz">Roteiros, legendas, títulos e descrições de anúncio com contagem de caracteres, a matriz de 12 criativos, nomes de arquivo e prompts de UGC com IA.</span><span class="pre">De você: gravar voz e tela, subir nas plataformas.</span></div>
+      <div class="cartao-agente"><span class="nm">divulgacao-influenciadoras</span><span class="fz">Lista de criadoras por tier e critério, DM personalizada uma por uma, briefing, termo de autorização e controle da permuta por cortesia.</span><span class="pre">De você: enviar as DMs, conceder a cortesia.</span></div>
+      <div class="cartao-agente"><span class="nm">divulgacao-medicao</span><span class="fz">Links com UTM no padrão único, planilha de medição, funil e retenção por origem, CAC e o status de cada portão. Só leitura no banco.</span><span class="pre">De você: os números do Play Console, Firebase e Ads.</span></div>
+      <div class="cartao-agente"><span class="nm">divulgacao-loja</span><span class="fz">Ficha e ASO com contagem de caracteres, ordem das capturas, respostas-modelo a avaliações e o que falta para a produção.</span><span class="pre">De você: colar no Play Console e publicar.</span></div>
+      <div class="cartao-agente"><span class="nm">divulgacao-conformidade</span><span class="fz">Veredito por peça contra CONAR, LGPD, políticas de saúde do Google e da Meta e a lista de frases proibidas, com a reescrita sugerida.</span><span class="pre">De você: rodar antes de publicar qualquer peça.</span></div>
+    </div>
+    <div class="como-rodar">
+      <p><code>/divulgacao</code> abre o briefing do dia com as tarefas numeradas. <code>/divulgacao semana</code> faz o mesmo para a semana.</p>
+      <p><b>O gatilho é a palavra APROVADO.</b> Responda <code>APROVADO 2</code>, <code>APROVADO tudo</code> ou cole o comando do botão: o agente escolhido vai até o fim na mesma resposta, sem perguntar escopo nem devolver plano. Falta de insumo vira <code>[SUPOSIÇÃO]</code> registrada no arquivo.</p>
+      <p>A cadeia roda sozinha: toda peça publicável passa pelo <code>divulgacao-conformidade</code> antes de encerrar e, se reprovar, o agente corrige e revisa de novo, até 2 rodadas. A entrega é gravada em <code>marketing/saidas/</code> e registrada em <code>log-aprovacoes.md</code>.</p>
+      <p><b>Para saber se está rodando:</b> enquanto trabalha, o agente aparece como uma linha de tarefa no chat. Fora dele, o hook <code>registro-agente.py</code> escreve <code>marketing/saidas/atividade.log</code> com hora de início e de fim por agente — <code>COMECOU</code> sem <code>TERMINOU</code> quer dizer que ainda está rodando. O comando <code>/status-divulgacao</code> lê o log, as entregas e as aprovações de uma vez. Esse registro é do hook, não do agente.</p>
+      <p>Nenhum APROVADO libera os limites duros: gastar, ligar campanha, publicar, postar, enviar DM, entrar no Play Console, no Ads, na Meta ou no admin, escrever no banco, ou tocar em dado de saúde de usuária real. Nesses pontos o agente entrega o que dá e devolve o passo manual.</p>
+    </div>
+  </section>
+
+  <section class="painel regras" aria-labelledby="h-regras">
+    <div class="painel-cabeca"><h2 id="h-regras">Cinco regras que valem para toda peça</h2></div>
+    <ol>
+      <li>Nenhum dado de saúde sai do app para plataforma de anúncio. Para Google, Meta ou TikTok vão só <code>first_open</code>, <code>sign_up</code> e <code>in_app_purchase</code>, nunca sintoma, ciclo, fertilidade ou teste.</li>
+      <li>Nenhuma gravação de tela usa conta real. Só a conta de demonstração com dados fictícios.</li>
+      <li>Nenhum depoimento inventado. Avatar de IA apresenta e demonstra; “eu usei e aconteceu X” é testadora real, com autorização por escrito.</li>
+      <li>Nenhuma promessa médica ou contraceptiva, e nenhum anúncio que fale da pessoa (“você que está grávida” é proibido). Público 18+.</li>
+      <li>Toda peça de influenciadora leva <code>#publi</code>, e peça com IA diz que tem IA.</li>
+    </ol>
+  </section>
+
+  <footer class="rodape">
+    <p>Números do produto: painel admin em 09/12/2026. Referências de custo por instalação: Superads, Singular e AppsFlyer, a confirmar nos primeiros 7 dias de campanha.</p>
+    <p>Fonte de cada ação: <code>marketing/cronograma.md</code>, <code>marketing/plano-de-midia.md</code>, <code>marketing/videos.md</code>, <code>marketing/influenciadoras-e-ugc.md</code>, <code>marketing/ganchos-e-mensagens.md</code>, <code>loja/google-play/</code>.</p>
+  </footer>
+</div>
+
+<script>
+const FRENTES = [
+  {id:"criativos", nome:"Criativos e vídeos", agente:"divulgacao-criativos"},
+  {id:"influ", nome:"Influenciadoras e UGC", agente:"divulgacao-influenciadoras"},
+  {id:"contas", nome:"Contas e rastreamento", agente:"divulgacao-medicao"},
+  {id:"loja", nome:"Loja e ASO", agente:"divulgacao-loja"},
+  {id:"medicao", nome:"Medição e decisão", agente:"divulgacao-medicao"},
+  {id:"lancamento", nome:"Lançamento e orgânico", agente:"divulgacao-criativos"}
+];
+
+const TAREFAS = [
+  // Criativos
+  {id:"c1", f:"criativos", t:"Montar os 12 criativos da matriz", d:"3 ganchos × 2 aberturas × 2 CTAs, nomeados no padrão e com o utm_content igual ao nome do arquivo.", pz:"15/12", dono:"agente", cmd:"Use o agente divulgacao-criativos para: montar os 12 criativos da matriz da seção 5 do plano-de-midia, com nome de arquivo no padrão e utm_content igual. APROVADO."},
+  {id:"c2", f:"criativos", t:"Gravar o institucional de 60 s e 2 cortes de 30 s", d:"Roteiro pronto em videos.md, tabela de 0 a 60 s. Narração é sua; o agente entrega os 2 cortes e as variações de primeira frase.", pz:"13/12", dono:"dupla", cmd:"Use o agente divulgacao-criativos para: derivar 2 cortes de 30 s do institucional e 3 variações de primeira frase. APROVADO."},
+  {id:"c3", f:"criativos", t:"Legendas e texto na tela dos 6 virais", d:"Ideias 1, 3, 4, 8, 11 e 12 de videos.md. Gravação é sua, na semana de 16/12.", pz:"16/12", dono:"agente", cmd:"Use o agente divulgacao-criativos para: escrever legendas, texto na tela e CTA dos virais 1, 3, 4, 8, 11 e 12 de videos.md. APROVADO."},
+  {id:"c4", f:"criativos", t:"Prompts de UGC com IA: 3 roteiros × 5 avatares", d:"UGC 1 (atraso), 2 (fome) e 3 (tentante). A ferramenta assinada é sua; os prompts e as variações saem do agente.", pz:"14 a 15/12", dono:"dupla", cmd:"Use o agente divulgacao-criativos para: gerar os prompts de UGC com IA dos 3 roteiros em 5 variações de avatar cada, com a sinalização de IA. APROVADO."},
+
+  // Influenciadoras
+  {id:"i1", f:"influ", t:"Listar 30 criadoras: nano, micro e tentantes", d:"Com tier, tema, sinais de audiência brasileira e por que serve a Carol ou a Fernanda.", pz:"12/12", dono:"agente", cmd:"Use o agente divulgacao-influenciadoras para: listar 30 criadoras por tier e critério, com o que falta confirmar em cada uma. APROVADO."},
+  {id:"i2", f:"influ", t:"Escrever 15 DMs personalizadas", d:"Uma por criadora, primeiro parágrafo com algo real do conteúdo dela. Enviar é seu.", pz:"12/12", dono:"agente", cmd:"Use o agente divulgacao-influenciadoras para: escrever 15 DMs de abordagem personalizadas no modelo da seção 1.5. APROVADO."},
+  {id:"i3", f:"influ", t:"Fechar 5 criadoras com acesso e briefing", d:"Cortesia pelo admin, briefing adaptado ao gancho dela e link com utm_campaign=influ-<nome>. Postagem combinada para a semana da aprovação.", pz:"17/12", dono:"voce"},
+  {id:"i4", f:"influ", t:"Controle de permuta e cortesia", d:"Tabela com status, cortesia concedida, prazo, link e resultado de cada criadora.", pz:"contínuo", dono:"agente", cmd:"Use o agente divulgacao-influenciadoras para: criar a tabela de controle das influenciadoras em marketing/saidas/. APROVADO."},
+  {id:"i5", f:"influ", t:"Pedir 20 s de depoimento às testadoras", d:"3 com cortesia de 1 ano. Só testadora real, com autorização por escrito; o agente prepara o termo.", pz:"14/12", dono:"dupla", cmd:"Use o agente divulgacao-influenciadoras para: preparar o pedido de depoimento às testadoras e o termo de autorização de imagem e voz. APROVADO."},
+
+  // Contas e rastreamento
+  {id:"n1", f:"contas", t:"Conta demo com dados fictícios e cortesia sem prazo", d:"Hoje. Trava todas as gravações e também serve para a revisão do Google.", pz:"hoje 10/12", dono:"voce"},
+  {id:"n2", f:"contas", t:"Google Ads vinculado ao Play e ao Firebase", d:"Instalação medida pelo Play, sem SDK extra.", pz:"11/12", dono:"voce"},
+  {id:"n3", f:"contas", t:"Meta Business Suite, Instagram profissional e pagamento", d:"Sem SDK da Meta no app: objetivo será tráfego, com medição pelo Play e Firebase via UTM.", pz:"11/12", dono:"voce"},
+  {id:"n4", f:"contas", t:"Marcar sign_up como conversão no Firebase e no Ads", d:"Nunca otimizar por evento de saúde.", pz:"11/12", dono:"voce"},
+  {id:"n5", f:"contas", t:"Padrão de UTM e 1 link por canal", d:"Formato da seção 6.1, apontando para a página de download (funciona no desktop e no iPhone).", pz:"11/12", dono:"agente", cmd:"Use o agente divulgacao-medicao para: gerar os links com UTM no padrão da seção 6.1, um por canal e um por influenciadora da lista. APROVADO."},
+
+  // Loja
+  {id:"l1", f:"loja", t:"Colar os textos novos da ficha e reordenar as capturas", d:"Print 02 em primeiro lugar. Textos já prontos em loja/google-play/ficha.md.", pz:"hoje 10/12", dono:"voce"},
+  {id:"l2", f:"loja", t:"Resolver os 2 [AJUSTAR] e preencher Data Safety", d:"acesso-producao.md. É o que trava o pedido do dia 17.", pz:"11/12", dono:"voce"},
+  {id:"l3", f:"loja", t:"Confirmar o programa de taxa de 15%", d:"Sem ele a taxa é 30% e o líquido do anual cai de R$ 76,42 para R$ 62,93, o que muda todo o CPI máximo.", pz:"12/12", dono:"voce"},
+  {id:"l4", f:"loja", t:"Respostas-modelo a avaliações", d:"Uma por faixa de nota, sem pedir dado de saúde em resposta pública. Pronto antes do lançamento.", pz:"18/12", dono:"agente", cmd:"Use o agente divulgacao-loja para: escrever respostas-modelo a avaliações por faixa de nota, com o caminho do suporte. APROVADO."},
+
+  // Medição
+  {id:"m1", f:"medicao", t:"Ler a retenção da coorte de 07/12", d:"Primeira coorte com o fluxo novo. É a decisão de sábado: D1 ≥ 20% libera a fase 1 como planejada.", pz:"13/12", dono:"dupla", cmd:"Use o agente divulgacao-medicao para: ler D1 e semana 1 da coorte de 07/12 e dizer se a decisão de sábado libera a fase 1. APROVADO."},
+  {id:"m2", f:"medicao", t:"Ler o funil da coorte de 7 dias", d:"O primeiro registro subiu dos 48%? Com n < 20 o número não decide nada.", pz:"15/12", dono:"agente", cmd:"Use o agente divulgacao-medicao para: ler o funil da coorte de 7 dias e comparar com os 48% de primeiro registro, dizendo o tamanho da amostra. APROVADO."},
+  {id:"m3", f:"medicao", t:"Planilha de medição com as 3 abas", d:"Campanhas, influenciadoras e semanal, prontas para colar no Sheets.", pz:"19/12", dono:"agente", cmd:"Use o agente divulgacao-medicao para: montar a planilha de medição com as abas campanhas, influenciadoras e semanal. APROVADO."},
+  {id:"m4", f:"medicao", t:"Conferir a origem no Funil depois da build nova", d:"A tabela “Por origem da instalação” só preenche a partir da próxima build nativa; as contas atuais aparecem como sem origem.", pz:"19/12", dono:"agente", cmd:"Use o agente divulgacao-medicao para: conferir se a tabela por origem da instalação está recebendo utm das contas novas. APROVADO."},
+
+  // Lançamento
+  {id:"g1", f:"lancamento", t:"Ligar PLAY.ativo em site/baixar.html", d:"No dia da aprovação em produção, com deploy/atualizar-site.sh depois.", pz:"na aprovação", dono:"agente", cmd:"Use o agente divulgacao-medicao para: ligar PLAY.ativo em site/baixar.html e conferir o repasse de UTM para o referrer da Play. APROVADO."},
+  {id:"g2", f:"lancamento", t:"Agendar os 6 virais, 1 por dia útil", d:"A partir da aprovação. Perfil do Instagram com bio, link com UTM e destaques.", pz:"18/12", dono:"voce"},
+  {id:"g3", f:"lancamento", t:"Campanhas montadas e pausadas no Ads e na Meta", d:"Criativos subidos entre 23/12 e 04/01, para ligar no dia 05/01 sem correria.", pz:"04/01", dono:"voce"},
+  {id:"g4", f:"lancamento", t:"Revisar todas as peças na conformidade", d:"Veredito por peça antes de qualquer publicação: CONAR, LGPD, políticas de saúde e frases proibidas.", pz:"antes de publicar", dono:"agente", cmd:"Use o agente divulgacao-conformidade para: revisar todas as peças em marketing/saidas/ e dar veredito item por item. APROVADO."}
+];
+
+const CHAVE_FEITAS = "cl-divulgacao-feitas-v1";
+const CHAVE_APROVADAS = "cl-divulgacao-aprovadas-v1";
+
+function ler(chave){
+  try{ return JSON.parse(localStorage.getItem(chave) || "[]"); }catch(e){ return []; }
+}
+function gravar(chave, lista){
+  try{ localStorage.setItem(chave, JSON.stringify(lista)); }catch(e){}
+}
+let feitas = ler(CHAVE_FEITAS);
+let aprovadas = ler(CHAVE_APROVADAS);
+let filtro = "todos";
+
+const ROTULO_DONO = {voce:"VOCÊ", agente:"AGENTE", dupla:"VOCÊ + AGENTE"};
+
+function montaQuadro(){
+  const alvo = document.getElementById("quadro");
+  alvo.textContent = "";
+  FRENTES.forEach(fr => {
+    const daFrente = TAREFAS.filter(t => t.f === fr.id);
+    const visiveis = daFrente.filter(t => filtro === "todos" || t.dono === filtro || (t.dono === "dupla" && filtro !== "todos"));
+    if(!visiveis.length) return;
+    const col = document.createElement("div");
+    col.className = "coluna";
+    const feitasAqui = daFrente.filter(t => feitas.includes(t.id)).length;
+    const cab = document.createElement("div");
+    cab.className = "coluna-cabeca";
+    cab.innerHTML = '<div class="linha"><h3>' + fr.nome + '</h3><span class="conta-tarefas num">' + feitasAqui + '/' + daFrente.length + '</span></div>' +
+      '<span class="dono-agente">' + fr.agente + '</span>';
+    col.appendChild(cab);
+    const ul = document.createElement("ul");
+    ul.className = "tarefas";
+    visiveis.forEach(t => ul.appendChild(montaTarefa(t)));
+    col.appendChild(ul);
+    alvo.appendChild(col);
+  });
+  const total = TAREFAS.length, f = TAREFAS.filter(t => feitas.includes(t.id)).length;
+  document.getElementById("txtProgresso").textContent = f + " de " + total + " feitas";
+  document.getElementById("barProgresso").style.width = Math.round(f / total * 100) + "%";
+}
+
+function montaTarefa(t){
+  const li = document.createElement("li");
+  li.className = "tarefa" + (feitas.includes(t.id) ? " feita" : "");
+
+  const topo = document.createElement("div");
+  topo.className = "tarefa-topo";
+  const cx = document.createElement("input");
+  cx.type = "checkbox"; cx.id = "cx-" + t.id; cx.checked = feitas.includes(t.id);
+  cx.setAttribute("aria-label", "Marcar como feita: " + t.t);
+  cx.addEventListener("change", () => {
+    feitas = cx.checked ? feitas.concat([t.id]) : feitas.filter(x => x !== t.id);
+    gravar(CHAVE_FEITAS, feitas);
+    montaQuadro();
+  });
+  const txt = document.createElement("div");
+  txt.innerHTML = '<label class="tit" for="cx-' + t.id + '">' + t.t + '</label><p class="det">' + t.d + '</p>';
+  topo.appendChild(cx); topo.appendChild(txt);
+  li.appendChild(topo);
+
+  const pe = document.createElement("div");
+  pe.className = "tarefa-pe";
+  const metas = document.createElement("div");
+  metas.className = "metas";
+  const ehHoje = t.pz.indexOf("hoje") === 0;
+  metas.innerHTML = '<span class="pz' + (ehHoje ? ' hoje-pz' : '') + '">' + t.pz + '</span>' +
+    '<span class="dono ' + t.dono + '">' + ROTULO_DONO[t.dono] + '</span>';
+  pe.appendChild(metas);
+
+  if(t.cmd){
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "btn-aprovar";
+    const jaAprovada = aprovadas.includes(t.id);
+    btn.textContent = jaAprovada ? "Aprovada · rodando" : "Aprovar";
+    if(jaAprovada) btn.classList.add("ja");
+    btn.addEventListener("click", () => {
+      if(!aprovadas.includes(t.id)){
+        aprovadas = aprovadas.concat([t.id]);
+        gravar(CHAVE_APROVADAS, aprovadas);
+      }
+      montaQuadro();
+    });
+    pe.appendChild(btn);
+  }
+  li.appendChild(pe);
+
+  if(t.cmd && aprovadas.includes(t.id)){
+    const box = document.createElement("div");
+    box.className = "comando";
+    const cab = document.createElement("div");
+    cab.className = "cab";
+    cab.innerHTML = '<span>Aprovado · cole no Claude Code</span>';
+    const copiar = document.createElement("button");
+    copiar.type = "button"; copiar.className = "btn-copiar"; copiar.textContent = "Copiar";
+    copiar.addEventListener("click", () => {
+      const antes = copiar.textContent;
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(t.cmd).then(() => {
+          copiar.textContent = "Copiado";
+          setTimeout(() => { copiar.textContent = antes; }, 1600);
+        }).catch(() => { copiar.textContent = "Selecione e copie"; });
+      } else {
+        copiar.textContent = "Selecione e copie";
+      }
+    });
+    cab.appendChild(copiar);
+    const pre = document.createElement("p");
+    pre.textContent = t.cmd;
+    box.appendChild(cab); box.appendChild(pre);
+    li.appendChild(box);
+  }
+  return li;
+}
+
+document.querySelectorAll(".filtros button").forEach(b => {
+  b.addEventListener("click", () => {
+    filtro = b.dataset.filtro;
+    document.querySelectorAll(".filtros button").forEach(o => o.setAttribute("aria-pressed", String(o === b)));
+    montaQuadro();
+  });
+});
+
+const btnTabela = document.getElementById("btnTabela");
+btnTabela.addEventListener("click", () => {
+  const tab = document.getElementById("tabFunil");
+  const mostrando = !tab.hasAttribute("hidden");
+  if(mostrando){ tab.setAttribute("hidden", ""); } else { tab.removeAttribute("hidden"); }
+  btnTabela.setAttribute("aria-expanded", String(!mostrando));
+  btnTabela.textContent = mostrando ? "Ver como tabela" : "Esconder a tabela";
+});
+
+montaQuadro();
+
+/* ---- faixa ao vivo: le marketing/saidas/atividade.json, escrito pelo hook registro-agente.py ---- */
+const ATIV_URL = "saidas/atividade.json";
+const elAoVivo = document.getElementById("aovivo");
+const elTit = document.getElementById("aovivoTit");
+const elSub = document.getElementById("aovivoSub");
+const elPe = document.getElementById("aovivoPe");
+const elLista = document.getElementById("aovivoLista");
+
+function haQuanto(iso){
+  const min = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+  if(min < 1) return "agora há pouco";
+  if(min === 1) return "há 1 minuto";
+  if(min < 60) return "há " + min + " minutos";
+  const h = Math.floor(min / 60);
+  return h === 1 ? "há 1 hora" : "há " + h + " horas";
+}
+function hora(iso){
+  const d = new Date(iso);
+  return String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
+}
+
+function pintaAtividade(dados){
+  elLista.textContent = "";
+  if(!dados){
+    elAoVivo.className = "aovivo offline";
+    elTit.textContent = "Painel publicado: sem acesso ao log local";
+    elSub.innerHTML = 'Para ver os agentes ao vivo, rode <code>./marketing/abrir-painel.sh</code> e abra <code>http://127.0.0.1:8787/painel-divulgacao.html</code>. No chat do Claude Code, o agente aparece como uma linha de tarefa enquanto trabalha.';
+    elPe.textContent = "";
+    return;
+  }
+  const eventos = Array.isArray(dados.eventos) ? dados.eventos : [];
+  const ultimoPorAgente = new Map();
+  eventos.forEach(e => ultimoPorAgente.set(e.agente, e));
+  const rodando = [...ultimoPorAgente.values()].filter(e => e.tipo === "inicio");
+
+  if(rodando.length){
+    const e = rodando[rodando.length - 1];
+    const minutos = (Date.now() - new Date(e.quando).getTime()) / 60000;
+    elAoVivo.className = "aovivo trabalhando";
+    elTit.textContent = rodando.length === 1
+      ? e.agente + " está trabalhando"
+      : rodando.length + " agentes trabalhando: " + rodando.map(x => x.agente).join(", ");
+    elSub.textContent = (e.tarefa || "sem descrição") + " · começou às " + hora(e.quando) + ", " + haQuanto(e.quando);
+    elPe.textContent = minutos > 15 ? "Passou de 15 minutos: pode ter travado ou a sessão caiu." : "";
+  } else if(eventos.length){
+    const e = eventos[eventos.length - 1];
+    elAoVivo.className = "aovivo parado";
+    elTit.textContent = "Nenhum agente rodando";
+    elSub.textContent = "Último: " + e.agente + " terminou às " + hora(e.quando) + ", " + haQuanto(e.quando) + ".";
+    elPe.textContent = "";
+  } else {
+    elAoVivo.className = "aovivo parado";
+    elTit.textContent = "Nenhum agente rodou ainda";
+    elSub.textContent = "O log começa na primeira tarefa aprovada.";
+    elPe.textContent = "";
+  }
+
+  eventos.slice(-5).reverse().forEach(e => {
+    const li = document.createElement("li");
+    const h = document.createElement("span"); h.className = "hr"; h.textContent = hora(e.quando);
+    const ev = document.createElement("span"); ev.className = "ev " + (e.tipo === "inicio" ? "inicio" : "fim");
+    ev.textContent = e.tipo === "inicio" ? "começou" : "terminou";
+    const ag = document.createElement("span"); ag.className = "ag"; ag.textContent = e.agente;
+    const tx = document.createElement("span"); tx.textContent = e.tarefa || "";
+    li.appendChild(h); li.appendChild(ev); li.appendChild(ag); li.appendChild(tx);
+    elLista.appendChild(li);
+  });
+}
+
+async function ciclaAtividade(){
+  let dados = null;
+  try{
+    const r = await fetch(ATIV_URL + "?t=" + Date.now(), {cache:"no-store"});
+    if(r.ok) dados = await r.json();
+  }catch(e){ dados = null; }
+  pintaAtividade(dados);
+  if(dados) setTimeout(ciclaAtividade, 5000);
+}
+ciclaAtividade();
+</script>
+</body>
+</html>

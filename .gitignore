@@ -21,3 +21,10 @@ yarn-error.log*
 
 # Backups do banco (deploy)
 deploy/backups/
+
+# Token do hook de atividade dos agentes (local, nunca no Git)
+.claude/hooks/atividade.config.json
+
+# Atividade dos agentes: gerada pelo hook a cada execucao
+marketing/saidas/atividade.log
+marketing/saidas/atividade.json

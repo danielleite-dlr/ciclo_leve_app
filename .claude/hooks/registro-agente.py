@@ -91,8 +91,8 @@ def texto_do_relatorio(resp):
     return "" if resp is None else str(resp)
 
 
-def envia(raiz, agente, tipo, tarefa):
-    """POST na API, melhor esforco: 2,5 s de limite e qualquer erro e engolido."""
+def configuracao(raiz):
+    """(base, token) da API, ou (None, None). base termina em /divulgacao."""
     url = os.environ.get("CICLOLEVE_ATIVIDADE_URL")
     token = os.environ.get("CICLOLEVE_ATIVIDADE_TOKEN")
     if not url or not token:
@@ -102,18 +102,52 @@ def envia(raiz, agente, tipo, tarefa):
             url = url or cfg.get("url")
             token = token or cfg.get("token")
         except Exception:
-            return
+            return None, None
     if not url or not token:
+        return None, None
+    base = url[: -len("/atividade")] if url.endswith("/atividade") else url.rstrip("/")
+    return base, token
+
+
+def manda(raiz, caminho, corpo):
+    """POST na API, melhor esforco: 3 s de limite e qualquer erro e engolido."""
+    base, token = configuracao(raiz)
+    if not base:
         return
-    corpo = json.dumps({"agente": agente, "tipo": tipo, "tarefa": tarefa}).encode()
     req = urllib.request.Request(
-        url, data=corpo, method="POST",
+        base + caminho, data=json.dumps(corpo).encode(), method="POST",
         headers={"Content-Type": "application/json", "x-divulgacao-token": token},
     )
     try:
-        urllib.request.urlopen(req, timeout=2.5).close()
+        urllib.request.urlopen(req, timeout=3).close()
     except Exception:
         pass
+
+
+def envia(raiz, agente, tipo, tarefa):
+    manda(raiz, "/atividade", {"agente": agente, "tipo": tipo, "tarefa": tarefa})
+
+
+def envia_entrega(raiz, agente, caminho_arquivo):
+    """Manda para o quadro do painel o arquivo que o agente acabou de escrever em marketing/saidas/."""
+    try:
+        rel = os.path.relpath(caminho_arquivo, raiz)
+    except Exception:
+        return
+    rel = rel.replace(os.sep, "/")
+    if not rel.startswith("marketing/saidas/"):
+        return
+    nome = os.path.basename(rel)
+    if rel.startswith("marketing/saidas/relatorios/") or nome.startswith("atividade."):
+        return
+    try:
+        with open(caminho_arquivo, encoding="utf-8") as f:
+            texto = f.read(200_000)
+    except Exception:
+        return
+    if not texto.strip():
+        return
+    manda(raiz, "/entrega", {"agente": agente, "arquivo": rel, "texto": texto})
 
 
 def anota_log(pasta, rotulo, agente, detalhe):
@@ -198,18 +232,24 @@ def main():
         dados["atualizado"] = agora.isoformat(timespec="seconds")
 
         anterior = dados.get("ultimo_envio_passo")
-        manda = True
+        manda_passo = True
         if anterior:
             try:
-                manda = (agora - datetime.fromisoformat(anterior)).total_seconds() >= SEGUNDOS_ENTRE_PASSOS
+                manda_passo = (agora - datetime.fromisoformat(anterior)).total_seconds() >= SEGUNDOS_ENTRE_PASSOS
             except Exception:
-                manda = True
-        if manda:
+                manda_passo = True
+        if manda_passo:
             dados["ultimo_envio_passo"] = agora.isoformat(timespec="seconds")
         grava_estado(caminho, dados)
         anota_log(pasta, "passo", agente, passo)
-        if manda:
+        if manda_passo:
             envia(raiz, agente, "passo", passo)
+
+        if tool in ("Write", "Edit", "MultiEdit", "NotebookEdit"):
+            alvo = entrada.get("file_path") or entrada.get("notebook_path")
+            if alvo:
+                caminho_alvo = alvo if os.path.isabs(str(alvo)) else os.path.join(raiz, str(alvo))
+                envia_entrega(raiz, agente, caminho_alvo)
 
 
 main()

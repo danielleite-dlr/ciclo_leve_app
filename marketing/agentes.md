@@ -25,6 +25,29 @@ sua. Quando encontra `APROVADO`, injeta a ordem de execução autônoma:
 
 Sem a palavra `APROVADO`, nada executa: o agente só propõe.
 
+## O quadro no painel admin
+
+https://apicicloleve.atimoscrm.com.br/api/v1/admin/divulgacao — quatro colunas:
+
+| Coluna | O que cai nela |
+|---|---|
+| Rodando | agentes trabalhando agora, com o passo atual |
+| Em revisão | tudo que o agente escreveu em `marketing/saidas/` e você ainda não decidiu |
+| Devolvidas | o que você reprovou ou editou, esperando o computador aplicar |
+| Aprovadas | fechadas |
+
+Clicando no cartão você lê o conteúdo inteiro, **copia**, **edita** no próprio campo,
+escreve um comentário e decide: **Aprovar**, **Salvar alteração** ou **Reprovar**.
+
+A decisão fica guardada no banco e volta para cá com o comando `/decisoes`:
+
+- aprovada → registra no `log-aprovacoes.md`
+- alterada → grava o texto que você editou por cima do arquivo
+- reprovada → chama o agente dono para refazer seguindo o seu comentário
+
+O quadro sobrevive a reinício da API (tabela `divulgacao_entregas`). Já a faixa de
+atividade ao vivo (quem está rodando, passos, relatórios) fica em memória e zera.
+
 ## Como saber se um agente está trabalhando
 
 Enquanto roda, o agente aparece como uma linha de tarefa no chat, que você pode abrir para

@@ -94,3 +94,71 @@ export function trabalhando(): AgenteAtivo[] {
     })
     .sort((a, b) => b.em.getTime() - a.em.getTime());
 }
+
+// ---------------------------------------------------------------- entregas
+// O que o agente escreveu em marketing/saidas/ chega aqui pelo hook e vira cartao do
+// quadro. Na pagina da para ler, copiar, aprovar, reprovar ou editar. A decisao fica
+// guardada no banco ate o computador buscar em GET /divulgacao/decisoes e aplicar.
+
+import { prisma } from '../config/database';
+
+export type StatusEntrega = 'pendente' | 'aprovada' | 'reprovada' | 'alterada';
+
+export const STATUS: StatusEntrega[] = ['pendente', 'aprovada', 'reprovada', 'alterada'];
+
+const TAMANHO_ENTREGA = 80_000;
+
+/** Primeira linha util do arquivo, sem marcacao, para o titulo do cartao. */
+function tituloDoTexto(arquivo: string, texto: string) {
+  const linha = texto.split('\n').map((l) => l.replace(/^#+\s*/, '').trim()).find(Boolean);
+  return (linha || arquivo.split('/').pop() || arquivo).slice(0, 160);
+}
+
+/** Chega do hook quando o agente escreve em marketing/saidas/. Conteudo novo volta a ser pendente. */
+export async function registrarEntrega(e: { agente: string; arquivo: string; texto: string }) {
+  const arquivo = e.arquivo.slice(0, 200);
+  const texto = e.texto.slice(0, TAMANHO_ENTREGA);
+  const atual = await prisma.divulgacaoEntrega.findUnique({ where: { arquivo } });
+  const mudou = !atual || atual.texto !== texto;
+  const dados = {
+    agente: e.agente.slice(0, 60),
+    titulo: tituloDoTexto(arquivo, texto),
+    texto,
+    recebidaEm: new Date(),
+    ...(mudou ? { status: 'pendente', comentario: '', aplicada: true, decididaEm: null } : {}),
+  };
+  return prisma.divulgacaoEntrega.upsert({ where: { arquivo }, create: { arquivo, ...dados }, update: dados });
+}
+
+export const listarEntregas = (limite = 60) =>
+  prisma.divulgacaoEntrega.findMany({ orderBy: { recebidaEm: 'desc' }, take: limite });
+
+export const acharEntrega = (id: string) =>
+  prisma.divulgacaoEntrega.findUnique({ where: { id } }).catch(() => null);
+
+/** Decisao tomada no painel. `texto` diferente = o Daniel editou. */
+export async function decidir(id: string, dados: { status: StatusEntrega; comentario?: string; texto?: string }) {
+  const atual = await acharEntrega(id);
+  if (!atual) return null;
+  const texto =
+    typeof dados.texto === 'string' && dados.texto.trim() && dados.texto !== atual.texto
+      ? dados.texto.slice(0, TAMANHO_ENTREGA)
+      : atual.texto;
+  return prisma.divulgacaoEntrega.update({
+    where: { id },
+    data: {
+      texto,
+      status: dados.status,
+      comentario: (dados.comentario ?? '').slice(0, 600),
+      decididaEm: new Date(),
+      aplicada: false,
+    },
+  });
+}
+
+/** O que o computador ainda nao aplicou: o comando /decisoes busca isso. */
+export const decisoesPendentes = () =>
+  prisma.divulgacaoEntrega.findMany({ where: { aplicada: false }, orderBy: { decididaEm: 'asc' } });
+
+export const marcarAplicada = (id: string) =>
+  prisma.divulgacaoEntrega.update({ where: { id }, data: { aplicada: true } }).catch(() => null);

@@ -338,3 +338,22 @@ model AdminAcao {
   @@index([createdAt])
   @@map("admin_acoes")
 }
+
+// Quadro de divulgacao: o que os agentes do Claude Code entregaram em marketing/saidas/.
+// O hook manda o conteudo; o painel aprova, reprova ou edita; o computador busca a decisao.
+model DivulgacaoEntrega {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  arquivo    String    @unique @db.VarChar(200)
+  agente     String    @db.VarChar(60)
+  titulo     String    @db.VarChar(160)
+  texto      String
+  status     String    @default("pendente") @db.VarChar(12)
+  comentario String    @default("")
+  aplicada   Boolean   @default(true)
+
+  recebidaEm DateTime  @default(now()) @map("recebida_em") @db.Timestamp
+  decididaEm DateTime? @map("decidida_em") @db.Timestamp
+
+  @@index([status, recebidaEm])
+  @@map("divulgacao_entregas")
+}

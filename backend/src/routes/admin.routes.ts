@@ -4,6 +4,7 @@ import { prisma } from '../config/database';
 import { esc } from '../services/alerta.service';
 import { calcularMetricas, credenciaisValidas, painelLigado, Metricas } from '../services/painel.service';
 import { layout } from '../utils/admin-html';
+import { adminDivulgacaoIngestao, adminDivulgacaoRoutes } from './admin-divulgacao.routes';
 import { adminFunilRoutes } from './admin-funil.routes';
 import { adminRetencaoRoutes } from './admin-retencao.routes';
 import { adminUsuariasRoutes } from './admin-usuarias.routes';
@@ -27,10 +28,14 @@ function exigirAdmin(req: Request, res: Response, next: NextFunction) {
   next();
 }
 
+// Envio de atividade dos agentes: autentica por token proprio, nao pela senha do painel.
+router.use(adminDivulgacaoIngestao);
+
 router.use(limite, exigirAdmin);
 router.use(adminUsuariasRoutes);
 router.use(adminFunilRoutes);
 router.use(adminRetencaoRoutes);
+router.use(adminDivulgacaoRoutes);
 
 router.get('/', async (req, res) => {
   const m = await calcularMetricas();

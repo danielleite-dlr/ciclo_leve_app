@@ -105,6 +105,7 @@ const MENU = [
   { href: '/api/v1/admin/retencao', nome: 'Retenção', id: 'retencao' },
   { href: '/api/v1/admin/usuarias', nome: 'Usuárias', id: 'usuarias' },
   { href: '/api/v1/admin/acoes', nome: 'Histórico de ações', id: 'acoes' },
+  { href: '/api/v1/admin/divulgacao', nome: 'Divulgação', id: 'divulgacao' },
 ];
 
 /** Pagina completa do painel com menu. `atualizar` (segundos) recarrega sozinha. */

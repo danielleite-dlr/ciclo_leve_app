@@ -741,7 +741,9 @@ function pintaAtividade(dados){
     elTit.textContent = rodando.length === 1
       ? e.agente + " está trabalhando"
       : rodando.length + " agentes trabalhando: " + rodando.map(x => x.agente).join(", ");
-    elSub.textContent = (e.tarefa || "sem descrição") + " · começou às " + hora(e.quando) + ", " + haQuanto(e.quando);
+    const passo = dados.passo && dados.passo.agente === e.agente ? dados.passo : null;
+    elSub.textContent = (passo ? "↻ " + passo.texto + " · " + haQuanto(passo.quando) + " — " : "")
+      + (e.tarefa || "sem descrição") + " · começou às " + hora(e.quando) + ", " + haQuanto(e.quando);
     elPe.textContent = minutos > 15 ? "Passou de 15 minutos: pode ter travado ou a sessão caiu." : "";
   } else if(eventos.length){
     const e = eventos[eventos.length - 1];

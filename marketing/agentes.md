@@ -28,14 +28,18 @@ Sem a palavra `APROVADO`, nada executa: o agente só propõe.
 ## Como saber se um agente está trabalhando
 
 Enquanto roda, o agente aparece como uma linha de tarefa no chat, que você pode abrir para
-ver o que ele está fazendo. Fora do chat, há três provas no disco:
+ver o que ele está fazendo. Fora do chat, cada ferramenta que ele usa vira um **passo**
+(`Read persona.md`, `Write criativos.md`), e é isso que mostra que ele está andando: passo
+novo = andando; nenhum passo há 3 minutos = ou um passo longo, ou parou. Ao terminar, o
+texto que ele devolveu é gravado como relatório. As provas:
 
 | Onde | O que mostra |
 |---|---|
-| Painel admin, de qualquer lugar: https://apicicloleve.atimoscrm.com.br/api/v1/admin/divulgacao | quem está trabalhando agora, desde que horas, aviso de travado acima de 15 min, e os 40 últimos eventos. Recarrega sozinha a cada 20 s. Pede a senha do admin; abre no celular |
+| Painel admin, de qualquer lugar: https://apicicloleve.atimoscrm.com.br/api/v1/admin/divulgacao | quem está trabalhando agora, **o passo em que está** (a última ferramenta que usou e há quanto tempo), o relatório de cada agente que terminou e os 40 últimos eventos. Avisa quando fica 3 min sem passo novo ou 15 min sem terminar. Recarrega sozinha a cada 20 s. Pede a senha do admin; abre no celular |
 | Painel ao vivo (`./marketing/abrir-painel.sh`, depois http://127.0.0.1:8787/painel-divulgacao.html) | faixa no topo com ponto pulsando: quem está trabalhando, em que tarefa, desde que horas, e aviso se passar de 15 minutos. Atualiza sozinha a cada 5 s |
 | `marketing/saidas/atividade.log` | uma linha `COMECOU` e uma `TERMINOU` por agente, com hora e tarefa. `COMECOU` sem `TERMINOU` = ainda rodando (ou a sessão caiu) |
 | `marketing/saidas/` | o arquivo da entrega, com data e hora |
+| `marketing/saidas/relatorios/` | o **output** do agente: o texto que ele devolveu ao terminar, um arquivo por execução |
 | `marketing/saidas/log-aprovacoes.md` | tarefa, agente, arquivo, veredito da conformidade e o que ficou com você |
 
 O comando `/status-divulgacao` lê os três de uma vez e responde: quem está rodando, o que

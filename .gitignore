@@ -28,3 +28,6 @@ deploy/backups/
 # Atividade dos agentes: gerada pelo hook a cada execucao
 marketing/saidas/atividade.log
 marketing/saidas/atividade.json
+
+# Relatorios dos agentes: gerados a cada execucao
+marketing/saidas/relatorios/
